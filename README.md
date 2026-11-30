@@ -15,7 +15,7 @@
 لا يحتوي أي ملف على توكن أو حساب أو صورة لأحد. كل ما يخصك تضعه أنت.
 
 ## التثبيت
-**Claude Code (الأسهل، بدون تحميل ملفات):** اكتب الأمرين التاليين داخل Claude Code:
+**Claude Code (الأسهل، بدون تحميل ملفات):** اكتب الأمرين التاليين داخل Claude Code، كل أمر وحده: ألصق الأول واضغط Enter، وبعد أن ينتهي ألصق الثاني.
 
 ```
 /plugin marketplace add ramdanimehdi/carousel-engine-for-trainers
