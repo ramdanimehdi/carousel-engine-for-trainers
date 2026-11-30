@@ -15,8 +15,15 @@
 لا يحتوي أي ملف على توكن أو حساب أو صورة لأحد. كل ما يخصك تضعه أنت.
 
 ## التثبيت
-**Claude Cowork / تطبيق Claude:** من إعدادات الإضافات (Plugins) في التطبيق ارفع ملف `carousel-engine-for-trainers.plugin`.
-**Claude Code:** من الطرفية، `claude --plugin-dir ./carousel-engine-for-trainers`.
+**Claude Code (الأسهل، بدون تحميل ملفات):** اكتب الأمرين التاليين داخل Claude Code:
+
+```
+/plugin marketplace add ramdanimehdi/carousel-engine-for-trainers
+/plugin install carousel-engine-for-trainers@mehdi-ramdani-tools
+```
+
+**Claude Cowork / تطبيق Claude:** من إعدادات الإضافات (Plugins) أضف المستودع نفسه كمصدر `ramdanimehdi/carousel-engine-for-trainers` ثم ثبّت الإضافة. وإن لم يظهر هذا الخيار عندك، ارفع ملف `.plugin` من صفحة Releases.
+
 **بلا تثبيت:** انسخ مجلدات `skills/*` إلى `~/.claude/skills/` وافتح المجلد كاملاً في Claude.
 
 ## أول استخدام

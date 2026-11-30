@@ -1,0 +1,13 @@
+{
+  "name": "mehdi-ramdani-tools",
+  "owner": { "name": "مهدي رمضاني" },
+  "metadata": { "description": "أدوات مجانية للمدربين والخبراء من إعداد مهدي رمضاني" },
+  "plugins": [
+    {
+      "name": "carousel-engine-for-trainers",
+      "source": "./",
+      "description": "كاروسيل إنجن للمدربين: يبني كاروسيلات إنستغرام وفيسبوك بهويتك، مع محرر بصري وربط اختياري بـ HighLevel.",
+      "version": "1.0.0"
+    }
+  ]
+}
