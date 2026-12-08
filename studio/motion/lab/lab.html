@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+/* مختبر حركة الكاروسيل: lab.html?ids=riseUp,counter  أو  ?from=1&to=50  أو  ?style=studio
+   الرسم: node render.js sheet <out> [ids|from-to|style:<key>]  ·  node render.js mp4 <out> <id> */
+@font-face{font-family:Tajawal;src:url(../fonts/Tajawal-Regular.ttf);font-weight:400}
+@font-face{font-family:Tajawal;src:url(../fonts/Tajawal-Bold.ttf);font-weight:700}
+@font-face{font-family:Tajawal;src:url(../fonts/Tajawal-Black.ttf);font-weight:800 900}
+body{margin:0;background:#111}canvas{width:540px;height:675px}
+</style></head><body><canvas id="c" width="1080" height="1350"></canvas>
+<script>window.FXFONT="Tajawal";</script>
+<script src="../vendor/fxbridge.js"></script><script src="../vendor/moves.js"></script>
+<script src="../carousel-motion.js"></script><script src="../carousel-moves.js"></script><script src="../carousel-styles.js"></script>
+<script>
+const CV=document.getElementById('c'), X=CV.getContext('2d'), Q=new URLSearchParams(location.search);
+const SAMPLES={slide:'samples/list.jpg',cover:'samples/cover.jpg',stat:'samples/stat.jpg',shot:'samples/shot.jpg',photo:'samples/photo.jpg',portrait:'samples/portrait.jpg',person:'samples/person.png'};
+const IMG={}; function load(k){return new Promise(r=>{const im=new Image();im.onload=()=>{IMG[k]=im;r(im)};im.onerror=()=>r(null);im.src=SAMPLES[k];});}
+let LIST=CM.MOVES.slice();
+if(Q.get('ids'))LIST=Q.get('ids').split(',').map(s=>CM.move(isNaN(+s)?s:+s)).filter(Boolean);
+else if(Q.get('from'))LIST=LIST.filter(m=>m.n>=+Q.get('from')&&m.n<=+(Q.get('to')||999));
+const STYLE=Q.get('style')?CM.STYLES[Q.get('style')]:null;
+/* سياق الحركة: الشريحة = عينة الحركة، والحالة الثانية = الغلاف، والمتحدث = صورة مهدي مقصوصة، ووجهه من Vision */
+const FACE={x:365,y:216,w:349,h:349};
+const CTX={}; const mk=(theme,P)=>CM.ctx({theme,P,slide:()=>IMG[window.CUR&&window.CUR.sample||'slide'],
+  slideB:()=>IMG[(window.CUR&&window.CUR.sample)==='cover'?'slide':'cover'],person:()=>IMG.person,face:()=>((window.CUR&&window.CUR.sample)==='portrait'?FACE:null)});
+const fxFor=(st,m)=>{const th=(m&&m.theme==='light')||(st&&st.theme==='light')?'light':'dark',k=(st?st.key:'')+th;return CTX[k]||(CTX[k]=mk(th,st?st.P:undefined));};
+window.LIST=LIST;
+/* يرسم الحركة m عند الزمن t (ثواني داخل مثالها) */
+window.drawMove=(m,t)=>{ window.CUR=m;
+  X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.filter='none';X.globalCompositeOperation='source-over';
+  const fx=fxFor(null,m); fx.X=X;
+  /* الخلفية: الشريحة نفسها، أو سطح الستايل، أو لون الهوية */
+  if(m.bg==='slide'){const I=IMG[m.sample||'slide'];if(I)X.drawImage(I,0,0,1080,1350);}
+  else if(STYLE&&STYLE.surface){STYLE.surface(X,t);}
+  else{X.fillStyle=m.theme==='dark'?'#0D162A':'#F8F7F4';X.fillRect(0,0,1080,1350);}
+  CM.begin(X);
+  try{m.demo(fx,t);}catch(e){console.error('MOVE '+m.n+' '+m.id+': '+e.message);window.ERR=(window.ERR||[]).concat(m.n+' '+m.id+': '+e.message);}
+  CM.end(X);
+};
+/* الحركة الخام بلا حلقة (للضبط): زمنها الداخلي lt */
+window.drawRaw=(m,lt)=>drawMove(Object.assign({},m,{demo:(fx,t)=>m.raw&&m.raw(fx,t)}),lt);
+/* ستايل: يرسم شريحة الستايل k عند t */
+window.drawStyle=(key,kind,t)=>{const S=CM.STYLES[key];X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.filter='none';S.render(X,kind,t,{fxFor,IMG,tag:(Y,s)=>{Y.save();Y.fillStyle='rgba(0,0,0,.6)';Y.fillRect(0,1290,1080,60);Y.fillStyle='#fff';Y.font='700 30px Tajawal';Y.textAlign='center';Y.direction='rtl';Y.fillText(s,540,1330);Y.restore();}});};
+Promise.all(Object.keys(SAMPLES).map(load)).then(()=>document.fonts.ready).then(()=>{window.READY=1;});
+</script></body></html>
