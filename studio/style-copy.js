@@ -352,6 +352,24 @@
       o.push(tP, tK, tQ);
       return { items: o, h: ks * 1.6 };
     }
+    /* عمودان «للمبتدئين / للمحترفين»: عمود قصير وآخر طويل بقمة مستديرة، فوق كل عمود تسمية بخط يد وتحتها خط متموّج، وأيقونة داخل العمود، وخط أرضي، واسم الأداة تحته */
+    if (ty === 'bars2') {
+      var bw = 260, hS = f.hs || 250, hT2 = f.ht || 440, cB = 740, cP = 340, lblH = 84, base = y + lblH + 30 + hT2, nB = String(f.a || lab(L[0]) || ''), nP = String(f.b || lab(L[1]) || '');
+      var sq = function (w0, c0) { var d = 'M4 10'; for (var q = 1; q <= 6; q++) d += ' Q' + ((q - 0.5) * w0 / 6) + ' ' + (q % 2 ? 2 : 18) + ' ' + (q * w0 / 6) + ' 10'; return '<path d="' + d + '" stroke="' + c0 + '" stroke-width="5" fill="none" stroke-linecap="round"/>'; };
+      var bar = function (cx, h0, fill, icn, icc, lab0, lc, nm) {
+        var x0 = cx - bw / 2, top = base - h0;
+        o.push(figV(top, x0, bw, h0, '<path d="M0 ' + h0 + 'V' + bw / 2 + 'A' + bw / 2 + ' ' + bw / 2 + ' 0 0 1 ' + bw + ' ' + bw / 2 + 'V' + h0 + 'Z" fill="' + fill + '"/>'));
+        var is = 120; o.push(figV(top + Math.min(h0 * 0.42, 190) - is / 2 + 20, cx - is / 2, is, is, (FIG_ICON[icn] || FIG_ICON.note)(icc, is, is)));
+        var tl = figT(lab0, top - lblH - 14, cx - 220, 440, 60, 700, I); tl.font = 'Aref Ruqaa'; tl._fc = 1; o.push(tl);
+        o.push(figV(top - 34, cx - 130, 260, 22, sq(252, lc)));
+        var tn = figT(nm, base + 18, cx - 240, 480, 46, 700, I); tn.font = ED.disp || tn.font; tn._fc = 1; o.push(tn);
+        o.push(figV(base + 88, cx - 120, 240, 22, sq(232, lc)));
+      };
+      bar(cB, hS, (P0 && P0.barA) || I, f.ia || 'note', '#FFFFFF', f.la || 'للمبتدئين', BC.orange || A, nB);
+      bar(cP, hT2, A, f.ib || 'growth', I, f.lb || 'للمحترفين', BC.teal || I, nP);
+      o.push(figV(base - 2, 110, 860, 5, '<rect width="860" height="5" rx="2" fill="' + I + '"/>'));
+      return { items: o, h: base + 115 - y };
+    }
     if (ty === 'compass') return null;
     if (ty === 'sticker') {
       var G2 = BC.gold || '#E8C766', sv2 = '<ellipse cx="450" cy="200" rx="260" ry="190" fill="' + G2 + '" fill-opacity=".55"/><g transform="rotate(-6 450 190)"><rect x="330" y="70" width="240" height="240" rx="18" fill="#FFFFFF"/><rect x="348" y="88" width="204" height="204" rx="44" fill="' + A + '"/><g transform="translate(350,90)">' + FIG_ICON.camera('#FFFFFF', 200, 200) + '</g><rect x="390" y="50" width="120" height="40" fill="' + G2 + '" fill-opacity=".8"/></g>';
@@ -383,6 +401,8 @@
     var it = r.items, bot = 0;
     it.forEach(function (o) { if (o.top >= 1200 || o.top < 180) return; var b = o.t === 't' ? o.top + (typeof th === 'function' ? th(o.text, o.size, o.width) : o.size * 1.4) : o.top + (o.height || 0); if (b > bot) bot = b; });
     var y = Math.round(Math.max(bot + 56, 420)), res = figBuild(f, y, P0); if (!res) return;
+    var SPl = (typeof US === 'object' && typeof TPL === 'object' && US[TPL.user]) || {};
+    if (SPl.post && SPl.post.plain) { res.items.forEach(function (o, i) { o._sub = 20 + i; o._fx = o._fx || 'pop'; }); r.items = it.concat(res.items); return; } /* plain يرتّب ويصغّر بنفسه */
     if (res.h > 1190 - y) { /* النص أولاً يُضغط قليلاً ليأخذ الرسم مساحته */
       var c = Math.max(0.78, (1190 - res.h - 56 - 190) / Math.max(1, bot - 190));
       if (c < 1) {
@@ -405,6 +425,13 @@
     res.items.forEach(function (o, i) { o._sub = 20 + i; o._fx = o._fx || 'pop'; });
     r.items = it.concat(res.items);
   }
+  /* إبراز «قلم التحديد»: الكلمة بين [ ] بخلفية مظلَّلة مائلة قليلاً ولون النص نفسه (o.mk = لون الخلفية) */
+  (function () {
+    if (typeof el !== 'function' || typeof setBoxText !== 'function') return;
+    var paint = function (n) { var c = n.dataset.mk; if (!c) return; [].forEach.call(n.querySelectorAll('.hl'), function (sp) { sp.style.background = c; sp.style.color = n.style.color || 'inherit'; sp.style.borderRadius = '.06em'; sp.style.padding = '0 .12em .04em'; sp.style.display = 'inline-block'; sp.style.lineHeight = '1.05'; sp.style.transform = 'rotate(-1.2deg)'; sp.className = 'hl mk'; }); };
+    var _sbt = setBoxText; setBoxText = function (n, t) { _sbt(n, t); paint(n); };
+    var _el = el; el = function (o) { var d = _el(o); if (o && o.mk && d && d.dataset) { d.dataset.mk = o.mk; paint(d); } return d; };
+  })();
   if (typeof tplPost === 'function') {
     var _post = tplPost;
     tplPost = function (r, sp, toned) {
@@ -701,7 +728,7 @@
       }
       /* plain: صفحة نظيفة بلا رأس ولا ترقيم؛ العنوان أسود عريض في الوسط، والمحتوى كتلة واحدة متمركزة، والمعرّف وحده أسفل الوسط */
       if (P.plain) {
-        var hgP = function (o) { return o._h1 ? Math.round(o.size * 1.25) : typeof th === 'function' ? th(o.text, o.size, o.width) : o.size * 1.4; };
+        var hgP = function (o) { return o._h1 ? Math.round(o.size * 1.25) : typeof th === 'function' ? th(o.text, o.size, o._ttl ? o.width * (P.plainFit || 1) : o.width) : o.size * 1.4; }; /* plainFit: خط العنوان أضيق من خط القياس (Cairo) */
         var isFig = function (o) { return o._sub >= 20; };
         var handle = it.filter(function (o) { return o.t === 't' && o.top >= 1215 && /@/.test(o.text || ''); })[0];
         it = it.filter(function (o) { if (isFig(o)) return true; return o.t === 't' && o.top >= 100 && o.top < 1215 && String(o.text || '').trim(); });
@@ -709,13 +736,20 @@
         var fgP = it.filter(isFig);
         txP.forEach(function (o) {
           o.align = 'center'; o.left = 90; o.width = 900; o.pill = 0; delete o.pillc; o.color = ED.ink; o.hlc = ED.ink; o.lh = o.size >= 56 ? 1.15 : o.lh;
-          if (o.size >= 56) { o.size = k === 'ecover' ? 150 : Math.min(P.plainTitle || 132, Math.round(o.size * 1.5)); if (k === 'ecover') { o.left = 40; o.width = 1000; o._h1 = 1; } o.font = disp; o.weight = 400; o._ttl = 1; }
+          if (o.size >= 56) { o.size = k === 'ecover' ? 150 : Math.min(P.plainTitle || 132, Math.round(o.size * 1.5)); if (k === 'ecover') { o.left = 40; o.width = 1000; o._h1 = 1; } o.font = disp; o.weight = P.plainWeight || 400; o._ttl = 1; if (P.titleMark === 'marker') { o.mk = P.markCol || 'rgba(212,165,116,.55)'; } }
           else { o.size = Math.max(o.size, 38); o.weight = 500; }
         });
         var yP = 0, top0 = 0;
+        if (sp && sp.ticon && FIG_ICON[sp.ticon]) { it.push(figV(0, 540 - 75, 150, 150, FIG_ICON[sp.ticon](ED.ink, 150, 150))); yP = 175; }
         txP.forEach(function (o, i) { o.top = yP; yP += hgP(o) + (o._ttl ? 34 : 18); });
         if (fgP.length) { var f0 = Math.min.apply(null, fgP.map(function (o) { return o.top; })), dF = (yP + (k === 'ecover' ? 10 : 50)) - f0; fgP.forEach(function (o) { o.top += dF; });
           yP = Math.max(yP, Math.max.apply(null, fgP.map(function (o) { return o.top + (o.t === 't' ? hgP(o) : (o.height || 0)); }))); }
+        if (fgP.length && yP > 1085) { /* الرسم لا يتسع: يُصغَّر كله حول منتصف الشريحة من أعلاه */
+          var fT = Math.min.apply(null, fgP.map(function (o) { return o.top; })), kq = Math.max(0.6, (1085 - fT) / (yP - fT));
+          fgP.forEach(function (o) { o.top = Math.round(fT + (o.top - fT) * kq); o.left = Math.round(540 + (o.left - 540) * kq); o.width = Math.round(o.width * kq);
+            if (o.t === 't') o.size = Math.round(o.size * kq);
+            else if (o.height) { o.height = Math.round(o.height * kq); if (o.svg) o.svg = o.svg.replace(/^<svg([^>]*?) width="[\d.]+" height="[\d.]+"/, '<svg$1 width="' + o.width + '" height="' + o.height + '"'); } });
+          yP = fT + (yP - fT) * kq; }
         var sh = Math.round(Math.max(110, (1190 - yP) / 2 + 20) - top0);
         it.forEach(function (o) { o.top += sh; });
         if (handle) { handle.top = 1236; handle.left = 90; handle.width = 900; handle.align = 'center'; handle.color = ED.ink; handle.size = 26; handle.weight = 700; handle.font = disp; it.push(handle); }

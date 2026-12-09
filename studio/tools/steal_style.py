@@ -66,6 +66,7 @@ SAMPLE_FIG = {
     'line': {'title': 'طلبك يمرّ على ثلاث مراحل', 'pill': '3 مراحل', 'lines': ['مراجعة ثم إصلاح ثم موافقة'], 'fig': {'type': 'line'}},
     'sort': {'title': 'قاعدة واحدة تفرز العمل', 'pill': 'ملف القواعد', 'lines': ['الروتيني للأداة، والحساس لك'], 'fig': {'type': 'sort', 'items': ['لك', 'للأداة']}},
     'ui': {'no': '01', 'title': '[التحقق بخطوتين]: من الإعدادات فعّله، ثم فعّل تنبيه أي محاولة دخول', 'fig': {'type': 'ui', 'title': 'التحقق بخطوتين', 'rows': [{'t': 'طرق إضافية', 'd': 'رموز احتياطية', 'ic': 'lock', 'end': 'chev'}, {'t': 'تنبيهات الدخول', 'd': 'يصلك تنبيه عند أي محاولة', 'ic': 'bell', 'end': 'toggle'}], 'paper': 'grid'}},
+    'bars2': {'title': 'تسليم [المحتوى]', 'ticon': 'laptop', 'fig': {'type': 'bars2', 'a': 'مجلد مشترك', 'b': 'منصة دورات', 'ia': 'notes', 'ib': 'layers'}},
     'oldnew': {'title': 'اترك الرد [السريع على كل سؤال]', 'fig': {'type': 'oldnew', 'a': 'تجيب كل سائل في الخاص، وتعيد الشرح نفسه عشرين مرة.', 'b': 'اجمع الأسئلة المتكررة، وأجب عنها في منشور واحد ترسله لكل من يسأل.', 'ia': 'note', 'ib': 'notes'}},
     'vsbar': {'title': 'التدريب القديم', 'fig': {'type': 'vsbar', 't': 'مقابل', 'b': 'التدريب الجديد', 'ia': 'cal', 'ib': 'layers'}},
     'kwbox': {'title': 'جهّزت لك قالب المقارنة كاملاً', 'lines': ['فيه الخطوات وأمثلة جاهزة من مجالك.'], 'fig': {'type': 'kwbox', 'kw': 'قالب', 'pre': 'اكتب', 'post': 'وأرسله لك في الخاص'}},
@@ -487,7 +488,7 @@ def save(path):
     if po.get('quote') not in (None, 'mark', 'block'): err.append('post.quote: mark | block')
     if po.get('quote'): s['post']['quote'] = po['quote']
     if po.get('rows') not in (None, 'small', 'big', 'cards'): err.append('post.rows: small | big | cards')
-    if po.get('titleMark') not in (None, 'under'): err.append('post.titleMark: under')
+    if po.get('titleMark') not in (None, 'under', 'marker'): err.append('post.titleMark: under | marker')
     if po.get('chrome') not in (None, 'notes'): err.append('post.chrome: notes')
     if po.get('chrome'): s['post']['chrome'] = po['chrome']
     if po.get('example') not in (None, 'line', 'fill'): err.append('post.example: line | fill')
@@ -502,7 +503,7 @@ def save(path):
     if po.get('photoPanel'): s['post']['photoPanel'] = po['photoPanel']
     if po.get('photoDim') is not None: s['post']['photoDim'] = float(po['photoDim'])
     if po.get('photoAlign') not in (None, 'center', 'right'): err.append('post.photoAlign: center | right')
-    for kk in ('photoAlign', 'kickerDash', 'photoScale', 'lightBg', 'plain'):
+    for kk in ('photoAlign', 'kickerDash', 'photoScale', 'lightBg', 'plain', 'plainWeight', 'plainTitle', 'markCol', 'plainFit'):
         if po.get(kk) is not None: s['post'][kk] = po[kk]
     if po.get('cta') not in (None, 'side', 'taped'): err.append('post.cta: side | taped')
     if po.get('cta'): s['post']['cta'] = po['cta']
@@ -642,7 +643,7 @@ def preview(sid, slug=None, on=None, video=False):
         for b in st[sid]['flow']['beats']:
             first = not order
             ok = lambda x: x['kind'] == b.get('kind') and x not in order and (bool(x.get('numStyle')) == (first and b.get('numStyle') == 'depth'))
-            if b.get('fig') in SAMPLE_FIG and (b.get('kind') not in (None, 'cta', 'ehero', 'ephoto', 'ecover') or b.get('fig') in ('pillbtn', 'vsbar', 'kwbox', 'oldnew')):
+            if b.get('fig') in SAMPLE_FIG and (b.get('kind') not in (None, 'cta', 'ehero', 'ephoto', 'ecover') or b.get('fig') in ('pillbtn', 'vsbar', 'kwbox', 'oldnew', 'bars2')):
                 base0 = next((x for x in pool if x['kind'] == b['kind']), {}) if b['kind'] in ('cta', 'ehero', 'ecover') else {}
                 sf = dict(base0, **dict(SAMPLE_FIG[b['fig']], kind=b['kind'], label='مثال توضيحي', anim=True))
                 if isinstance(b.get('figv'), dict): sf['fig'] = dict(sf['fig'], **b['figv'])
@@ -661,7 +662,7 @@ def preview(sid, slug=None, on=None, video=False):
                 order.append(m)
         # البقية تُكمل المعاينة فقط إن كان التسلسل قصيراً، وبلا دعوة ثانية
         rest = [x for x in pool if x not in order and not x.get('numStyle') and not x.get('opt') and not (x['kind'] == 'cta' and any(o.get('kind') == 'cta' for o in order))]
-        c = dict(SAMPLE, slides=order + (rest if len(order) < 6 else []))
+        c = dict(SAMPLE, slides=order + (rest if len(order) < 5 else []))
     elif c is SAMPLE:
         c = dict(SAMPLE, slides=[x for x in SAMPLE['slides'] if not x.get('numStyle') and not x.get('opt')])
     c = dict(c, look='ed', skin=sid)
