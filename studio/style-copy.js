@@ -12,6 +12,13 @@
   window.STYLE_COPY = { styles: US, base: function (k) { return US[k] ? US[k].base : k; } };
   if (typeof ED_SKINS === 'undefined') return;
 
+  /* 0) ألوان البراند: «brand.orange» وأمثالها تُحلّ من BRAND.colors للمدرب الذي يستعمل الستايل.
+     الستايل ينسخ تصميم المرجع وتسلسله وحركته، والألوان دائماً من هوية صاحب الحساب. */
+  var BC = (window.BRAND && BRAND.colors) || {};
+  function bc(v) { var m = typeof v === 'string' && v.match(/^brand\.(\w+)$/); return m ? (BC[m[1]] || '#888888') : v; }
+  function bcAll(o) { if (!o || typeof o !== 'object') return o; Object.keys(o).forEach(function (k) { o[k] = (o[k] && typeof o[k] === 'object') ? bcAll(o[k]) : bc(o[k]); }); return o; }
+  Object.keys(US).forEach(function (id) { var s = US[id]; ['palette', 'tones', 'accents', 'motion'].forEach(function (k) { if (s[k] && typeof s[k] === 'object') bcAll(s[k]); }); if (s.glowCol) s.glowCol = bc(s.glowCol); });
+
   /* 1) كل ستايل = جلد جديد مبني على جلد قالبه */
   Object.keys(US).forEach(function (id) {
     var s = US[id], b = ED_SKINS[s.base] || {}, p = s.palette || {}, sk = Object.assign({}, b);
@@ -43,6 +50,16 @@
     };
   }
 
+  /* 3ب) ألوان التمييز لكل شريحة (gold/red/teal في day.js): الستايل المنسوخ يحوّلها إلى ألوانه (accents) أو يبقي أكسنته الواحد */
+  if (typeof tplAccent === 'function') {
+    var _acc = tplAccent;
+    tplAccent = function (sp) {
+      var s = US[TPL.user]; if (!s) return _acc(sp);
+      var m = s.accents || {}, k = sp && (sp.accent || (sp.kind === 'equote' ? 'gold' : ''));
+      return k && m[k] ? { acc: m[k], pillInk: (s.palette || {}).pillInk || '#FFFFFF' } : null;
+    };
+  }
+
   /* 4) بعد الرسم: الخطوط، شكل التمييز، الزوايا، لون التوهج، الحبيبات */
   function rgb(h) { var m = String(h || '').match(/^#([0-9a-f]{6})$/i); if (!m) return null; var n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(','); }
   if (typeof tplPost === 'function') {
@@ -58,6 +75,53 @@
         }
         if (s.radius != null && (o.t === 'b' || o.t === 'c') && o.rad > 0 && o.rad < 80) o.rad = s.radius;
       });
+      var P = s.post || {}, k = sp && sp.kind, disp = f.display || 'Cairo';
+      /* رقم الإحصاء مصمت بلون الحبر + خط عريض بعرض الشريحة تحته (بدل الرقم المفرّغ والشَّرطة القصيرة) */
+      if (P.statNum === 'solid' && k === 'estat') {
+        it = it.filter(function (o) { return !(o.t === 'r' && o.height <= 2 && o.width >= 800); });
+        it.forEach(function (o) {
+          if (o.t === 'v' && o._fx === 'pop' && /<text/.test(o.svg || '')) o.svg = o.svg.replace(/(<svg[^>]*?) fill="none" stroke="[^"]*" stroke-width="[^"]*"/, '$1 fill="' + ED.ink + '" stroke="none"').replace(/font-family="Cairo, sans-serif"/, 'font-family="' + disp + ', sans-serif"');
+          if (o.t === 'r' && o.height === 6 && o.width === 120) { o.left = 90; o.width = 900; o.bg = ED.ink; }
+        });
+      }
+      /* القائمة: أرقام ضخمة بلون الأكسنت (1 لا 01) وخطوط سوداء سميكة بين البنود */
+      if (P.rows === 'big' && k === 'erows') {
+        it.forEach(function (o) {
+          if (o.t === 't' && o.dir === 'ltr' && o._fx === 'pop' && /^0\d$/.test(o.text)) {
+            o.text = String(+o.text); o.size = Math.round(o.size * 1.45); o.font = disp; o.top -= Math.round(o.size * 0.18);
+            var w = Math.round((typeof mw === 'function' ? mw(o.text, o.size) : o.size * 0.6)) + 10; o.left = 990 - w; o.width = w;
+          }
+          if (o.t === 'r' && o._fx === 'fade' && o.height < 3) { o.height = 5; o.bg = ED.ink; }
+        });
+      }
+      /* رأس الشريحة شريط ملوّن بعرض الشريحة والعنوان أبيض داخله (للقوائم) */
+      if (P.band && k === 'erows') {
+        var tt = it.filter(function (o) { return o.t === 't' && o._sub === 0 && o.size >= 50; })[0];
+        if (tt) {
+          var hb = Math.round(tt.top + (typeof th === 'function' ? th(tt.text, tt.size, 900) : tt.size * 1.4) + 56);
+          var hd = it.filter(function (o) { return o.t === 't' && o._sub === 0; }), wh = (s.palette || {}).pillInk || '#FFFFFF';
+          hd.forEach(function (o) { var b = o.top + (typeof th === 'function' ? th(o.text, o.size, 900) : o.size * 1.4) + 56; if (b > hb) hb = Math.round(b); });
+          it = it.filter(function (o) { return !(o.top < hb && hd.indexOf(o) < 0 && !(o._sub > 0)); });
+          hd.forEach(function (o) { o.color = o === tt ? wh : (s.palette || {}).bg || wh; o.pill = 0; o.hlc = wh; });
+          it.unshift({ t: 'r', top: 0, left: 0, width: 1080, height: hb, bg: ED.acc });
+        }
+      }
+      /* شريحة الضربة داخل إطار مزدوج بلون الأكسنت، والجملة الكبيرة بلون الأكسنت (بلا علامة تنصيص ولا شَرطة) */
+      if (P.frame === 'double' && (P.frameKinds || ['equote']).indexOf(k) >= 0) {
+        it = it.filter(function (o) { return !(o.t === 'v' && /Georgia/.test(o.svg || '')) && !(o.t === 'r' && o.height === 6 && o.width === 120); });
+        it.forEach(function (o) {
+          if (o.t !== 't' || o.top < 200 || o.top > 1150) return;
+          o.align = 'center'; o.left = 140; o.width = 800;
+          if (o.size >= 56) { o.size = Math.round(o.size * 0.8); o.color = ED.acc; o.pill = 0; o.hlc = ED.acc; }
+        });
+        var bigs = it.filter(function (o) { return o.t === 't' && o.size >= 44 && o.top >= 200 && o.top <= 1150 && o.color === ED.acc; }), smalls = it.filter(function (o) { return o.t === 't' && o.top >= 200 && o.top <= 1150 && bigs.indexOf(o) < 0; });
+        if (bigs.length && smalls.length && typeof th === 'function') {
+          var bb = Math.max.apply(null, bigs.map(function (o) { return o.top + th(o.text, o.size, 900); })), st = Math.min.apply(null, smalls.map(function (o) { return o.top; })), sh = bb + 50 - st;
+          if (sh < 0) { var all = bigs.concat(smalls), half = Math.round(-sh / 2); all.forEach(function (o) { o.top += half; }); smalls.forEach(function (o) { o.top += sh; }); }
+        }
+        it.unshift({ t: 'b', top: 150, left: 70, width: 940, height: 1060, bg: 'transparent', bd: ED.acc, bw: 7, rad: 0 },
+                   { t: 'b', top: 172, left: 92, width: 896, height: 1016, bg: 'transparent', bd: ED.acc, bw: 2, rad: 0 });
+      }
       var gc = rgb(s.glowCol || (s.palette || {}).acc);
       if (ED.glow && gc) it.forEach(function (o) { if (o.t === 'g' && /212,165,116/.test(o.bg)) o.bg = o.bg.replace(/212,165,116/g, gc); });
       var gr = +((s.post || {}).grain || 0);

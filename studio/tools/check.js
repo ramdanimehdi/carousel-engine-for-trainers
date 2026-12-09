@@ -64,6 +64,9 @@ setTimeout(()=>{
    if(FL&&FL.beats){const nb=FL.beats.filter(b=>b.role!=='cta').length,ns=S.filter(s=>s.kind!=='cta').length;
     if(Math.abs(nb-ns)>1)warn.push('تسلسل «'+(d.flow||d.skin)+'» فيه '+nb+' شرائح قبل الدعوة، والكاروسيل '+ns+': راجع python3 tools/steal_style.py --flow '+(d.flow||d.skin));
     if(FL.cta==='comment-keyword'&&!d.kw)warn.push('تسلسل «'+(d.flow||d.skin)+'» يختم بكلمة تعليق، والكاروسيل بلا kw');}
+   // الحركات المسجلة في الستايل (9 ديسمبر 2026): الشرائح المتحركة في المرجع تتحرك عندنا أيضاً
+   const MS=w.eval('(function(){var u=window.USER_STYLES||{},k='+JSON.stringify(d.skin||'')+';return u[k]&&u[k].motionSlides||null})()');
+   if(MS)MS.forEach(m=>{const s=S[m.slide-1];if(s&&!s.anim)warn.push('الشريحة '+m.slide+' متحركة في ستايل «'+d.skin+'» ('+(m.explains||m.kind||'')+'): ضع "anim": true (python3 tools/steal_style.py --flow '+d.skin+')');});
    if(skB==='hand')S.forEach((s,k)=>{if(s.kind==='cta')return;
     if(s.kind!=='note'){warn.push('الشريحة '+(k+1)+' في قالب خط اليد ليست note');return;}
     if(s.mode==='flow')warn.push('الشريحة '+(k+1)+': mode flow فيه أيقونات، وقالب خط اليد بلا أيقونات: استعمل sketch');

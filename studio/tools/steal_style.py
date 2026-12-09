@@ -26,6 +26,7 @@ STEAL = os.path.join(HOME, 'steal')
 STYLES = os.path.join(STUDIO, 'styles')
 BUNDLE = os.path.join(STUDIO, 'user-styles.js')
 IMG_EXT = ('.jpg', '.jpeg', '.png', '.webp')
+VID_EXT = ('.mp4', '.mov', '.webm', '.m4v')
 LEGACY = ('cream', 'sage', 'sand', 'news')
 
 # تسلسل الأفكار (9 ديسمبر 2026): ننسخ طريقة طرح الفكرة وبناء القصة أو الاستراتيجية أو العرض، لا اللهجة ولا الكلام.
@@ -56,6 +57,7 @@ SAMPLE = {'id': 'style-sample', 'look': 'ed', 'title': 'عيّنة الستاي�
     {'kind': 'estat', 'kicker': 'الحساب بسيط', 'value': '3', 'unit': 'ثوانٍ', 'title': 'قبل أن [يقرّر القارئ]', 'lines': ['إما يتوقف عند الشريحة', 'أو يكمل التمرير.'], 'anim': True},
     {'kind': 'erows', 'label': 'الطريقة', 'title': 'ثلاث خطوات [للوضوح]', 'sub': 'مثال توضيحي', 'items': [{'t': 'فكرة واحدة', 'd': 'جملة تقولها بصوت عالٍ'}, {'t': 'سطر يشرحها', 'd': 'لا أكثر من سطرين'}, {'t': 'مثال واحد', 'd': 'من مجالك أنت'}], 'anim': True},
     {'kind': 'evs', 'label': 'الفرق', 'title': 'المزدحمة [والواضحة]', 'a': {'label': 'المزدحمة', 'items': ['سبع أفكار', 'خط صغير', 'تُنسى']}, 'b': {'label': 'الواضحة', 'items': ['فكرة واحدة', 'عنوان كبير', 'تُحفظ']}, 'anim': True},
+    {'kind': 'equote', 'label': 'الخلاصة', 'text': 'القارئ لا يحفظ [كل ما تقول]\nيحفظ فكرة واحدة', 'sub': 'فاختر الفكرة قبل أن تكتب'},
     {'kind': 'cta', 'title': 'احفظه [لمنشورك القادم]', 'lines': ['وجرّب فكرة واحدة في كل شريحة']},
 ]}
 
@@ -69,7 +71,21 @@ def hx(c):
     return '#%02X%02X%02X' % tuple(int(round(v)) for v in c[:3])
 
 
+def brand_colors():
+    '''ألوان المدرب من studio/brand.js: الستايل المنسوخ يأخذ تصميم المرجع بألوان البراند (قاعدة 9 ديسمبر 2026)'''
+    try:
+        t = open(os.path.join(STUDIO, 'brand.js'), encoding='utf-8').read()
+        return {k: v for k, v in (json.loads(t[t.index('{'):t.rindex('}') + 1]).get('colors') or {}).items() if re.match(r'^#[0-9A-Fa-f]{6}$', str(v))}
+    except Exception:
+        return {}
+
+
+BRANDC = brand_colors()
+
+
 def rgbof(h):
+    if str(h).startswith('brand.'):
+        h = BRANDC.get(h[6:], '#888888')
     h = h.lstrip('#')
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
@@ -133,7 +149,14 @@ def fetch(srcs, out, cookies=None):
     files = []
     for s in srcs:
         if os.path.isdir(s):
-            files += sorted(f for f in glob.glob(os.path.join(s, '*')) if f.lower().endswith(IMG_EXT))
+            by = {}
+            for f in sorted(glob.glob(os.path.join(s, '*'))):
+                st, ext = os.path.splitext(os.path.basename(f))
+                if ext.lower() in VID_EXT or (ext.lower() in IMG_EXT and st not in by):
+                    by[st] = f
+            files += [by[k] for k in sorted(by)]
+        elif os.path.isfile(s) and s.lower().endswith(VID_EXT):
+            files.append(s)
         elif os.path.isfile(s) and s.lower().endswith('.txt'):
             urls = [u.strip() for u in open(s, encoding='utf-8') if u.strip().startswith('http')]
             for u in urls:
@@ -154,7 +177,7 @@ def fetch(srcs, out, cookies=None):
                     continue
                 cmd = tool + (['--cookies-from-browser', cookies] if cookies else []) + [s]
                 r = subprocess.run(cmd, capture_output=True, text=True)
-                got = sorted(os.path.join(dl, f) for f in os.listdir(dl) if f.lower().endswith(IMG_EXT))
+                got = sorted(os.path.join(dl, f) for f in os.listdir(dl) if f.lower().endswith(IMG_EXT + VID_EXT))
                 if len(got) >= 2:
                     files += got
                     break
@@ -164,9 +187,17 @@ def fetch(srcs, out, cookies=None):
                                  '\n  البديل (reference/style-copy.md §1): افتح المنشور في كروم المستخدم عبر Claude in Chrome، مرّ على كل الشرائح بزر التالي،'
                                  '\n  ثم شغّل هذا في الصفحة واحفظ الناتج في urls.txt وأعد الأمر به:\n  ' + IG_SNIPPET +
                                  '\n  أو صوّر الشرائح وضعها في مجلد وأعطني المجلد.')
+    vd = os.path.join(out, 'video')
+    shutil.rmtree(vd, ignore_errors=True)
     for i, f in enumerate(files, 1):
         ext = os.path.splitext(f)[1].lower()
-        shutil.copyfile(f, os.path.join(sd, '%02d%s' % (i, ext)))
+        if ext in VID_EXT:
+            # شريحة فيديو: تُحفظ كما هي لتحليل حركتها، وصورتها في src هي آخر إطار (غالباً = أول إطار، وهو الصورة المصغّرة)
+            os.makedirs(vd, exist_ok=True)
+            shutil.copyfile(f, os.path.join(vd, '%02d%s' % (i, ext)))
+            subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-sseof', '-0.1', '-i', f, '-frames:v', '1', os.path.join(sd, '%02d.png' % i)], check=True)
+        else:
+            shutil.copyfile(f, os.path.join(sd, '%02d%s' % (i, ext)))
     got = sorted(f for f in glob.glob(os.path.join(sd, '*')) if f.lower().endswith(IMG_EXT))
     if not got:
         raise SystemExit('❌ لا صور في المرجع. أعطني مجلد صور الشرائح أو ملف urls.txt أو رابط المنشور.')
@@ -349,7 +380,8 @@ def bundle():
 
 
 def hexok(v):
-    return isinstance(v, str) and re.match(r'^#[0-9A-Fa-f]{6}$', v)
+    '''#RRGGBB أو brand.<اسم لون في brand.js> (يُحلّ وقت الرسم بألوان المدرب الذي يستعمل الستايل)'''
+    return isinstance(v, str) and (re.match(r'^#[0-9A-Fa-f]{6}$', v) or (re.match(r'^brand\.\w+$', v) and (not BRANDC or v[6:] in BRANDC)))
 
 
 def save(path):
@@ -361,7 +393,7 @@ def save(path):
     sid = str(s.get('id', ''))
     if not re.match(r'^[a-z][A-Za-z0-9]{1,30}$', sid):
         err.append('id: حروف إنجليزية بلا مسافات يبدأ بحرف صغير (مثل quietGold)')
-    elif sid in vb['bases'] or sid in LEGACY or sid in vb['motions']:
+    elif not os.path.exists(os.path.join(STYLES, sid + '.json')) and (sid in vb['bases'] or sid in LEGACY or sid in vb['motions']):
         err.append('id: «%s» اسم موجود في الاستوديو، اختر غيره' % sid)
     for k in ('name', 'desc'):
         if not isinstance(s.get(k), str) or not s[k].strip() or '?' in s[k]:
@@ -371,7 +403,9 @@ def save(path):
     pal = s.get('palette') or {}
     for k in ('bg', 'ink', 'acc', 'mut'):
         if not hexok(pal.get(k)):
-            err.append('palette.%s: لون #RRGGBB' % k)
+            err.append('palette.%s: لون #RRGGBB أو brand.<لون> (%s)' % (k, ' · '.join(BRANDC)))
+    if BRANDC and not s.get('refColors') and any(not str(pal.get(k, '')).startswith('brand.') for k in ('bg', 'ink', 'acc')):
+        err.append('الألوان من البراند لا من المرجع: palette.bg/ink/acc تكون brand.<لون> (%s). للإبقاء على ألوان المرجع عمداً ضع "refColors": true' % ' · '.join(BRANDC))
     s['palette'] = {k: v for k, v in pal.items() if hexok(v)}
     s['dark'] = 1 if s.get('dark') else 0
     fo = s.get('font') or {}
@@ -417,7 +451,32 @@ def save(path):
     if not hexok(s.get('glowCol')):
         s.pop('glowCol', None)
     g = (s.get('post') or {}).get('grain', 0) or 0
+    po = s.get('post') or {}
     s['post'] = {'grain': max(0.0, min(0.3, float(g)))}
+    if po.get('statNum') not in (None, 'outline', 'solid'): err.append('post.statNum: outline | solid')
+    if po.get('rows') not in (None, 'small', 'big'): err.append('post.rows: small | big')
+    if po.get('statNum'): s['post']['statNum'] = po['statNum']
+    if po.get('rows'): s['post']['rows'] = po['rows']
+    if po.get('band'): s['post']['band'] = 1
+    if po.get('frame') not in (None, 'double'): err.append('post.frame: double')
+    if po.get('frame'):
+        s['post']['frame'] = po['frame']
+        if po.get('frameKinds'): s['post']['frameKinds'] = [k for k in po['frameKinds'] if k in vb['kinds']]
+    ms = s.get('motionSlides')
+    if ms is not None:
+        if not isinstance(ms, list):
+            err.append('motionSlides: قائمة، عنصر لكل شريحة متحركة')
+        else:
+            for m in ms:
+                txt = json.dumps(m, ensure_ascii=False)
+                if not isinstance(m, dict) or not isinstance(m.get('slide'), int) or not isinstance(m.get('timeline'), list) or not m['timeline']:
+                    err.append('motionSlides: كل عنصر فيه slide (رقم) وtimeline [{t, what}]')
+                elif '"?"' in txt:
+                    err.append('motionSlides[شريحة %s]: املأ «?» (المشهد، الخط الزمني، ماذا يشرح، ما عندنا وما ينقص)' % m.get('slide'))
+                elif any(not isinstance(x, dict) or not str(x.get('what', '')).strip() for x in m['timeline']):
+                    err.append('motionSlides[شريحة %s].timeline: كل خطوة فيها t وwhat' % m.get('slide'))
+    if s.get('motionNotes') is not None:
+        if not isinstance(s['motionNotes'], list) or not all(isinstance(x, str) for x in s['motionNotes']): err.append('motionNotes: قائمة جمل')
     m = s.get('motion')
     if isinstance(m, dict):
         for k, ok in vb['motionFields'].items():
@@ -493,6 +552,7 @@ def save(path):
         raise SystemExit('❌ الاستوديو لم يرسمه: ' + (r.stdout or r.stderr).strip()[-400:])
     log('✅ حُفظ «%s» (%s) ← %s' % (s['name'], sid, os.path.relpath(dst, STUDIO)))
     log('   الاختبار: ' + r.stdout.strip())
+    motion_library()
     for w_ in warn:
         log('   ⚠️ ' + w_)
     log('   استعمله في day.js: "look": "ed", "skin": "%s"   · المعاينة: python3 tools/steal_style.py --preview %s --from <slug>' % (sid, sid))
@@ -511,7 +571,7 @@ def preview(sid, slug=None, on=None, video=False):
     fit = [c for c in cs if (base == 'hand') == (c.get('skin') == 'hand')]
     edk = set(vocab()['kinds']) - {'note', 'cta'}
     has_ed = lambda x: any(sl.get('kind') in edk for sl in x.get('slides', []))
-    c = next((x for x in cs if x['id'] == on), None) if on else next((x for x in fit if has_ed(x)), None)
+    c = SAMPLE if on == 'sample' else next((x for x in cs if x['id'] == on), None) if on else next((x for x in fit if has_ed(x)), None)
     if on and not c:
         raise SystemExit('❌ لا كاروسيل بهذا المعرّف في day.js')
     if base == 'hand' and not c:
@@ -519,6 +579,14 @@ def preview(sid, slug=None, on=None, video=False):
     if not c or not has_ed(c):
         log('ℹ️ لا كاروسيل بشرائح تحريرية في day.js، فالمعاينة على كاروسيل العيّنة')
         c = SAMPLE
+    if c is SAMPLE and (st[sid].get('flow') or {}).get('beats'):
+        # العيّنة بترتيب تسلسل الستايل: لكل خطوة شريحة من نوعها، والمعاينة تُظهر أنواعه المميزة
+        pool, order = SAMPLE['slides'], []
+        for b in st[sid]['flow']['beats']:
+            m = next((x for x in pool if x['kind'] == b.get('kind') and x not in order), None) or next((x for x in pool if x['kind'] == b.get('kind')), None)
+            if m and m not in order:
+                order.append(m)
+        c = dict(SAMPLE, slides=order + [x for x in pool if x not in order])
     c = dict(c, look='ed', skin=sid)
     c.pop('mstyle', None)
     D2 = dict(D, carousels=[c], posts=[])
@@ -527,7 +595,7 @@ def preview(sid, slug=None, on=None, video=False):
     os.makedirs(out)
     dayjs = os.path.join(out, 'day.js')
     open(dayjs, 'w', encoding='utf-8').write('var DAY=' + json.dumps(D2, ensure_ascii=False) + ';\n')
-    n = min(5, len(c.get('slides', [])) + 1)
+    n = min(6, len(c.get('slides', [])) + 1)
     ex.render([dict(c, _type='carousel', _n=n)], dayjs, [out])
     ours = sorted(glob.glob(os.path.join(out, '*.png')))
     ref = sorted(f for f in glob.glob(os.path.join(STEAL, slug, 'src', '*')) if f.lower().endswith(IMG_EXT))[:n] if slug else []
@@ -554,6 +622,42 @@ def preview(sid, slug=None, on=None, video=False):
 
 
 # ───────────────────────── الأمر الرئيسي ─────────────────────────
+def motion_scan(video, out, idx):
+    """حركة شريحة فيديو: شريط إطارات + طاقة الحركة لكل ثلث (أعلى/وسط/أسفل) كل 0.2 ث.
+    منه نعرف: ماذا يتحرك وأين ومتى يبدأ ومتى يثبت، وهل أول إطار = آخر إطار. والعين تكمل المعنى."""
+    import numpy as np
+    fd = os.path.join(out, 'video', 'f%02d' % idx)
+    shutil.rmtree(fd, ignore_errors=True)
+    os.makedirs(fd)
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', video, '-vf', 'fps=5,scale=270:-2', os.path.join(fd, '%03d.jpg')], check=True)
+    fr = sorted(glob.glob(os.path.join(fd, '*.jpg')))
+    dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', video], capture_output=True, text=True).stdout.strip() or 0)
+    arr = [np.asarray(Image.open(f).convert('L'), dtype=float) for f in fr]
+    H = arr[0].shape[0]
+    zones = {'top': (0, H // 3), 'mid': (H // 3, 2 * H // 3), 'bot': (2 * H // 3, H)}
+    tl = []
+    for i in range(1, len(arr)):
+        d = np.abs(arr[i] - arr[i - 1])
+        tl.append({'t': round(i / 5.0, 1), **{z: round(float(d[a:b].mean()), 1) for z, (a, b) in zones.items()}})
+    act = [x for x in tl if max(x['top'], x['mid'], x['bot']) > 2.5]
+    still = round(act[-1]['t'], 1) if act else 0
+    zsum = {z: round(sum(x[z] for x in tl), 1) for z in zones}
+    loop = round(float(np.abs(arr[0] - arr[-1]).mean()), 1) if arr else 0
+    sh = os.path.join(out, 'motion-%02d.jpg' % idx)
+    cols = 8
+    w, h = Image.open(fr[0]).size
+    rows = (len(fr) + cols - 1) // cols
+    im = Image.new('RGB', (cols * (w + 4), rows * (h + 18)), 'white')
+    dr = ImageDraw.Draw(im)
+    for i, f in enumerate(fr):
+        x, y = (i % cols) * (w + 4), (i // cols) * (h + 18)
+        im.paste(Image.open(f).convert('RGB'), (x, y + 16))
+        dr.text((x + 4, y + 2), '%.1fs' % (i / 5.0), fill=(200, 30, 30))
+    im.save(sh, quality=85)
+    return {'slide': idx, 'duration': round(dur, 2), 'movesIn': [z for z in zones if zsum[z] > 0.15 * max(zsum.values() or [1])],
+            'activeFrom': act[0]['t'] if act else 0, 'stillFrom': still, 'loop': loop < 3, 'energy': tl, 'sheet': sh}
+
+
 def steal(srcs, cookies=None):
     slug = slug_of(srcs[0])
     out = os.path.join(STEAL, slug)
@@ -567,10 +671,18 @@ def steal(srcs, cookies=None):
         ImageOps.contain(Image.open(files[k]).convert('RGB'), (900, 1200)).save(p, quality=90)
         details.append(p)
     src_url = next((s for s in srcs if s.startswith('http')), None)
-    a = {'source': {'url': src_url, 'slides': len(files)}, 'slides': slides}
+    vids = []
+    for v in sorted(glob.glob(os.path.join(out, 'video', '*'))):
+        if v.lower().endswith(VID_EXT):
+            vids.append(motion_scan(v, out, int(os.path.splitext(os.path.basename(v))[0])))
+    a = {'source': {'url': src_url, 'slides': len(files)}, 'slides': slides, 'video': vids}
     json.dump(a, open(os.path.join(out, 'analysis.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     dr = guess(slides)
     dr['source'] = a['source']
+    if vids:
+        dr['motionSlides'] = [{'slide': v['slide'], 'kind': '?', 'duration': v['duration'], 'loop': v['loop'], 'stillFrom': v['stillFrom'],
+                               'scene': '?', 'timeline': [{'t': '%.1f-%.1f' % (v['activeFrom'], v['stillFrom']), 'what': '?'}],
+                               'explains': '?', 'have': '?', 'missing': '?'} for v in vids]
     dp = os.path.join(out, 'draft.json')
     json.dump(dr, open(dp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     vb = vocab()
@@ -582,11 +694,16 @@ def steal(srcs, cookies=None):
     log('📐 الكثافة: %s (تغطية %s) · الهوامش يميناً %s · المحاذاة %s · كتل في الشريحة: %s' % (
         dr['density'], ' '.join('%d%%' % round(s['coverage'] * 100) for s in slides), dr['layout']['margin'], dr['layout']['align'], ' '.join(str(s['blocks']) for s in slides)))
     log('📷 الصور: ' + ' '.join('%d%%' % round(s['photo'] * 100) for s in slides) + '  → ' + dr['photo'])
+    for v in vids:
+        log('🎬 شريحة %02d فيديو %.1f ث: تتحرك في %s · من %.1f ث وتثبت من %.1f ث · أول إطار %s آخر إطار · الإطارات: %s' % (
+            v['slide'], v['duration'], '+'.join(v['movesIn']) or '—', v['activeFrom'], v['stillFrom'], '=' if v['loop'] else '≠', v['sheet']))
+    if vids:
+        log('   ⚠️ افتح كل شريط إطارات واملأ motionSlides لكل شريحة متحركة (لا الغلاف وحده): المشهد، والخط الزمني بالثواني، وماذا يشرح، وما عندنا وما ينقصنا')
     log('🖼️ شوف بعينك: ' + os.path.join(out, 'sheet.jpg') + ' ' + ' '.join(details))
     log('📝 المسودة: %s — املأ «?» مما تراه، بمفردات الاستوديو فقط:' % dp)
     log('   base        ' + ' · '.join(vb['bases']) + '  (القالب الأقرب: الهيكل والأنواع)')
     log('   font        ' + ' · '.join(vb['fonts']))
-    log('   head        ' + ' · '.join(vb['heads']) + '   mark  pill / text   radius 0..60   glow 0/1   post.grain 0..0.3')
+    log('   head        ' + ' · '.join(vb['heads']) + '   mark  pill / text   radius 0..60   glow 0/1   post.grain 0..0.3   post.statNum outline/solid   post.rows small/big   post.band 0/1   post.frame double (+frameKinds)   motionNotes [..]')
     log('   cover       ' + ' · '.join(vb['covers']) + '   kinds  ' + ' '.join(vb['kinds']))
     log('   tones       dark · cream · alt   kindTone {نوع الشريحة: لونها}')
     log('   motion      ' + ' · '.join(vb['motions']) + '  أو وصفة: ' + ' · '.join('%s=%s' % (k, '/'.join(str(x) for x in v)) for k, v in vb['motionFields'].items()))
@@ -619,6 +736,39 @@ def flow_brief(sid):
         log('   %d. [%s]%s %s' % (i, b['role'], (' (' + b['kind'] + ')') if b.get('kind') else '', b['idea']))
     for nt in fl.get('notes', []):
         log('   • ' + nt)
+    ms = st.get('motionSlides') or []
+    if ms:
+        log('🎬 خطة الحركة (الحركات المسجلة، طبّقها): ضع "anim": true على هذه الشرائح، والباقي ثابت')
+        for m in ms:
+            log('   الشريحة %d (%s): %s' % (m['slide'], m.get('kind', ''), m.get('explains', '')))
+            log('      نطبّق: %s%s' % (m.get('have', ''), ('   · ينقصنا: ' + m['missing']) if m.get('missing') else ''))
+
+
+def motion_library():
+    '''مكتبة الحركات المسجلة من كل الستايلات المنسوخة ← reference/motion-library.md (يولّدها هذا الأمر، لا تعدّلها يدوياً)'''
+    st = bundle()
+    L = ['# مكتبة الحركات المسجلة', '', 'يولّدها `python3 tools/steal_style.py --motions` من `studio/styles/*.json`. لا تعدّلها يدوياً.',
+         'كل حركة سُجّلت من مرجع بالثواني: ماذا يتحرك، وماذا يشرح، وما يطبّقه محركنا الآن، وما ينقصه.',
+         '**القاعدة:** عند الكتابة بأي ستايل، الشرائح المتحركة فيه تأخذ `anim: true` ووصفة حركته، وما ينقص يُبنى في المحرك بالترتيب الأكثر تكراراً هنا.', '']
+    miss = {}
+    for sid, x in sorted(st.items()):
+        for m in x.get('motionSlides') or []:
+            L.append('## %s (`%s`) · الشريحة %d (%s) · %.1f ث%s' % (x.get('name', sid), sid, m['slide'], m.get('kind', ''), m.get('duration', 0), ' · أول إطار = آخر إطار' if m.get('loop') else ''))
+            L.append('- **المشهد:** ' + m.get('scene', ''))
+            L.append('- **يشرح:** ' + m.get('explains', ''))
+            for t in m.get('timeline', []):
+                L.append('  - `%s ث` %s' % (t.get('t', ''), t.get('what', '')))
+            L.append('- **نطبّق الآن:** ' + m.get('have', ''))
+            if m.get('missing'):
+                L.append('- **ينقصنا:** ' + m['missing'])
+                miss.setdefault(m['missing'], []).append(sid)
+            L.append('')
+    if miss:
+        L += ['## ما ينقص المحرك (للبناء)', ''] + ['- %s ← %s' % (k, ' · '.join(v)) for k, v in miss.items()]
+    p = os.path.join(ROOT, 'reference', 'motion-library.md')
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, 'w', encoding='utf-8').write('\n'.join(L) + '\n')
+    log('🎬 %d حركة مسجلة من %d ستايل ← %s' % (sum(len(x.get('motionSlides') or []) for x in st.values()), len(st), p))
 
 
 def main():
@@ -630,6 +780,8 @@ def main():
     if '--vocab' in a:
         log(json.dumps(vocab(), ensure_ascii=False, indent=1))
         return
+    if '--motions' in a:
+        return motion_library()
     if '--flow' in a:
         return flow_brief(opt('--flow'))
     if '--list' in a:
@@ -642,6 +794,7 @@ def main():
             raise SystemExit('لا ستايل بهذا الاسم')
         os.remove(f)
         bundle()
+        motion_library()
         log('🗑️ حُذف ' + os.path.basename(f))
         return
     if '--save' in a:
