@@ -102,7 +102,8 @@
     "role": "hook",
     "idea": "رقم صادم واحد مجسّم يملأ الشريحة («numStyle»: «depth»)، مع وحدته بالأكسنت ومدته القصيرة واسم الأداة",
     "kind": "estat",
-    "numStyle": "depth"
+    "numStyle": "depth",
+    "scene": "scan"
    },
    {
     "role": "proof",
@@ -113,7 +114,8 @@
     "role": "case",
     "idea": "حالة واحدة تجعل الرقم ملموساً: شخص واحد، مدة قصيرة، حجم كبير",
     "kind": "edef",
-    "fig": "grid"
+    "fig": "grid",
+    "scene": "grid"
    },
    {
     "role": "example",
@@ -175,8 +177,9 @@
     }
    ],
    "explains": "الرقم ليس رقماً فقط: نرى الأداة تفحص وتكتشف الثغرات داخله",
-   "have": "رقم مجسّم مصمت بظل الأكسنت (numStyle depth)، نبض حلقة (hero ring)، دخول بدفع (cover push)",
-   "missing": "خط فحص يمسح الرقم ويكشف نقاطاً داخله، وشريط تقدم يمتلئ"
+   "have": "رقم مجسّم مصمت بظل الأكسنت (numStyle depth)، نبض حلقة (hero ring)، دخول بدفع (cover push) · مشهد المحرك «scan» في motion/carousel-scenes.js (fig: {type: \"scene\", name: \"scan\"})",
+   "missing": "",
+   "sceneFx": "scan"
   },
   {
    "slide": 3,
@@ -200,8 +203,9 @@
     }
    ],
    "explains": "الحجم والسرعة معاً: محلل واحد غطّى 8 أنظمة في 12 يوماً",
-   "have": "ظهور البنود بالتتابع (rows tick)",
-   "missing": "شبكة عناصر تمتلئ بالتتابع مع عدّاد أيام يتقدّم"
+   "have": "ظهور البنود بالتتابع (rows tick) · مشهد المحرك «grid» في motion/carousel-scenes.js (fig: {type: \"scene\", name: \"grid\"})",
+   "missing": "",
+   "sceneFx": "grid"
   }
  ],
  "motionNotes": [

@@ -85,13 +85,15 @@
    {
     "role": "hook",
     "idea": "الوعد كاملاً: ماذا تفعل الأداة عنك، ببطء ومن غير أن تلمس شيئاً، مع مشهد متحرك يشرحه",
-    "kind": "ehero"
+    "kind": "ehero",
+    "scene": "iso"
    },
    {
     "role": "reveal",
     "idea": "كيف تعمل في جملة واحدة + حبة بعدد المراحل + رسم المراحل",
     "kind": "edef",
-    "fig": "line"
+    "fig": "line",
+    "scene": "conveyor"
    },
    {
     "role": "step",
@@ -107,7 +109,8 @@
     "role": "reveal",
     "idea": "من يقرر ماذا: قاعدة تقسيم العمل بين الأداة والإنسان مع رسم",
     "kind": "edef",
-    "fig": "sort"
+    "fig": "sort",
+    "scene": "sorter"
    },
    {
     "role": "proof",
@@ -167,8 +170,9 @@
     }
    ],
    "explains": "الخطوات الثلاث التي تقوم بها الأداة وحدها (مراجعة، إصلاح، موافقة) في مشهد واحد قبل أن تُقرأ",
-   "have": "نبض حلقة (hero ring) ودخول بدفع (cover push)",
-   "missing": "مشهد أيزومترك بعناصر ترتفع وتنقلب، وحبّات حالة تتبدّل نصّاً"
+   "have": "نبض حلقة (hero ring) ودخول بدفع (cover push) · مشهد المحرك «iso» في motion/carousel-scenes.js (fig: {type: \"scene\", name: \"iso\"})",
+   "missing": "",
+   "sceneFx": "iso"
   },
   {
    "slide": 2,
@@ -200,8 +204,9 @@
     }
    ],
    "explains": "أن الطلب يمر على ثلاثة وكلاء بالترتيب، كل واحد له دور",
-   "have": "ظهور العناصر بالتتابع (rows bar)",
-   "missing": "خط إنتاج: أدوات تنزل على عنصر، وسير ينقل العناصر"
+   "have": "ظهور العناصر بالتتابع (rows bar) · مشهد المحرك «conveyor» في motion/carousel-scenes.js (fig: {type: \"scene\", name: \"conveyor\"})",
+   "missing": "",
+   "sceneFx": "conveyor"
   },
   {
    "slide": 5,
@@ -229,8 +234,9 @@
     }
    ],
    "explains": "تقسيم العمل: الروتيني يذهب للأداة، والحساس يذهب للإنسان، حسب ملف السياسة",
-   "have": "—",
-   "missing": "ذراع تفرز عناصر إلى وجهتين"
+   "have": "— · مشهد المحرك «sorter» في motion/carousel-scenes.js (fig: {type: \"scene\", name: \"sorter\"})",
+   "missing": "",
+   "sceneFx": "sorter"
   }
  ],
  "motionNotes": [

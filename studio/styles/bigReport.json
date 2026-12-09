@@ -111,7 +111,8 @@
    {
     "role": "hook",
     "idea": "سؤال طُرح على عدد كبير من أصحاب الشأن، والجواب المفاجئ في كلمة واحدة تشير إلى القارئ، مع اسم المصدر",
-    "kind": "ehero"
+    "kind": "ehero",
+    "scene": "road"
    },
    {
     "role": "summary",
@@ -202,8 +203,9 @@
     }
    ],
    "explains": "الجواب المفاجئ «العائق أنت» يُرى في مشهد قبل أن يُقرأ",
-   "have": "نبضة حلقة على البطل (hero ring) ودخول بدفع (cover push)",
-   "missing": "مشهد شارح مرسوم لكل موضوع (شخصية، طريق، اصطدام)"
+   "have": "نبضة حلقة على البطل (hero ring) ودخول بدفع (cover push) · مشهد المحرك «road» في motion/carousel-scenes.js (fig: {type: \"scene\", name: \"road\"})",
+   "missing": "",
+   "sceneFx": "road"
   }
  ]
 }

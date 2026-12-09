@@ -53,6 +53,15 @@ IG_SNIPPET = ("[...new Set([...document.querySelectorAll('article img, main img,
 # كاروسيل عيّنة (محتوى توضيحي من عندنا) للمعاينة حين لا يوجد في day.js كاروسيل بأنواع الشرائح التحريرية
 # رسوم داخلية تحت نص الشريحة ("fig" في الشريحة)، وعيّنة لكل رسم للمعاينة
 SAMPLE_FIG = {
+    # 9 ديسمبر 2026: المشاهد المتحركة (motion/carousel-scenes.js). الخطوة في الستايل تحمل "scene": "<الاسم>"
+    'scene_road': {'title': 'ثلاثة أشياء تتسابق [على مكانك]', 'lines': ['والسؤال: أين تقف أنت؟'], 'fig': {'type': 'scene', 'name': 'road', 'goal': 'الهدف', 'you': 'أنت'}},
+    'scene_neon': {'title': 'أطفئ ما [يشتّتك]', 'lines': ['وارجع إلى من تتابعهم فقط.'], 'fig': {'type': 'scene', 'name': 'neon', 'text': 'أطفئ', 'word': 'الاقتراحات'}},
+    'scene_phone': {'title': 'زر واحد [يغيّر ما تراه]', 'lines': ['من اقتراحات الخوارزمية إلى ترتيب زمني.'], 'fig': {'type': 'scene', 'name': 'phone'}},
+    'scene_scan': {'title': 'الرقم الذي [يكشف الثغرات]', 'lines': ['كل نقطة فيه سؤال لم تجب عنه بعد.'], 'fig': {'type': 'scene', 'name': 'scan', 'num': '38%'}},
+    'scene_grid': {'title': 'مدرّب واحد غطّى [8 فرق]', 'lines': ['في 12 يوماً بدل شهور.'], 'fig': {'type': 'scene', 'name': 'grid', 'n': 8, 'days': 12}},
+    'scene_iso': {'title': 'تراجع وتصلح [وتوافق]', 'lines': ['وأنت لا تلمس شيئاً.'], 'fig': {'type': 'scene', 'name': 'iso'}},
+    'scene_conveyor': {'title': 'ثلاث أدوات [على خط واحد]', 'lines': ['كل ورقة تمر عليها بالترتيب.'], 'fig': {'type': 'scene', 'name': 'conveyor'}},
+    'scene_sorter': {'title': 'ما للأداة [وما لك]', 'lines': ['المتكرر لها، والحساس لك.'], 'fig': {'type': 'scene', 'name': 'sorter'}},
     'tiles': {'title': 'كل ما تنشره [من نوع واحد]', 'lines': ['فيستفيد الناس منك ويبقون بعيدين عنك.'], 'fig': {'type': 'tiles', 'items': ['5 نصائح', 'طريقة', '3 خطوات', 'طريقة', '5 نصائح', '3 خطوات']}},
     'eq': {'title': 'أضف نفسك [إلى المعلومة]', 'lines': ['فيهتم الناس بك مع ما تقدّمه.'], 'fig': {'type': 'eq', 'items': ['المعلومة', 'أنت', 'منشورك']}},
     'check': {'title': 'النصيحة تجلب [المشاهدات]', 'lines': ['أما الثقة فلا تأتي معها وحدها.'], 'fig': {'type': 'check', 'box': 'كيف تفعل كذا', 'items': [{'t': 'مشاهدات'}, {'t': 'حفظ'}, {'t': 'متابعون'}, {'t': 'ثقة', 'on': False}]}},
@@ -643,9 +652,10 @@ def preview(sid, slug=None, on=None, video=False):
         for b in st[sid]['flow']['beats']:
             first = not order
             ok = lambda x: x['kind'] == b.get('kind') and x not in order and (bool(x.get('numStyle')) == (first and b.get('numStyle') == 'depth'))
-            if b.get('fig') in SAMPLE_FIG and (b.get('kind') not in (None, 'cta', 'ehero', 'ephoto', 'ecover') or b.get('fig') in ('pillbtn', 'vsbar', 'kwbox', 'oldnew', 'bars2')):
+            fk = ('scene_' + b['scene']) if b.get('scene') else b.get('fig')
+            if fk in SAMPLE_FIG and (b.get('kind') not in (None, 'cta', 'ehero', 'ephoto', 'ecover') or fk in ('pillbtn', 'vsbar', 'kwbox', 'oldnew', 'bars2') or fk.startswith('scene_')):
                 base0 = next((x for x in pool if x['kind'] == b['kind']), {}) if b['kind'] in ('cta', 'ehero', 'ecover') else {}
-                sf = dict(base0, **dict(SAMPLE_FIG[b['fig']], kind=b['kind'], label='مثال توضيحي', anim=True))
+                sf = dict(base0, **dict(SAMPLE_FIG[fk], kind=b['kind'], label='مثال توضيحي', anim=True))
                 if isinstance(b.get('figv'), dict): sf['fig'] = dict(sf['fig'], **b['figv'])
                 if b.get('no'): sf['no'] = b['no']
                 if isinstance(b.get('sample'), dict): sf.update(b['sample'])

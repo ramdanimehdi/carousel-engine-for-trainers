@@ -370,6 +370,16 @@
       o.push(figV(base - 2, 110, 860, 5, '<rect width="860" height="5" rx="2" fill="' + I + '"/>'));
       return { items: o, h: base + 115 - y };
     }
+    /* 9 ديسمبر 2026: المشاهد الشارحة المتحركة (motion/carousel-scenes.js): الصورة الثابتة = آخر إطار، والفيديو يحرّكها */
+    if (ty === 'scene') {
+      if (!window.SC || !SC.scenes[f.name]) return null;
+      var so = {}; Object.keys(f).forEach(function (k) { if (k !== 'type') so[k] = f[k]; });
+      so.c = { ink: I, acc: A, bg: (P0 && P0.bg) || '#F8F7F4', mut: M, paper: B2 };
+      var sz = SC.size(f.name, so), sw = Math.min(900, f.w || 900), sh = Math.round(sw * sz[1] / sz[0]);
+      var img = SC.still(f.name, so, so.c); if (!img) return null;
+      var sv = figV(y, 540 - sw / 2, sw, sh, '<image href="' + img + '" width="' + sw + '" height="' + sh + '"/>'); sv.scene = so; o.push(sv);
+      return { items: o, h: sh, anim: 1 };
+    }
     if (ty === 'compass') return null;
     if (ty === 'sticker') {
       var G2 = BC.gold || '#E8C766', sv2 = '<ellipse cx="450" cy="200" rx="260" ry="190" fill="' + G2 + '" fill-opacity=".55"/><g transform="rotate(-6 450 190)"><rect x="330" y="70" width="240" height="240" rx="18" fill="#FFFFFF"/><rect x="348" y="88" width="204" height="204" rx="44" fill="' + A + '"/><g transform="translate(350,90)">' + FIG_ICON.camera('#FFFFFF', 200, 200) + '</g><rect x="390" y="50" width="120" height="40" fill="' + G2 + '" fill-opacity=".8"/></g>';
@@ -401,6 +411,7 @@
     var it = r.items, bot = 0;
     it.forEach(function (o) { if (o.top >= 1200 || o.top < 180) return; var b = o.t === 't' ? o.top + (typeof th === 'function' ? th(o.text, o.size, o.width) : o.size * 1.4) : o.top + (o.height || 0); if (b > bot) bot = b; });
     var y = Math.round(Math.max(bot + 56, 420)), res = figBuild(f, y, P0); if (!res) return;
+    if (res.anim && !r.anim) r.anim = 'build'; /* المشهد المتحرك يُصدَّر فيديو */
     var SPl = (typeof US === 'object' && typeof TPL === 'object' && US[TPL.user]) || {};
     if (SPl.post && SPl.post.plain) { res.items.forEach(function (o, i) { o._sub = 20 + i; o._fx = o._fx || 'pop'; }); r.items = it.concat(res.items); return; } /* plain يرتّب ويصغّر بنفسه */
     if (res.h > 1190 - y) { /* النص أولاً يُضغط قليلاً ليأخذ الرسم مساحته */

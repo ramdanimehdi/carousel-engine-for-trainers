@@ -113,7 +113,8 @@ var USER_STYLES={
     {
      "role": "hook",
      "idea": "سؤال طُرح على عدد كبير من أصحاب الشأن، والجواب المفاجئ في كلمة واحدة تشير إلى القارئ، مع اسم المصدر",
-     "kind": "ehero"
+     "kind": "ehero",
+     "scene": "road"
     },
     {
      "role": "summary",
@@ -204,8 +205,9 @@ var USER_STYLES={
      }
     ],
     "explains": "الجواب المفاجئ «العائق أنت» يُرى في مشهد قبل أن يُقرأ",
-    "have": "نبضة حلقة على البطل (hero ring) ودخول بدفع (cover push)",
-    "missing": "مشهد شارح مرسوم لكل موضوع (شخصية، طريق، اصطدام)"
+    "have": "نبضة حلقة على البطل (hero ring) ودخول بدفع (cover push) · مشهد المحرك «road» في motion/carousel-scenes.js (fig: {type: \"scene\", name: \"road\"})",
+    "missing": "",
+    "sceneFx": "road"
    }
   ]
  },
@@ -537,13 +539,15 @@ var USER_STYLES={
     {
      "role": "hook",
      "idea": "الخبر في ثلاث طبقات: أين، ومن يستطيع الآن، والفعل الجديد في كلمتين بارزتين، مع سطر المصدر",
-     "kind": "ehero"
+     "kind": "ehero",
+     "scene": "neon"
     },
     {
      "role": "reveal",
      "idea": "ما الذي يتغير فعلاً: قبل وبعد في شاشة واحدة يفهمها القارئ بنظرة",
      "kind": "edef",
-     "fig": "phone"
+     "fig": "phone",
+     "scene": "phone"
     },
     {
      "role": "case",
@@ -618,8 +622,9 @@ var USER_STYLES={
      }
     ],
     "explains": "المعنى «أطفئ» يُرى ولا يُقرأ فقط: مفتاح يُسحب وكلمة تنطفئ",
-    "have": "توهج الكلمة المهمة (mark glow) ودخول بنقرة (cover snap)",
-    "missing": "لوحة معلّقة تتأرجح، حبل يُسحب، نيون ينطفئ ويعود حرفاً حرفاً"
+    "have": "توهج الكلمة المهمة (mark glow) ودخول بنقرة (cover snap) · مشهد المحرك «neon» في motion/carousel-scenes.js (fig: {type: \"scene\", name: \"neon\"})",
+    "missing": "",
+    "sceneFx": "neon"
    },
    {
     "slide": 2,
@@ -659,8 +664,9 @@ var USER_STYLES={
      }
     ],
     "explains": "الفرق بين «قبل» و«بعد» في شاشة يعرفها القارئ: مفتاح واحد يغيّر ما يراه",
-    "have": "قبل/بعد كنص (evs) وعلامات البنود (rows tick)",
-    "missing": "شاشة جوال توضيحية متحركة: مفتاح بنقرة ونبض، بطاقات تتبدل، أيقونة تضيء وتُشطب"
+    "have": "قبل/بعد كنص (evs) وعلامات البنود (rows tick) · مشهد المحرك «phone» في motion/carousel-scenes.js (fig: {type: \"scene\", name: \"phone\"})",
+    "missing": "",
+    "sceneFx": "phone"
    }
   ]
  },
@@ -1353,7 +1359,8 @@ var USER_STYLES={
      "role": "hook",
      "idea": "رقم صادم واحد مجسّم يملأ الشريحة («numStyle»: «depth»)، مع وحدته بالأكسنت ومدته القصيرة واسم الأداة",
      "kind": "estat",
-     "numStyle": "depth"
+     "numStyle": "depth",
+     "scene": "scan"
     },
     {
      "role": "proof",
@@ -1364,7 +1371,8 @@ var USER_STYLES={
      "role": "case",
      "idea": "حالة واحدة تجعل الرقم ملموساً: شخص واحد، مدة قصيرة، حجم كبير",
      "kind": "edef",
-     "fig": "grid"
+     "fig": "grid",
+     "scene": "grid"
     },
     {
      "role": "example",
@@ -1426,8 +1434,9 @@ var USER_STYLES={
      }
     ],
     "explains": "الرقم ليس رقماً فقط: نرى الأداة تفحص وتكتشف الثغرات داخله",
-    "have": "رقم مجسّم مصمت بظل الأكسنت (numStyle depth)، نبض حلقة (hero ring)، دخول بدفع (cover push)",
-    "missing": "خط فحص يمسح الرقم ويكشف نقاطاً داخله، وشريط تقدم يمتلئ"
+    "have": "رقم مجسّم مصمت بظل الأكسنت (numStyle depth)، نبض حلقة (hero ring)، دخول بدفع (cover push) · مشهد المحرك «scan» في motion/carousel-scenes.js (fig: {type: \"scene\", name: \"scan\"})",
+    "missing": "",
+    "sceneFx": "scan"
    },
    {
     "slide": 3,
@@ -1451,8 +1460,9 @@ var USER_STYLES={
      }
     ],
     "explains": "الحجم والسرعة معاً: محلل واحد غطّى 8 أنظمة في 12 يوماً",
-    "have": "ظهور البنود بالتتابع (rows tick)",
-    "missing": "شبكة عناصر تمتلئ بالتتابع مع عدّاد أيام يتقدّم"
+    "have": "ظهور البنود بالتتابع (rows tick) · مشهد المحرك «grid» في motion/carousel-scenes.js (fig: {type: \"scene\", name: \"grid\"})",
+    "missing": "",
+    "sceneFx": "grid"
    }
   ],
   "motionNotes": [
@@ -1763,13 +1773,15 @@ var USER_STYLES={
     {
      "role": "hook",
      "idea": "الوعد كاملاً: ماذا تفعل الأداة عنك، ببطء ومن غير أن تلمس شيئاً، مع مشهد متحرك يشرحه",
-     "kind": "ehero"
+     "kind": "ehero",
+     "scene": "iso"
     },
     {
      "role": "reveal",
      "idea": "كيف تعمل في جملة واحدة + حبة بعدد المراحل + رسم المراحل",
      "kind": "edef",
-     "fig": "line"
+     "fig": "line",
+     "scene": "conveyor"
     },
     {
      "role": "step",
@@ -1785,7 +1797,8 @@ var USER_STYLES={
      "role": "reveal",
      "idea": "من يقرر ماذا: قاعدة تقسيم العمل بين الأداة والإنسان مع رسم",
      "kind": "edef",
-     "fig": "sort"
+     "fig": "sort",
+     "scene": "sorter"
     },
     {
      "role": "proof",
@@ -1845,8 +1858,9 @@ var USER_STYLES={
      }
     ],
     "explains": "الخطوات الثلاث التي تقوم بها الأداة وحدها (مراجعة، إصلاح، موافقة) في مشهد واحد قبل أن تُقرأ",
-    "have": "نبض حلقة (hero ring) ودخول بدفع (cover push)",
-    "missing": "مشهد أيزومترك بعناصر ترتفع وتنقلب، وحبّات حالة تتبدّل نصّاً"
+    "have": "نبض حلقة (hero ring) ودخول بدفع (cover push) · مشهد المحرك «iso» في motion/carousel-scenes.js (fig: {type: \"scene\", name: \"iso\"})",
+    "missing": "",
+    "sceneFx": "iso"
    },
    {
     "slide": 2,
@@ -1878,8 +1892,9 @@ var USER_STYLES={
      }
     ],
     "explains": "أن الطلب يمر على ثلاثة وكلاء بالترتيب، كل واحد له دور",
-    "have": "ظهور العناصر بالتتابع (rows bar)",
-    "missing": "خط إنتاج: أدوات تنزل على عنصر، وسير ينقل العناصر"
+    "have": "ظهور العناصر بالتتابع (rows bar) · مشهد المحرك «conveyor» في motion/carousel-scenes.js (fig: {type: \"scene\", name: \"conveyor\"})",
+    "missing": "",
+    "sceneFx": "conveyor"
    },
    {
     "slide": 5,
@@ -1907,8 +1922,9 @@ var USER_STYLES={
      }
     ],
     "explains": "تقسيم العمل: الروتيني يذهب للأداة، والحساس يذهب للإنسان، حسب ملف السياسة",
-    "have": "—",
-    "missing": "ذراع تفرز عناصر إلى وجهتين"
+    "have": "— · مشهد المحرك «sorter» في motion/carousel-scenes.js (fig: {type: \"scene\", name: \"sorter\"})",
+    "missing": "",
+    "sceneFx": "sorter"
    }
   ],
   "motionNotes": [

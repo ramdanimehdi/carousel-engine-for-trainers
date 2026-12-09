@@ -103,13 +103,15 @@
    {
     "role": "hook",
     "idea": "الخبر في ثلاث طبقات: أين، ومن يستطيع الآن، والفعل الجديد في كلمتين بارزتين، مع سطر المصدر",
-    "kind": "ehero"
+    "kind": "ehero",
+    "scene": "neon"
    },
    {
     "role": "reveal",
     "idea": "ما الذي يتغير فعلاً: قبل وبعد في شاشة واحدة يفهمها القارئ بنظرة",
     "kind": "edef",
-    "fig": "phone"
+    "fig": "phone",
+    "scene": "phone"
    },
    {
     "role": "case",
@@ -184,8 +186,9 @@
     }
    ],
    "explains": "المعنى «أطفئ» يُرى ولا يُقرأ فقط: مفتاح يُسحب وكلمة تنطفئ",
-   "have": "توهج الكلمة المهمة (mark glow) ودخول بنقرة (cover snap)",
-   "missing": "لوحة معلّقة تتأرجح، حبل يُسحب، نيون ينطفئ ويعود حرفاً حرفاً"
+   "have": "توهج الكلمة المهمة (mark glow) ودخول بنقرة (cover snap) · مشهد المحرك «neon» في motion/carousel-scenes.js (fig: {type: \"scene\", name: \"neon\"})",
+   "missing": "",
+   "sceneFx": "neon"
   },
   {
    "slide": 2,
@@ -225,8 +228,9 @@
     }
    ],
    "explains": "الفرق بين «قبل» و«بعد» في شاشة يعرفها القارئ: مفتاح واحد يغيّر ما يراه",
-   "have": "قبل/بعد كنص (evs) وعلامات البنود (rows tick)",
-   "missing": "شاشة جوال توضيحية متحركة: مفتاح بنقرة ونبض، بطاقات تتبدل، أيقونة تضيء وتُشطب"
+   "have": "قبل/بعد كنص (evs) وعلامات البنود (rows tick) · مشهد المحرك «phone» في motion/carousel-scenes.js (fig: {type: \"scene\", name: \"phone\"})",
+   "missing": "",
+   "sceneFx": "phone"
   }
  ]
 }

@@ -130,6 +130,10 @@ def render(items, dayjs, dest_dirs):
     for f in ('brand.js', 'brand-photos.js', 'day-images.js', 'templates.js', 'user-styles.js', 'style-copy.js'):
         if os.path.exists(os.path.join(STUDIO, f)):
             shutil.copy(os.path.join(STUDIO, f), tmp)
+    os.makedirs(os.path.join(tmp, 'motion'), exist_ok=True)
+    for f in ('studio-motion.js', 'carousel-scenes.js'):  # المشاهد المتحركة: صورتها الثابتة = آخر إطار
+        if os.path.exists(os.path.join(STUDIO, 'motion', f)):
+            shutil.copy(os.path.join(STUDIO, 'motion', f), os.path.join(tmp, 'motion'))
     shutil.copy(dayjs, os.path.join(tmp, 'day.js'))
     html = open(os.path.join(STUDIO, 'cfs-studio.html'), encoding='utf-8').read()
     i = html.rindex('</body>')
