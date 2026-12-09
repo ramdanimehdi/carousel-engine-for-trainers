@@ -41,6 +41,8 @@
   const cursorTap = (X, x, y, s = 1) => { X.save(); X.translate(x, y); X.scale(s, s); X.fillStyle = '#FFFFFF'; X.strokeStyle = '#121212'; X.lineWidth = 3; X.beginPath(); X.moveTo(0, 0); X.lineTo(0, 44); X.lineTo(11, 33); X.lineTo(20, 52); X.lineTo(28, 48); X.lineTo(19, 30); X.lineTo(34, 30); X.closePath(); X.fill(); X.stroke(); X.restore(); };
 
   const SC = G.SC = { T: T0, scenes: {} };
+  /* أدوات الرسم المشتركة لمن يبتكر مشهداً جديداً (motion/my-scenes.js): const { pr, eo, txt, ring } = SC.h */
+  SC.h = { TAU, cl, pr, lp, eo, eio, back, rr, txt, ring, check, person, sparks, pill, shield, gear, cursorTap, seed, font: FONT };
   /* كل مشهد: {W, H, draw(X, t, o, c)}. c = الألوان {ink, acc, bg, mut, paper}. t من 0 إلى T0، وما بعدها = الحالة النهائية */
 
   /* ── 1) road: طريق إلى الهدف ── o: {goal='الهدف', you='أنت'} */
@@ -48,7 +50,7 @@
     const W = 900, H = 560, top = 120, bot = 540, cx = 450, hw = k => lp(70, 330, k);
     const Y = k => lp(top, bot, k), roadX = (k, s) => cx + s * hw(k);
     X.save(); X.fillStyle = c.paper; X.beginPath(); X.moveTo(roadX(0, -1), top); X.lineTo(roadX(0, 1), top); X.lineTo(roadX(1, 1), bot); X.lineTo(roadX(1, -1), bot); X.closePath(); X.fill();
-    X.strokeStyle = c.ink; X.lineWidth = 4; X.stroke(); X.setLineDash([22, 18]); X.lineDashOffset = -t * 40; X.strokeStyle = c.mut; X.lineWidth = 4; X.beginPath(); X.moveTo(cx, top + 6); X.lineTo(cx, bot - 6); X.stroke(); X.restore();
+    X.strokeStyle = c.ink; X.lineWidth = 4; X.stroke(); X.setLineDash([22, 18]); X.lineDashOffset = -80 * eio(pr(t, 0.6, 2.0)); X.strokeStyle = c.mut; X.lineWidth = 4; X.beginPath(); X.moveTo(cx, top + 6); X.lineTo(cx, bot - 6); X.stroke(); X.restore();
     /* الهدف: لوحة بعلَم */
     rr(X, cx - 120, 24, 240, 78, 16); X.fillStyle = c.ink; X.fill(); txt(X, o.goal || 'الهدف', cx + 14, 64, 34, '#FFFFFF', { max: 170 });
     X.save(); X.strokeStyle = c.acc; X.lineWidth = 5; X.beginPath(); X.moveTo(cx - 92, 86); X.lineTo(cx - 92, 40); X.stroke(); X.fillStyle = c.acc; X.beginPath(); X.moveTo(cx - 90, 40); X.lineTo(cx - 60, 50); X.lineTo(cx - 90, 60); X.fill(); X.restore();

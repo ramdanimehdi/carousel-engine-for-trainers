@@ -76,6 +76,7 @@ git clone https://github.com/ramdanimehdi/carousel-engine-for-trainers.git
 | تكييفها للكاروسيل | `studio/motion/carousel-motion.js` و`carousel-moves.js` | الحركات المئة في إطار 1080×1350 وبحلقة مغلقة |
 | قوالب الحركة | `studio/motion/carousel-styles.js` و`studio-motion.js` | الستايلات السبعة عشر وما تحرّكه في كل شريحة |
 | المشاهد الشارحة | `studio/motion/carousel-scenes.js` | 8 مشاهد مرسومة متحركة (أدناه) |
+| مشاهدك المبتكرة | `studio/motion/my-scenes.js` | مشاهد جديدة حسب موضوعك، بالعقد نفسه |
 | مختبر المعاينة | `studio/motion/lab/` | `node motion/lab/render.js sheet\|mp4\|style <out> <arg>` |
 
 الشرح الكامل في [reference/motion.md](reference/motion.md)، والحركات المسجلة من الستايلات بالثواني في [reference/motion-library.md](reference/motion-library.md).
@@ -97,6 +98,14 @@ git clone https://github.com/ramdanimehdi/carousel-engine-for-trainers.git
 | `iso` | حاوية ترتفع وتنقلب فوق سفينة، وحبّة حالة تتبدل | `steps` (3 كلمات) |
 | `conveyor` | خط إنتاج: ثلاث أدوات تنزل على الورقة، وسير ينقلها | `tools` (3 كلمات) |
 | `sorter` | ذراع تفرز الأوراق إلى صندوقين | `a`، `b` |
+
+**ابتكر مشهدك حسب الموضوع (1.5.1):** المكتبة نقطة بداية لا حدّ. إن لم يشرح أيٌّ من المشاهد الثمانية فكرة كاروسيلك، يبتكر Claude مشهداً جديداً لها قبل تجهيز المحتوى: استعارة ملموسة (ميزان، باب، دلو يتسرّب...)، وثلاث ضربات على الأكثر، وإطار أخير يُفهم وحده. يكتبه في `studio/motion/my-scenes.js` (ملفك، لا يمسّه التحديث) ويفحصه:
+
+```bash
+node tools/scene_preview.js <اسم المشهد> '{"خيار":"قيمة"}' معاينة.jpg
+```
+
+الأداة ترسم 8 لحظات بألوانك، وتتأكد أن أول إطار يساوي آخره، وتقيس متى تبدأ الحركة ومتى تثبت. الطريقة كاملة في `reference/motion.md` ← «ابتكار مشهد جديد».
 
 الشريحة التي فيها مشهد تُصدَّر فيديو تلقائياً. في الصورة: كل مشهد في أربع لحظات، وآخرها هي الصورة الثابتة.
 
