@@ -29,6 +29,7 @@ for s in slides:
         hx, hy, hw, hh = fx - fw * 0.15, fy - fh * 0.35, fw * 1.3, fh * 1.5
         for tx, ty, tw, th in s['T']:
             if tw * th < (30 * k) ** 2: continue
+            if tx < 30 * k or tx + tw > s['w'] - 30 * k: continue  # نصوصنا داخل الهوامش؛ كتلة تلامس الحافة نقش في الخلفية لا نص
             ax, ay, aw, ah = tx - pad, ty - pad, tw + 2 * pad, th + 2 * pad
             ix = min(hx + hw, ax + aw) - max(hx, ax); iy = min(hy + hh, ay + ah) - max(hy, ay)
             if ix > 0 and iy > 0 and ix * iy > 0.08 * hw * hh: hits.append(round(ix * iy / (hw * hh) * 100)); break

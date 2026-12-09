@@ -66,6 +66,10 @@ SAMPLE_FIG = {
     'line': {'title': 'طلبك يمرّ على ثلاث مراحل', 'pill': '3 مراحل', 'lines': ['مراجعة ثم إصلاح ثم موافقة'], 'fig': {'type': 'line'}},
     'sort': {'title': 'قاعدة واحدة تفرز العمل', 'pill': 'ملف القواعد', 'lines': ['الروتيني للأداة، والحساس لك'], 'fig': {'type': 'sort', 'items': ['لك', 'للأداة']}},
     'ui': {'no': '01', 'title': '[التحقق بخطوتين]: من الإعدادات فعّله، ثم فعّل تنبيه أي محاولة دخول', 'fig': {'type': 'ui', 'title': 'التحقق بخطوتين', 'rows': [{'t': 'طرق إضافية', 'd': 'رموز احتياطية', 'ic': 'lock', 'end': 'chev'}, {'t': 'تنبيهات الدخول', 'd': 'يصلك تنبيه عند أي محاولة', 'ic': 'bell', 'end': 'toggle'}], 'paper': 'grid'}},
+    'pillbtn': {'kicker': 'مثال توضيحي', 'hero': 'أول برنامج بنيته أخذ مني [ثلاثة أشهر]', 'sub': 'والمشكلة لم تكن في خبرتي', 'fig': {'type': 'pillbtn', 't': 'ولم يشترِه أحد'}},
+    'choice': {'label': 'لكن انتبه', 'title': 'الأداة [لا تعرف خبرتك]', 'lines': ['من يعرف الخطوات الصحيحة يصل أسرع.'], 'fig': {'type': 'choice', 'a': 'أنت تقود', 'b': 'وهي تساعد'}},
+    'chips': {'title': 'المنتج الرقمي [لا يعني دورة فقط]', 'lines': ['بل هو:'], 'fig': {'type': 'chips', 'items': ['دورة قصيرة', 'أداة', 'ملف عملي', 'قوالب جاهزة']}},
+    'flowline': {'label': 'واليوم الطريق أسهل', 'title': 'الذكاء الاصطناعي [يساعدك]', 'lines': ['ما كان يأخذ أشهراً صار أقصر بكثير.'], 'fig': {'type': 'flowline', 'items': ['يستخرج ما في رأسك', 'يرتّبه', 'يجمعه في منتج']}},
     'compass': {'title': 'معك [«بوصلة»] لا تتركك أمام صفحة فارغة', 'lines': ['تفهم خبرتك، وتقترح الفكرة المناسبة،', 'وتبني معك الخطوة التالية.'], 'fig': {'type': 'compass'}},
     'sticker': {'title': 'حسابات كثيرة [تُقيَّد مؤخراً].. لحماية حسابك اتبع هذه الخطوات:', 'fig': {'type': 'sticker', 'stamp': 'مهم'}},
     'collage': {'title': 'سأنشر قريباً [كيف تحمي] حسابك كاملاً', 'fig': {'type': 'collage', 'title': 'مركز الحسابات', 'rows': [{'t': 'الحساب', 'd': 'كلمة المرور والأمان', 'ic': 'dotc', 'end': 'chev'}, {'t': 'الدخول والأمان', 'd': 'التحقق والدخول المحفوظ', 'ic': 'lock', 'end': 'chev'}]}},
@@ -494,6 +498,9 @@ def save(path):
     if po.get('photoPanel') not in (None, 'glass', 'solid'): err.append('post.photoPanel: glass | solid')
     if po.get('photoPanel'): s['post']['photoPanel'] = po['photoPanel']
     if po.get('photoDim') is not None: s['post']['photoDim'] = float(po['photoDim'])
+    if po.get('photoAlign') not in (None, 'center', 'right'): err.append('post.photoAlign: center | right')
+    for kk in ('photoAlign', 'kickerDash', 'photoScale', 'lightBg'):
+        if po.get(kk) is not None: s['post'][kk] = po[kk]
     if po.get('cta') not in (None, 'side', 'taped'): err.append('post.cta: side | taped')
     if po.get('cta'): s['post']['cta'] = po['cta']
     if po.get('cover'): s['post']['cover'] = po['cover']
@@ -632,8 +639,9 @@ def preview(sid, slug=None, on=None, video=False):
         for b in st[sid]['flow']['beats']:
             first = not order
             ok = lambda x: x['kind'] == b.get('kind') and x not in order and (bool(x.get('numStyle')) == (first and b.get('numStyle') == 'depth'))
-            if b.get('fig') in SAMPLE_FIG and b.get('kind') not in (None, 'cta', 'ehero', 'ephoto', 'ecover'):
-                sf = dict(SAMPLE_FIG[b['fig']], kind=b['kind'], label='مثال توضيحي', anim=True)
+            if b.get('fig') in SAMPLE_FIG and (b.get('kind') not in (None, 'cta', 'ehero', 'ephoto', 'ecover') or b.get('fig') == 'pillbtn'):
+                base0 = next((x for x in pool if x['kind'] == b['kind']), {}) if b['kind'] in ('cta', 'ehero') else {}
+                sf = dict(base0, **dict(SAMPLE_FIG[b['fig']], kind=b['kind'], label='مثال توضيحي', anim=True))
                 if isinstance(b.get('figv'), dict): sf['fig'] = dict(sf['fig'], **b['figv'])
                 if b.get('no'): sf['no'] = b['no']
                 if isinstance(b.get('sample'), dict): sf.update(b['sample'])
@@ -641,12 +649,16 @@ def preview(sid, slug=None, on=None, video=False):
                 order.append(sf)
                 continue
             m = next((x for x in pool if ok(x)), None) or next((x for x in pool if x['kind'] == b.get('kind') and x not in order), None)
-            if m and m not in order:
+            if m is None and (b.get('sample') or b.get('pos')):  # نفدت عيّنات هذا النوع: تُعاد أول عيّنة منه بنصها الخاص
+                m = next((x for x in pool if x['kind'] == b.get('kind')), None)
+            if m and (m not in order or b.get('sample') or b.get('pos')):
                 if b.get('pos') or isinstance(b.get('sample'), dict):
                     m = dict(m, **(b.get('sample') or {}))
                     if b.get('pos'): m['pos'] = b['pos']
                 order.append(m)
-        c = dict(SAMPLE, slides=order + [x for x in pool if x not in order and not x.get('numStyle') and not x.get('opt')])
+        # البقية تُكمل المعاينة فقط إن كان التسلسل قصيراً، وبلا دعوة ثانية
+        rest = [x for x in pool if x not in order and not x.get('numStyle') and not x.get('opt') and not (x['kind'] == 'cta' and any(o.get('kind') == 'cta' for o in order))]
+        c = dict(SAMPLE, slides=order + (rest if len(order) < 8 else []))
     elif c is SAMPLE:
         c = dict(SAMPLE, slides=[x for x in SAMPLE['slides'] if not x.get('numStyle') and not x.get('opt')])
     c = dict(c, look='ed', skin=sid)
@@ -657,7 +669,7 @@ def preview(sid, slug=None, on=None, video=False):
     os.makedirs(out)
     dayjs = os.path.join(out, 'day.js')
     open(dayjs, 'w', encoding='utf-8').write('var DAY=' + json.dumps(D2, ensure_ascii=False) + ';\n')
-    n = min(8, len(c.get('slides', [])) + 1)
+    n = min(10, len(c.get('slides', [])) + 1, max(8, len((st.get(sid) or {}).get('flow', {}).get('beats', [])) + 1))
     ex.render([dict(c, _type='carousel', _n=n)], dayjs, [out])
     ours = sorted(glob.glob(os.path.join(out, '*.png')))
     ref = sorted(f for f in glob.glob(os.path.join(STEAL, slug, 'src', '*')) if f.lower().endswith(IMG_EXT))[:n] if slug else []

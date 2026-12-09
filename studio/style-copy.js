@@ -270,6 +270,36 @@
       }
       return { items: o, h: cy4 - y + cH4 + ((f.deco || []).some(function (d) { return d === 'star' || d === 'check'; }) ? 130 : 40) };
     }
+    /* زر بالأكسنت (حبّة متدرجة) في وسط الشريحة: «ولم يشترِها أحد» · «ماذا يحتاج جمهوري؟» · «اكتب «كلمة» في التعليقات» */
+    if (ty === 'pillbtn') {
+      var pt0 = String(f.t || L[0] || ''), pw = Math.min(900, Math.max(360, pt0.length * 26 + 120)), pg = 'pb' + Math.round(Math.random() * 1e6);
+      o.push(figV(y, 540 - pw / 2, pw, 96, '<defs><linearGradient id="' + pg + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + A + '" stop-opacity=".82"/><stop offset="1" stop-color="' + A + '"/></linearGradient></defs><rect x="2" y="6" width="' + (pw - 4) + '" height="86" rx="43" fill="#000" fill-opacity=".25"/><rect x="0" y="0" width="' + pw + '" height="88" rx="44" fill="url(#' + pg + ')"/>'));
+      var t0 = figT(pt0, y + 20, 540 - pw / 2 + 30, pw - 60, 40, 800, '#FFFFFF'); t0._fc = 1; o.push(t0);
+      return { items: o, h: 100 };
+    }
+    /* حبّتان: المختارة ممتلئة بالأكسنت والأخرى بإطار («أنت تقود» / «وهو يساعد») */
+    if (ty === 'choice') {
+      var ca = String(f.a || L[0] || ''), cb = String(f.b || L[1] || ''), cw2 = 380;
+      o.push(figV(y, 540, cw2, 90, '<rect x="0" y="0" width="' + cw2 + '" height="90" rx="45" fill="' + A + '"/>'));
+      o.push(figV(y, 540 - cw2 - 24, cw2, 90, '<rect x="2" y="2" width="' + (cw2 - 4) + '" height="86" rx="43" fill="#FFFFFF" fill-opacity=".1" stroke="#FFFFFF" stroke-opacity=".75" stroke-width="3"/>'));
+      var ta = figT(ca, y + 20, 560, cw2 - 40, 38, 800, '#FFFFFF'), tb = figT(cb, y + 20, 540 - cw2 - 4, cw2 - 40, 38, 700, '#FFFFFF'); ta._fc = tb._fc = 1; o.push(ta, tb);
+      return { items: o, h: 100 };
+    }
+    /* أربع حبّات بيضاء في عمودين، لكل واحدة نقطة بالأكسنت (أنواع المنتج) */
+    if (ty === 'chips') {
+      var nC = Math.min(6, L.length), cwc = 430, chc = 90;
+      L.slice(0, nC).forEach(function (x, i) { var rr = Math.floor(i / 2), jj = i % 2, lx = jj ? 540 - 20 - cwc : 560, ty2 = y + rr * (chc + 22);
+        o.push(figV(ty2, lx, cwc, chc, '<rect x="0" y="0" width="' + cwc + '" height="' + chc + '" rx="22" fill="#FFFFFF"/><rect x="0.5" y="0.5" width="' + (cwc - 1) + '" height="' + (chc - 1) + '" rx="21.5" fill="none" stroke="#000" stroke-opacity=".06"/><circle cx="' + (cwc - 34) + '" cy="' + chc / 2 + '" r="8" fill="' + A + '"/>'));
+        var tc = figT(lab(x), ty2 + 22, lx + 30, cwc - 70, 34, 800, '#1C1C1C'); tc._fc = 1; tc.align = 'center'; o.push(tc); });
+      var rowsC = Math.ceil(nC / 2);
+      return { items: o, h: rowsC * (chc + 22) };
+    }
+    /* سطر خطوات بأسهم بالأكسنت: يستخرج ← يرتّب ← يجمع */
+    if (ty === 'flowline') {
+      var fl = L.map(lab).join('  [←]  ');
+      var tf = figT(fl, y, 90, 900, 34, 700, '#FFFFFF'); tf._fc = 1; o.push(tf);
+      return { items: o, h: 60 };
+    }
     if (ty === 'compass') return null;
     if (ty === 'sticker') {
       var G2 = BC.gold || '#E8C766', sv2 = '<ellipse cx="450" cy="200" rx="260" ry="190" fill="' + G2 + '" fill-opacity=".55"/><g transform="rotate(-6 450 190)"><rect x="330" y="70" width="240" height="240" rx="18" fill="#FFFFFF"/><rect x="348" y="88" width="204" height="204" rx="44" fill="' + A + '"/><g transform="translate(350,90)">' + FIG_ICON.camera('#FFFFFF', 200, 200) + '</g><rect x="390" y="50" width="120" height="40" fill="' + G2 + '" fill-opacity=".8"/></g>';
@@ -537,11 +567,20 @@
          أماكن الوجوه من BRAND_FACES (python3 tools/build_faces.py)، والتحقق النهائي من الصور المصدَّرة: python3 tools/face_check.py */
       if (P.photoAll) {
         var fg = sp && sp.fig, isC = fg && (fg === 'compass' || fg.type === 'compass'), FW = P.photoWeight || 400;
+        /* عنوان القسم الصغير في الرأس يصير سطراً صغيراً فوق العنوان (kicker) بدل أن يُحذف */
+        var kh = it.filter(function (o) { return o.t === 't' && o.top <= 80 && o.size <= 32 && o.dir !== 'ltr' && !(o._sub > 0) && String(o.text || '').trim(); })[0];
         it = it.filter(function (o) { return !(o.t === 'r' || o.t === 'm' || o.t === 'c' || o.t === 'b' || (o.t === 't' && o.top <= 80 && o.size <= 32 && !(o._sub > 0)) || (o.t === 'v' && o.top < 1215 && !(o._sub >= 20) && !/<text/.test(o.svg || ''))); });
         var tx = it.filter(function (o) { return o.t === 't' && o.top > 90 && o.top < 1215; });
+        if (kh && !isC && tx.length && !tx.some(function (o) { return o.size < 40 && o.top <= Math.min.apply(null, tx.map(function (q) { return q.top; })); })) {
+          var k0 = { t: 't', text: kh.text, top: Math.min.apply(null, tx.map(function (q) { return q.top; })) - 62, left: 90, width: 900, size: 34, weight: 700, color: ED.acc, dir: 'rtl', align: 'right' };
+          it.push(k0); tx.push(k0);
+        }
         var mv = it.filter(function (o) { return o.t === 'v' && o.top > 90 && o.top < 1215; });
         var hgt = function (o) { return typeof th === 'function' ? th(o.text, o.size, o.width) : o.size * 1.4; };
-        var pos = (sp && sp.pos) || 'bottom', blockH = 0, pan = isC ? null : P.photoPanel;
+        var pos = (sp && sp.pos) || 'bottom', blockH = 0, LT = !!(sp && sp.light) && !isC, pan = (isC || LT) ? null : P.photoPanel, BGD = LT ? (P.lightBg || '#F5F2EF') : '#141011';
+        /* السطر الصغير فوق العنوان (kicker) بالأكسنت، وبشرطتين إن kickerDash */
+        var tx0 = tx.slice().sort(function (a, b) { return a.top - b.top; });
+        if (tx0.length > 1 && tx0[0].size < 40 && tx0.some(function (o) { return o.size >= 56; }) && !tx0[0]._fc) { tx0[0]._kick = 1; tx0[0].color = ED.acc; tx0[0].weight = 700; }
         if (tx.length) {
           var a6 = Math.min.apply(null, tx.map(function (o) { return o.top; }));
           var sc = isC ? 0.72 : (P.photoScale || 0.8);
@@ -553,12 +592,12 @@
             if (lastTop === null || Math.abs(o._rel - lastTop) > 8) { var gap = o._rel - lastBot; if (lastTop !== null && gap > 44) shift += gap - 44; lastTop = o._rel; }
             o._rel -= shift; lastBot = Math.max(lastBot, o._rel + shift + h0); });
           blockH = Math.max.apply(null, tx.map(function (o) { return o._rel + hgt(o); }));
-          tx.forEach(function (o) { if (o.color !== ED.acc) o.color = '#FFFFFF'; o.pill = 0; delete o.pillc; o.hlc = ED.acc; o.weight = o.size >= 40 ? FW : Math.min(FW, 400); });
+          tx.forEach(function (o) { if (o._fc) return; if (o.color !== ED.acc) o.color = LT ? (P.lightInk || BC.ink || '#1C1C1C') : '#FFFFFF'; if (P.photoAlign === 'center' && o.width >= 700) { o.align = 'center'; o.left = 90; o.width = 900; } if (o._kick && P.kickerDash) o.text = '—  ' + o.text + '  —'; o.pill = 0; delete o.pillc; o.hlc = ED.acc; o.weight = o._kick ? 700 : (o.size >= 40 ? FW : Math.min(FW, 400)); });
         }
         /* مكان النص لجهة p: [أعلى اللوح، أسفله] */
         var band = function (p) { var base = p === 'top' ? 150 : 1175 - blockH; return [base - (pan ? 44 : 20), base + blockH + (pan ? 40 : 10)]; };
         var place = function (p) { var base = p === 'top' ? 150 : 1175 - blockH; tx.forEach(function (o) { o.top = base + o._rel; }); mv.forEach(function (o) { if (o._rel != null) o.top = base + o._rel; }); };
-        it.forEach(function (o) { if (o.t === 't' && o.top >= 1215) o.color = '#FFFFFF'; });
+        it.forEach(function (o) { if (o.t === 't' && o.top >= 1215) o.color = LT ? (P.lightInk || BC.ink || '#1C1C1C') : '#FFFFFF'; });
         var gid = 'pa' + Math.round(Math.random() * 1e6), bgs, photoBox = null;
         if (isC) {
           place(pos);
@@ -584,10 +623,11 @@
             for (var c3 = 0; c3 < cand.length && !pick; c3++) { var fc3 = FACES[cand[c3]]; if (!fc3 && cand[c3] !== '__cover') continue; for (var p3 = 0; p3 < PY.length; p3++) if (clear(fc3, PY[p3], bd3)) { pick = { key: cand[c3], py: PY[p3], pos: tries[t3] }; break; } } }
           /* صور بلا بيانات وجه (لم يُشغَّل build_faces.py، أو بلا صور شخصية): تؤخذ كما هي في الجهة المطلوبة */
           if (!pick) { var nf = cand.filter(function (c) { return !FACES[c]; })[0]; if (!Object.keys(FACES).length) pick = { key: nf || null, py: 25, pos: pos }; }
+          if (LT) pick = null;
           if (!pick) {
             /* لا صورة كاملة تنفع: الصورة تُحصر في المساحة الفارغة (الأكبر بين فوق النص وتحته) ويُوسَّط الرأس فيها */
             var bt = band('top'), bb = band('bottom'), freeB = 1215 - bt[1], freeT = bb[0];
-            var p4 = freeT >= freeB ? 'bottom' : 'top', k4 = cand.filter(function (c) { return FACES[c]; })[0] || cand[0], fc4 = FACES[k4];
+            var p4 = LT ? pos : (freeT >= freeB ? 'bottom' : 'top'), k4 = cand.filter(function (c) { return FACES[c]; })[0] || cand[0], fc4 = FACES[k4];
             photoBox = p4 === 'bottom' ? [0, 0, 1080, Math.max(260, bb[0] + 30)] : [0, bt[1] - 30, 1080, 1350 - (bt[1] - 30)];
             var py4 = 25; if (fc4) { var s4 = Math.max(photoBox[2] / fc4[0], photoBox[3] / fc4[1]), sh4 = fc4[1] * s4, over = sh4 - photoBox[3]; if (over > 0) { var want = (fc4[3] + fc4[5] / 2) * sh4 - photoBox[3] * 0.5; py4 = Math.max(0, Math.min(100, want / over * 100)); } }
             pick = { key: k4, py: Math.round(py4), pos: p4 };
@@ -596,10 +636,10 @@
           var key = pick.key, srcP = key === '__cover' ? COVER_IMG : ((key && PHOTOS[key]) || (typeof COVER_IMG !== 'undefined' ? COVER_IMG : ''));
           r._photo = { key: key, py: pick.py, pos: pos, box: photoBox };
           var g0 = pos === 'top' ? 0 : 300, gh = 1050, PB = photoBox || [0, 0, 1080, 1350];
-          bgs = [{ t: 'r', top: 0, left: 0, width: 1080, height: 1350, bg: '#141011' }, { t: 'm', top: PB[1], left: PB[0], width: PB[2], height: PB[3], src: srcP, rad: 0, pos: 'center ' + pick.py + '%' },
-            { t: 'r', top: PB[1], left: PB[0], width: PB[2], height: PB[3], bg: 'rgba(0,0,0,' + (P.photoDim != null ? P.photoDim : 0.3) + ')' }];
+          bgs = [{ t: 'r', top: 0, left: 0, width: 1080, height: 1350, bg: BGD }, { t: 'm', top: PB[1], left: PB[0], width: PB[2], height: PB[3], src: srcP, rad: 0, pos: 'center ' + pick.py + '%' },
+            { t: 'r', top: PB[1], left: PB[0], width: PB[2], height: PB[3], bg: 'rgba(0,0,0,' + (LT ? 0 : (P.photoDim != null ? P.photoDim : 0.3)) + ')' }];
           if (photoBox) { var fe = 180, fy = pos === 'bottom' ? PB[1] + PB[3] - fe : PB[1], up = pos === 'bottom';
-            bgs.push({ t: 'v', top: fy, left: 0, width: 1080, height: fe, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="' + fe + '"><defs><linearGradient id="' + gid + '" x1="0" y1="' + (up ? 0 : 1) + '" x2="0" y2="' + (up ? 1 : 0) + '"><stop offset="0" stop-color="#141011" stop-opacity="0"/><stop offset="1" stop-color="#141011"/></linearGradient></defs><rect width="1080" height="' + fe + '" fill="url(#' + gid + ')"/></svg>' }); }
+            bgs.push({ t: 'v', top: fy, left: 0, width: 1080, height: fe, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="' + fe + '"><defs><linearGradient id="' + gid + '" x1="0" y1="' + (up ? 0 : 1) + '" x2="0" y2="' + (up ? 1 : 0) + '"><stop offset="0" stop-color="' + BGD + '" stop-opacity="0"/><stop offset="1" stop-color="' + BGD + '"/></linearGradient></defs><rect width="1080" height="' + fe + '" fill="url(#' + gid + ')"/></svg>' }); }
           else bgs.push({ t: 'v', top: g0, left: 0, width: 1080, height: gh, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="' + gh + '"><defs><linearGradient id="' + gid + '" x1="0" y1="' + (pos === 'top' ? 1 : 0) + '" x2="0" y2="' + (pos === 'top' ? 0 : 1) + '"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".45" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity=".9"/></linearGradient></defs><rect width="1080" height="' + gh + '" fill="url(#' + gid + ')"/></svg>' });
           place(pos);
         }
