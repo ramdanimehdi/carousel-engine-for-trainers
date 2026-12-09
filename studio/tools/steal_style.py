@@ -454,10 +454,12 @@ def save(path):
     g = (s.get('post') or {}).get('grain', 0) or 0
     po = s.get('post') or {}
     s['post'] = {'grain': max(0.0, min(0.3, float(g)))}
-    if po.get('statNum') not in (None, 'outline', 'solid', 'depth'): err.append('post.statNum: outline | solid | depth')
+    if po.get('statNum') not in (None, 'outline', 'solid', 'depth', 'note'): err.append('post.statNum: outline | solid | depth | note')
     if po.get('quote') not in (None, 'mark', 'block'): err.append('post.quote: mark | block')
     if po.get('quote'): s['post']['quote'] = po['quote']
-    if po.get('rows') not in (None, 'small', 'big'): err.append('post.rows: small | big')
+    if po.get('rows') not in (None, 'small', 'big', 'cards'): err.append('post.rows: small | big | cards')
+    if po.get('titleMark') not in (None, 'under'): err.append('post.titleMark: under')
+    if po.get('titleMark'): s['post']['titleMark'] = po['titleMark']
     if po.get('statNum'): s['post']['statNum'] = po['statNum']
     if po.get('rows'): s['post']['rows'] = po['rows']
     if po.get('band'): s['post']['band'] = 1
@@ -710,7 +712,7 @@ def steal(srcs, cookies=None):
     log('📝 المسودة: %s — املأ «?» مما تراه، بمفردات الاستوديو فقط:' % dp)
     log('   base        ' + ' · '.join(vb['bases']) + '  (القالب الأقرب: الهيكل والأنواع)')
     log('   font        ' + ' · '.join(vb['fonts']))
-    log('   head        ' + ' · '.join(vb['heads']) + '   mark  pill / text   radius 0..60   glow 0/1   post.grain 0..0.3   post.statNum outline/solid/depth (+numStyle في الشريحة)   post.quote mark/block   post.rows small/big   post.band 0/1   post.frame double (+frameKinds)   motionNotes [..]')
+    log('   head        ' + ' · '.join(vb['heads']) + '   mark  pill / text   radius 0..60   glow 0/1   post.grain 0..0.3   post.statNum outline/solid/depth/note (+numStyle في الشريحة)   post.quote mark/block   post.rows small/big/cards   post.titleMark under   post.rows small/big   post.band 0/1   post.frame double (+frameKinds)   motionNotes [..]')
     log('   cover       ' + ' · '.join(vb['covers']) + '   kinds  ' + ' '.join(vb['kinds']))
     log('   tones       dark · cream · alt   kindTone {نوع الشريحة: لونها}')
     log('   motion      ' + ' · '.join(vb['motions']) + '  أو وصفة: ' + ' · '.join('%s=%s' % (k, '/'.join(str(x) for x in v)) for k, v in vb['motionFields'].items()))

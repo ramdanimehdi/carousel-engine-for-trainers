@@ -89,6 +89,18 @@
           if (o.t === 'r' && o.height === 6 && o.width === 120) { o.left = 90; o.width = 900; o.bg = ED.ink; }
         });
       }
+      /* الرقم داخل بطاقة بالأكسنت ملصقة بشريط لاصق مائل، والرقم أبيض */
+      if (NS === 'note' && k === 'estat') {
+        it = it.filter(function (o) { return !(o.t === 'r' && ((o.height <= 2 && o.width >= 800) || (o.height === 6 && o.width === 120))); });
+        it.forEach(function (o) {
+          if (o.t === 'v' && o._fx === 'pop' && /<text/.test(o.svg || '')) {
+            var P2 = 40, W = o.width, H = o.height + P2 * 2, inner = (o.svg.match(/<text[\s\S]*?<\/text>/) || [''])[0], wh = (s.palette || {}).pillInk || '#FFFFFF';
+            inner = inner.replace(/ x="\d+"/, ' x="' + W / 2 + '"').replace(/text-anchor="end"/, 'text-anchor="middle"').replace(/ y="(\d+)"/, function (m, y) { return ' y="' + (+y + P2) + '"'; }).replace(/font-family="Cairo, sans-serif"/, 'font-family="' + disp + ', sans-serif"');
+            o.svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><g transform="rotate(-1.6 ' + W / 2 + ' ' + H / 2 + ')"><rect x="8" y="22" width="' + (W - 16) + '" height="' + (H - 30) + '" rx="10" fill="' + ED.acc + '"/><g fill="' + wh + '" stroke="none">' + inner + '</g><rect x="' + (W / 2 - 80) + '" y="4" width="160" height="40" fill="' + (BC.gold || '#F2C14E') + '" fill-opacity=".9" transform="rotate(-3 ' + W / 2 + ' 24)"/></g></svg>';
+            o.top -= P2; o.height = H;
+          }
+        });
+      }
       /* علامة التنصيص كتلتان مائلتان بالأكسنت بدل علامة Georgia */
       if (P.quote === 'block' && k === 'equote') {
         it.forEach(function (o) {
@@ -107,6 +119,32 @@
           }
           if (o.t === 'r' && o._fx === 'fade' && o.height < 3) { o.height = 5; o.bg = ED.ink; }
         });
+      }
+      /* القائمة بطاقات مكدّسة: كل بند في بطاقة بظل، البطاقات تتناوب إزاحةً ولوناً، والرقم داخل دائرة بالأكسنت */
+      if (P.rows === 'cards' && k === 'erows') {
+        it = it.filter(function (o) { return !(o.t === 'r' && (o._fx === 'fade' || (o._sub === 0 && o.height === 3 && o.width === 900))); });
+        var subs = {}, cards = [], C1 = (s.palette || {}).paper || '#FFF7EC', C2 = '#FFFFFF';
+        it.forEach(function (o) { if (o._sub > 0 && o.t === 't') (subs[o._sub] = subs[o._sub] || []).push(o); });
+        Object.keys(subs).forEach(function (kk) {
+          var g = subs[kk], i = +kk - 1, num = g.filter(function (o) { return o.dir === 'ltr'; })[0], tx2 = g.filter(function (o) { return o.dir !== 'ltr'; });
+          if (!tx2.length) return;
+          var top = Math.min.apply(null, tx2.map(function (o) { return o.top; })) - 30;
+          var bot = Math.max.apply(null, tx2.map(function (o) { return o.top + (typeof th === 'function' ? th(o.text, o.size, o.width) : o.size * 1.4); })) + 26;
+          var L = i % 2 ? 130 : 70, W = 880, H = Math.round(bot - top), D = 74, bg = i % 2 ? C2 : C1;
+          cards.push({ t: 'v', top: top, left: L, width: W + 10, height: H + 10, _sub: +kk, _fx: 'left', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + (W + 10) + '" height="' + (H + 10) + '"><rect x="8" y="9" width="' + (W - 2) + '" height="' + (H - 2) + '" rx="10" fill="#000" fill-opacity=".10"/><rect x="0" y="0" width="' + W + '" height="' + H + '" rx="10" fill="' + bg + '"/></svg>' });
+          var cy = Math.round(top + H / 2 - D / 2), cx = L + W - 40 - D;
+          cards.push({ t: 'v', top: cy, left: cx, width: D, height: D, _sub: +kk, _fx: 'pop', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + D + '" height="' + D + '"><circle cx="' + D / 2 + '" cy="' + D / 2 + '" r="' + (D / 2) + '" fill="' + ED.acc + '"/></svg>' });
+          if (num) { num.text = String(+num.text); num.size = 40; num.color = (s.palette || {}).pillInk || '#FFFFFF'; num.font = disp; num.left = cx; num.width = D; num.align = 'center'; num.top = cy + Math.round((D - 40 * 1.32) / 2); }
+          tx2.forEach(function (o) { o.left = L + 40; o.width = W - D - 120; });
+        });
+        it = cards.concat(it);
+      }
+      /* خط تمييز بالأكسنت خفيف تحت آخر سطر من العنوان */
+      if (P.titleMark === 'under' && k === 'erows') {
+        var tt2 = it.filter(function (o) { return o.t === 't' && o._sub === 0 && o.size >= 50 && o.dir !== 'ltr'; })[0];
+        if (tt2) { tt2.pill = 0; tt2.hlc = ED.ink; var hh = typeof th === 'function' ? th(tt2.text, tt2.size, tt2.width) : tt2.size * 1.4, mh = Math.round(tt2.size * 0.28), mw2 = Math.min(tt2.width, Math.round((typeof mw === 'function' ? mw(String(tt2.text).replace(/[\[\]]/g, '').split('\n').pop(), tt2.size) : 600) * 1.02) + 30);
+          var nl = typeof est === 'function' ? Math.max(1, Math.round(est(String(tt2.text).replace(/[\[\]]/g, ''), tt2.size, tt2.width))) : 1;
+          it.unshift({ t: 'v', top: Math.round(tt2.top + (nl - 1) * tt2.size * 1.32 + tt2.size * 0.95), left: tt2.left + tt2.width - mw2 + 10, width: mw2, height: mh, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + mw2 + '" height="' + mh + '"><path d="M4,' + mh * 0.55 + ' Q' + mw2 / 2 + ',' + mh * 0.2 + ' ' + (mw2 - 4) + ',' + mh * 0.45 + ' L' + (mw2 - 8) + ',' + mh * 0.95 + ' Q' + mw2 / 2 + ',' + mh * 0.7 + ' 8,' + mh + ' Z" fill="' + ED.acc + '" fill-opacity=".35"/></svg>' }); }
       }
       /* رأس الشريحة شريط ملوّن بعرض الشريحة والعنوان أبيض داخله (للقوائم) */
       if (P.band && k === 'erows') {
