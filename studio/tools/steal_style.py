@@ -69,7 +69,21 @@ def hx(c):
     return '#%02X%02X%02X' % tuple(int(round(v)) for v in c[:3])
 
 
+def brand_colors():
+    '''ألوان المدرب من studio/brand.js: الستايل المنسوخ يأخذ تصميم المرجع بألوان البراند (قاعدة 9 ديسمبر 2026)'''
+    try:
+        t = open(os.path.join(STUDIO, 'brand.js'), encoding='utf-8').read()
+        return {k: v for k, v in (json.loads(t[t.index('{'):t.rindex('}') + 1]).get('colors') or {}).items() if re.match(r'^#[0-9A-Fa-f]{6}$', str(v))}
+    except Exception:
+        return {}
+
+
+BRANDC = brand_colors()
+
+
 def rgbof(h):
+    if str(h).startswith('brand.'):
+        h = BRANDC.get(h[6:], '#888888')
     h = h.lstrip('#')
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
@@ -349,7 +363,8 @@ def bundle():
 
 
 def hexok(v):
-    return isinstance(v, str) and re.match(r'^#[0-9A-Fa-f]{6}$', v)
+    '''#RRGGBB أو brand.<اسم لون في brand.js> (يُحلّ وقت الرسم بألوان المدرب الذي يستعمل الستايل)'''
+    return isinstance(v, str) and (re.match(r'^#[0-9A-Fa-f]{6}$', v) or (re.match(r'^brand\.\w+$', v) and (not BRANDC or v[6:] in BRANDC)))
 
 
 def save(path):
@@ -361,7 +376,7 @@ def save(path):
     sid = str(s.get('id', ''))
     if not re.match(r'^[a-z][A-Za-z0-9]{1,30}$', sid):
         err.append('id: حروف إنجليزية بلا مسافات يبدأ بحرف صغير (مثل quietGold)')
-    elif sid in vb['bases'] or sid in LEGACY or sid in vb['motions']:
+    elif not os.path.exists(os.path.join(STYLES, sid + '.json')) and (sid in vb['bases'] or sid in LEGACY or sid in vb['motions']):
         err.append('id: «%s» اسم موجود في الاستوديو، اختر غيره' % sid)
     for k in ('name', 'desc'):
         if not isinstance(s.get(k), str) or not s[k].strip() or '?' in s[k]:
@@ -371,7 +386,9 @@ def save(path):
     pal = s.get('palette') or {}
     for k in ('bg', 'ink', 'acc', 'mut'):
         if not hexok(pal.get(k)):
-            err.append('palette.%s: لون #RRGGBB' % k)
+            err.append('palette.%s: لون #RRGGBB أو brand.<لون> (%s)' % (k, ' · '.join(BRANDC)))
+    if BRANDC and not s.get('refColors') and any(not str(pal.get(k, '')).startswith('brand.') for k in ('bg', 'ink', 'acc')):
+        err.append('الألوان من البراند لا من المرجع: palette.bg/ink/acc تكون brand.<لون> (%s). للإبقاء على ألوان المرجع عمداً ضع "refColors": true' % ' · '.join(BRANDC))
     s['palette'] = {k: v for k, v in pal.items() if hexok(v)}
     s['dark'] = 1 if s.get('dark') else 0
     fo = s.get('font') or {}
@@ -417,7 +434,15 @@ def save(path):
     if not hexok(s.get('glowCol')):
         s.pop('glowCol', None)
     g = (s.get('post') or {}).get('grain', 0) or 0
+    po = s.get('post') or {}
     s['post'] = {'grain': max(0.0, min(0.3, float(g)))}
+    if po.get('statNum') not in (None, 'outline', 'solid'): err.append('post.statNum: outline | solid')
+    if po.get('rows') not in (None, 'small', 'big'): err.append('post.rows: small | big')
+    if po.get('statNum'): s['post']['statNum'] = po['statNum']
+    if po.get('rows'): s['post']['rows'] = po['rows']
+    if po.get('band'): s['post']['band'] = 1
+    if s.get('motionNotes') is not None:
+        if not isinstance(s['motionNotes'], list) or not all(isinstance(x, str) for x in s['motionNotes']): err.append('motionNotes: قائمة جمل')
     m = s.get('motion')
     if isinstance(m, dict):
         for k, ok in vb['motionFields'].items():
@@ -511,7 +536,7 @@ def preview(sid, slug=None, on=None, video=False):
     fit = [c for c in cs if (base == 'hand') == (c.get('skin') == 'hand')]
     edk = set(vocab()['kinds']) - {'note', 'cta'}
     has_ed = lambda x: any(sl.get('kind') in edk for sl in x.get('slides', []))
-    c = next((x for x in cs if x['id'] == on), None) if on else next((x for x in fit if has_ed(x)), None)
+    c = SAMPLE if on == 'sample' else next((x for x in cs if x['id'] == on), None) if on else next((x for x in fit if has_ed(x)), None)
     if on and not c:
         raise SystemExit('❌ لا كاروسيل بهذا المعرّف في day.js')
     if base == 'hand' and not c:
@@ -586,7 +611,7 @@ def steal(srcs, cookies=None):
     log('📝 المسودة: %s — املأ «?» مما تراه، بمفردات الاستوديو فقط:' % dp)
     log('   base        ' + ' · '.join(vb['bases']) + '  (القالب الأقرب: الهيكل والأنواع)')
     log('   font        ' + ' · '.join(vb['fonts']))
-    log('   head        ' + ' · '.join(vb['heads']) + '   mark  pill / text   radius 0..60   glow 0/1   post.grain 0..0.3')
+    log('   head        ' + ' · '.join(vb['heads']) + '   mark  pill / text   radius 0..60   glow 0/1   post.grain 0..0.3   post.statNum outline/solid   post.rows small/big   post.band 0/1   motionNotes [..]')
     log('   cover       ' + ' · '.join(vb['covers']) + '   kinds  ' + ' '.join(vb['kinds']))
     log('   tones       dark · cream · alt   kindTone {نوع الشريحة: لونها}')
     log('   motion      ' + ' · '.join(vb['motions']) + '  أو وصفة: ' + ' · '.join('%s=%s' % (k, '/'.join(str(x) for x in v)) for k, v in vb['motionFields'].items()))
