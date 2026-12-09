@@ -127,7 +127,7 @@ def free_port():
 
 def render(items, dayjs, dest_dirs):
     tmp = tempfile.mkdtemp(prefix='cfs-export-')
-    for f in ('brand.js', 'brand-photos.js', 'day-images.js', 'templates.js'):
+    for f in ('brand.js', 'brand-photos.js', 'day-images.js', 'templates.js', 'user-styles.js', 'style-copy.js'):
         if os.path.exists(os.path.join(STUDIO, f)):
             shutil.copy(os.path.join(STUDIO, f), tmp)
     shutil.copy(dayjs, os.path.join(tmp, 'day.js'))

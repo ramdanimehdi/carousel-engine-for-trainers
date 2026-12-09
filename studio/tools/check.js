@@ -11,6 +11,7 @@ const DAYF=process.argv[2]?path.resolve(process.argv[2]):null;
 const inlDay=()=>'<script>'+(DAYF?fs.readFileSync(DAYF,'utf8'):rd('day.js'))+'</script>';
 html=html.replace(/<script src="brand.js"[^>]*><\/script>/,inl('brand.js')).replace(/<script src="day.js"[^>]*><\/script>/,inlDay())
   .replace(/<script src="templates.js"[^>]*><\/script>/,()=>inl('templates.js'))
+  .replace(/<script src="user-styles.js"[^>]*><\/script>/,()=>inl('user-styles.js')).replace(/<script src="style-copy.js"[^>]*><\/script>/,()=>inl('style-copy.js'))
   .replace(/<script src="[^"]*"[^>]*><\/script>/g,'').replace(/<link[^>]*>/g,'')
   .replace(/data:image\/jpeg;base64,[A-Za-z0-9+\/=]+/g,'data:image/gif;base64,R0lGODlhAQABAAAAACw=');
 const vc=new VirtualConsole(),errs=[];vc.on('jsdomError',e=>{if(!/getContext|navigation/.test(e.message))errs.push(e.message)});
@@ -55,7 +56,9 @@ setTimeout(()=>{
    const S=d.slides,cta=S.find(s=>s.kind==='cta')||{},cov=S[0]||{};
    // 0) القوالب المعتمدة (8 ديسمبر 2026، reference/carousel-templates.md)
    if(d.look==='ed'&&['cream','sage','sand','news'].includes(d.skin||'cream'))warn.push('الجلد «'+(d.skin||'cream')+'» متقاعد منذ 8 ديسمبر 2026: استعمل authority أو cinematic أو diagram أو hand');
-   if(d.skin==='hand')S.forEach((s,k)=>{if(s.kind==='cta')return;
+   const skB=w.eval('window.STYLE_COPY?STYLE_COPY.base('+JSON.stringify(d.skin||'')+'):'+JSON.stringify(d.skin||''));
+   if(d.look==='ed'&&d.skin&&!['authority','cinematic','diagram','hand','cream','sage','sand','news'].includes(d.skin)&&skB===d.skin)why.push('الجلد «'+d.skin+'» غير موجود: لا قالب ولا ستايل منسوخ بهذا الاسم (python3 tools/steal_style.py --list)');
+   if(skB==='hand')S.forEach((s,k)=>{if(s.kind==='cta')return;
     if(s.kind!=='note'){warn.push('الشريحة '+(k+1)+' في قالب خط اليد ليست note');return;}
     if(s.mode==='flow')warn.push('الشريحة '+(k+1)+': mode flow فيه أيقونات، وقالب خط اليد بلا أيقونات: استعمل sketch');
     const L=x=>[].concat(x||[]),st=L(s.steps).map(x=>typeof x==='string'?x:(x.label||x.t||''));
