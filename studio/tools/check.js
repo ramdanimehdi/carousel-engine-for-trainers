@@ -58,6 +58,12 @@ setTimeout(()=>{
    if(d.look==='ed'&&['cream','sage','sand','news'].includes(d.skin||'cream'))warn.push('الجلد «'+(d.skin||'cream')+'» متقاعد منذ 8 ديسمبر 2026: استعمل authority أو cinematic أو diagram أو hand');
    const skB=w.eval('window.STYLE_COPY?STYLE_COPY.base('+JSON.stringify(d.skin||'')+'):'+JSON.stringify(d.skin||''));
    if(d.look==='ed'&&d.skin&&!['authority','cinematic','diagram','hand','cream','sage','sand','news'].includes(d.skin)&&skB===d.skin)why.push('الجلد «'+d.skin+'» غير موجود: لا قالب ولا ستايل منسوخ بهذا الاسم (python3 tools/steal_style.py --list)');
+   // تسلسل الأفكار المنسوخ (9 ديسمبر 2026): "flow":"<id>" أو تسلسل الستايل نفسه
+   const FL=w.eval('(function(){var u=window.USER_STYLES||{},k='+JSON.stringify(d.flow||d.skin||'')+';return u[k]&&u[k].flow||null})()');
+   if(d.flow&&!FL)why.push('flow «'+d.flow+'» غير موجود أو بلا تسلسل (python3 tools/steal_style.py --list)');
+   if(FL&&FL.beats){const nb=FL.beats.filter(b=>b.role!=='cta').length,ns=S.filter(s=>s.kind!=='cta').length;
+    if(Math.abs(nb-ns)>1)warn.push('تسلسل «'+(d.flow||d.skin)+'» فيه '+nb+' شرائح قبل الدعوة، والكاروسيل '+ns+': راجع python3 tools/steal_style.py --flow '+(d.flow||d.skin));
+    if(FL.cta==='comment-keyword'&&!d.kw)warn.push('تسلسل «'+(d.flow||d.skin)+'» يختم بكلمة تعليق، والكاروسيل بلا kw');}
    if(skB==='hand')S.forEach((s,k)=>{if(s.kind==='cta')return;
     if(s.kind!=='note'){warn.push('الشريحة '+(k+1)+' في قالب خط اليد ليست note');return;}
     if(s.mode==='flow')warn.push('الشريحة '+(k+1)+': mode flow فيه أيقونات، وقالب خط اليد بلا أيقونات: استعمل sketch');
