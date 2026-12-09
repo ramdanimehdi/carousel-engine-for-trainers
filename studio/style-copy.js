@@ -163,6 +163,66 @@
       if (f.stamp) { var sw3 = Math.round((typeof mw === 'function' ? mw(f.stamp, 34) : 140) + 44); var st = figV(y + bh2 - 64, 990 - bw2 - 30, sw3, 66, '<rect x="2" y="2" width="' + (sw3 - 4) + '" height="62" fill="#FFFFFF" stroke="' + A + '" stroke-width="3"/>'); st.rot = -6; o.push(st); var stt = figT(f.stamp, y + bh2 - 56, 990 - bw2 - 30, sw3, 34, 800, A); stt.rot = -6; o.push(stt); }
       return { items: o, h: bh2 + 50 };
     }
+    if (ty === 'phone') {
+      var pw = 270, phh = 440, px = 360, rowsN = Math.min(4, Math.max(2, L.length || 4)), tints = [[A, 0.45], [I, 0.12], [A, 0.25], [ED.acc2 || I, 0.3]], ph2 = '';
+      ph2 += '<rect x="4" y="4" width="' + (pw - 8) + '" height="' + (phh - 8) + '" rx="34" fill="#FFFFFF" stroke="' + I + '" stroke-width="8"/><rect x="' + (pw / 2 - 36) + '" y="18" width="72" height="12" rx="6" fill="' + I + '"/>';
+      for (var r3 = 0; r3 < rowsN; r3++) { var ry = 52 + r3 * ((phh - 76) / rowsN), rh3 = (phh - 76) / rowsN - 12, tc = tints[r3 % 4];
+        ph2 += '<rect x="22" y="' + ry + '" width="' + (pw - 44) + '" height="' + rh3 + '" rx="10" fill="#F4F2EE"/><rect x="32" y="' + (ry + 10) + '" width="' + (rh3 - 20) + '" height="' + (rh3 - 20) + '" rx="8" fill="' + tc[0] + '" fill-opacity="' + tc[1] + '"/><rect x="' + (rh3 + 24) + '" y="' + (ry + rh3 / 2 - 4) + '" width="' + (pw - rh3 - 110) + '" height="8" fill="#B9BCC0"/><circle cx="' + (pw - 46) + '" cy="' + (ry + rh3 / 2) + '" r="14" stroke="' + A + '" stroke-width="4"/>'; }
+      o.push(figV(y, px, pw, phh, ph2));
+      var tl = '<path d="M20,10 V' + (phh - 30) + ' M10,' + (phh - 42) + ' L20,' + (phh - 28) + ' L30,' + (phh - 42) + '" stroke="' + I + '" stroke-width="4"/>'; for (var q4 = 0; q4 < 4; q4++) tl += '<circle cx="20" cy="' + (40 + q4 * (phh - 90) / 3) + '" r="10" fill="#FFFFFF" stroke="' + A + '" stroke-width="4"/>';
+      o.push(figV(y, 220, 40, phh, tl));
+      o.push(figV(y + 30, 760, 140, 110, '<path d="M30,20 L110,90" stroke="' + I + '" stroke-width="6"/><path d="M70,15 L76,50 L110,56 L76,62 L70,97 L64,62 L30,56 L64,50 Z" stroke="' + I + '" stroke-width="4"/>'));
+      o.push(figV(y + 170, 750, 170, 80, '<rect x="3" y="3" width="164" height="74" rx="37" fill="' + B2 + '" stroke="' + H + '" stroke-width="3"/><circle cx="40" cy="40" r="30" fill="#FFFFFF" stroke="' + H + '" stroke-width="2"/>'));
+      o.push(figV(y + 300, 720, 230, 70, [0, 1, 2].map(function (q5) { return '<circle cx="' + (35 + q5 * 80) + '" cy="35" r="30" fill="' + A + '" fill-opacity=".25" stroke="' + A + '" stroke-width="4"/>'; }).join('')));
+      return { items: o, h: phh };
+    }
+    if (ty === 'grid') {
+      var gn = Math.min(8, f.n || 8), gc = 4, gw = 205, gh = 165, gg = 26, gx0 = 990 - gc * gw - (gc - 1) * gg, cells = '';
+      for (var gi = 0; gi < gn; gi++) { var gcx = gx0 + (gi % gc) * (gw + gg), gcy = y + Math.floor(gi / gc) * (gh + gg), inner = '<rect x="3" y="3" width="' + (gw - 6) + '" height="' + (gh - 6) + '" rx="12" fill="#FFFFFF" stroke="' + A + '" stroke-width="5"/><rect x="16" y="14" width="' + (gw - 32) + '" height="8" fill="' + I + '"/>';
+        for (var sq = 0; sq < 16; sq++) { var sx = 22 + (sq % 4) * 42, sy = 34 + Math.floor(sq / 4) * 30, hot = (sq * 7 + gi * 3) % 9 === 0; inner += '<rect x="' + sx + '" y="' + sy + '" width="32" height="22" rx="4" fill="' + (hot ? '#FFFFFF' : I) + '"' + (hot ? ' stroke="' + A + '" stroke-width="4"' : '') + '/>'; }
+        o.push(figV(gcy, gcx, gw, gh, inner)); }
+      var gy = y + Math.ceil(gn / gc) * (gh + gg) + 6;
+      o.push(figV(gy, 450, 180, 110, FIG_ICON.user(I, 110, 110) + '<g transform="translate(96,4)"><path d="M30,4 L35,24 L56,30 L35,36 L30,56 L25,36 L4,30 L25,24 Z" fill="' + A + '"/></g>'));
+      var dn2 = Math.min(14, f.days || 12), dw = 52, dg = 14, dx0 = 540 - (dn2 * dw + (dn2 - 1) * dg) / 2, dots = '';
+      for (var di = 0; di < dn2; di++) dots += '<rect x="' + (di * (dw + dg)) + '" y="0" width="' + dw + '" height="20" rx="10" fill="' + A + '"/>';
+      o.push(figV(gy + 130, dx0, dn2 * dw + (dn2 - 1) * dg, 20, dots));
+      return { items: o, h: gy + 150 - y };
+    }
+    if (ty === 'cards3') {
+      var cw3 = 270, chh = 420, cg = 45;
+      L.slice(0, 3).forEach(function (x, i) {
+        var left = 990 - (i + 1) * cw3 - i * cg;
+        o.push(figV(y, left, cw3, chh, '<rect x="2" y="2" width="' + (cw3 - 4) + '" height="' + (chh - 4) + '" rx="20" fill="' + I + '" fill-opacity=".06" stroke="' + I + '" stroke-opacity=".12" stroke-width="3"/><g transform="translate(' + (cw3 / 2 - 45) + ',70)" stroke="' + A + '" stroke-width="9">' + [0, 30, 60, 90, 120, 150].map(function (d) { return '<path d="M45,5 L45,85" transform="rotate(' + d + ' 45 45)"/>'; }).join('') + '</g>'));
+        o.push(figT(lab(x), y + 220, left + 10, cw3 - 20, 40, 800, A));
+        if (x && x.d) o.push(figT(x.d, y + 290, left + 10, cw3 - 20, 30, 500, M));
+      });
+      return { items: o, h: chh };
+    }
+    if (ty === 'line') {
+      var lh = 400, docs = '', belt = '<rect x="0" y="' + (lh - 66) + '" width="900" height="22" fill="' + I + '"/>';
+      for (var w2 = 0; w2 < 6; w2++) belt += '<circle cx="' + (60 + w2 * 156) + '" cy="' + (lh - 22) + '" r="12" fill="' + I + '"/>';
+      var rail = '<rect x="40" y="0" width="820" height="16" rx="8" fill="' + I + '"/>', hx = [180, 450, 720];
+      rail += '<rect x="' + (hx[0] - 6) + '" y="16" width="12" height="80" fill="' + I + '"/><rect x="' + (hx[0] - 48) + '" y="96" width="96" height="30" rx="6" fill="' + A + '"/>';
+      rail += '<rect x="' + (hx[1] - 6) + '" y="16" width="12" height="80" fill="' + I + '"/><rect x="' + (hx[1] - 20) + '" y="92" width="40" height="34" rx="6" fill="' + I + '"/><path d="M' + hx[1] + ',126 V150" stroke="' + I + '" stroke-width="6"/>';
+      rail += '<rect x="' + (hx[2] - 6) + '" y="16" width="12" height="80" fill="' + I + '"/><circle cx="' + hx[2] + '" cy="128" r="34" fill="' + A + '" fill-opacity=".12" stroke="' + A + '" stroke-width="7"/>';
+      for (var dd = 0; dd < 5; dd++) { var dx = 30 + dd * 180; docs += '<rect x="' + dx + '" y="' + (lh - 200) + '" width="150" height="130" rx="10" fill="#FFFFFF" stroke="' + (dd === 0 ? A : H) + '" stroke-width="' + (dd === 0 ? 5 : 3) + '"/>' + [0, 1, 2, 3].map(function (k3) { return '<rect x="' + (dx + 20) + '" y="' + (lh - 160 + k3 * 22) + '" width="' + (k3 === 1 ? 110 : 80) + '" height="9" fill="' + (k3 === 1 ? (dd === 2 ? I : A) : '#C9CCCF') + '"/>'; }).join('') + (dd === 0 ? '<circle cx="' + (dx + 140) + '" cy="' + (lh - 196) + '" r="20" fill="' + A + '"/><path d="M' + (dx + 131) + ',' + (lh - 196) + ' l7,7 l12,-13" stroke="#FFFFFF" stroke-width="5"/>' : ''); }
+      o.push(figV(y, 90, 900, lh, rail + docs + belt));
+      return { items: o, h: lh };
+    }
+    if (ty === 'sort') {
+      var sh2 = 440, sv = '';
+      sv += '<rect x="400" y="0" width="100" height="120" rx="8" fill="#FFFFFF" stroke="' + H + '" stroke-width="3"/>' + [0, 1, 2, 3].map(function (k4) { return '<rect x="418" y="' + (24 + k4 * 22) + '" width="' + (k4 === 3 ? 40 : 64) + '" height="8" fill="#C9CCCF"/>'; }).join('') + '<rect x="400" y="130" width="100" height="10" rx="5" fill="' + I + '"/>';
+      sv += '<path d="M450,210 L230,350 M450,210 L670,350" stroke="#CFCFCF" stroke-width="18"/><path d="M450,210 L350,274" stroke="' + A + '" stroke-width="18"/><circle cx="450" cy="210" r="16" fill="' + I + '"/>';
+      [80, 180].forEach(function (ux) { sv += '<circle cx="' + ux + '" cy="190" r="40" fill="#FFFFFF" stroke="' + A + '" stroke-width="4"/><g transform="translate(' + (ux - 40) + ',150)">' + FIG_ICON.user(I, 80, 80) + '</g><circle cx="' + (ux + 30) + '" cy="160" r="13" fill="' + A + '"/><path d="M' + (ux + 24) + ',160 l5,5 l9,-10" stroke="#FFFFFF" stroke-width="3.5"/>'; });
+      sv += '<rect x="770" y="150" width="90" height="90" rx="16" fill="#FFFFFF" stroke="' + H + '" stroke-width="3"/><g transform="translate(785,165)" stroke="' + A + '" stroke-width="6">' + [0, 30, 60, 90, 120, 150].map(function (d) { return '<path d="M30,4 L30,56" transform="rotate(' + d + ' 30 30)"/>'; }).join('') + '</g>';
+      sv += '<rect x="130" y="' + (sh2 - 70) + '" width="220" height="56" rx="10" fill="' + I + '"/><rect x="560" y="' + (sh2 - 70) + '" width="220" height="56" rx="10" fill="' + A + '"/>';
+      sv += '<rect x="175" y="' + (sh2 - 140) + '" width="120" height="76" rx="6" fill="#FFFFFF" stroke="' + A + '" stroke-width="4"/><path d="M198,' + (sh2 - 118) + ' l10,0 l0,24 l-10,0 z" fill="' + A + '"/><rect x="215" y="' + (sh2 - 116) + '" width="60" height="8" fill="#C9CCCF"/><rect x="215" y="' + (sh2 - 96) + '" width="45" height="8" fill="#C9CCCF"/>';
+      sv += '<rect x="610" y="' + (sh2 - 130) + '" width="120" height="66" rx="6" fill="#FFFFFF" stroke="' + H + '" stroke-width="3"/><rect x="630" y="' + (sh2 - 110) + '" width="70" height="8" fill="#C9CCCF"/><rect x="630" y="' + (sh2 - 92) + '" width="50" height="8" fill="#C9CCCF"/>';
+      o.push(figV(y, 90, 900, sh2, sv));
+      if (L[0]) o.push(figT(lab(L[0]), y + sh2 + 8, 130 + 90 - 20, 260, 28, 800, I));
+      if (L[1]) o.push(figT(lab(L[1]), y + sh2 + 8, 560 + 90 - 20, 260, 28, 800, A));
+      return { items: o, h: sh2 + (L.length ? 46 : 0) };
+    }
     if (ty === 'week') {
       var D = f.days || ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'], cw2 = (900 - 6 * 10) / 7, on2 = f.on == null ? 3 : f.on;
       D.slice(0, 7).forEach(function (d, i) {
@@ -186,7 +246,25 @@
     var it = r.items, bot = 0;
     it.forEach(function (o) { if (o.top >= 1200 || o.top < 180) return; var b = o.t === 't' ? o.top + (typeof th === 'function' ? th(o.text, o.size, o.width) : o.size * 1.4) : o.top + (o.height || 0); if (b > bot) bot = b; });
     var y = Math.round(Math.max(bot + 56, 420)), res = figBuild(f, y, P0); if (!res) return;
+    if (res.h > 1190 - y) { /* النص أولاً يُضغط قليلاً ليأخذ الرسم مساحته */
+      var c = Math.max(0.78, (1190 - res.h - 56 - 190) / Math.max(1, bot - 190));
+      if (c < 1) {
+        it.forEach(function (o) { if (o.top >= 1200 || o.top < 180) return; o.top = Math.round(190 + (o.top - 190) * c);
+          if (o.t === 't') o.size = Math.round(o.size * c); else if (o.height && o.t !== 'r') o.height = Math.round(o.height * c);
+          if (o.t !== 'r' && o.width < 880) { o.left = Math.round(990 - (990 - o.left) * c); o.width = Math.round(o.width * c); } });
+        bot = 0; it.forEach(function (o) { if (o.top >= 1200 || o.top < 180) return; var b = o.t === 't' ? o.top + (typeof th === 'function' ? th(o.text, o.size, o.width) : o.size * 1.4) : o.top + (o.height || 0); if (b > bot) bot = b; });
+        y = Math.round(Math.max(bot + 48, 400)); res = figBuild(f, y, P0);
+      }
+    }
     var free = 1190 - y; if (res.h < free) { var dy = Math.round((free - res.h) * 0.35); res.items.forEach(function (o) { o.top += dy; }); }
+    else if (res.h > free) { /* الرسم أطول من المساحة: يُصغَّر كله حول منتصف الشريحة */
+      var kk = Math.max(0.55, free / res.h);
+      res.items.forEach(function (o) {
+        o.top = Math.round(y + (o.top - y) * kk); o.left = Math.round(540 + (o.left - 540) * kk); o.width = Math.round(o.width * kk);
+        if (o.t === 't') o.size = Math.round(o.size * kk);
+        else if (o.height) { o.height = Math.round(o.height * kk); if (o.svg) o.svg = o.svg.replace(/^<svg([^>]*?) width="[\d.]+" height="[\d.]+"/, '<svg$1 width="' + o.width + '" height="' + o.height + '"'); }
+      });
+    }
     res.items.forEach(function (o, i) { o._sub = 20 + i; o._fx = o._fx || 'pop'; });
     r.items = it.concat(res.items);
   }
@@ -305,6 +383,43 @@
             it.forEach(function (o) { if (o.t === 't' && o.top >= 1220) o.color = '#FFFFFF'; });
           }
         }
+      }
+      /* غلاف اللافتة: العنوان الكبير داخل لوحة داكنة معلّقة بحبلين، والكلمات الملوّنة بالأكسنت مع وهج */
+      if (P.cover === 'sign' && k === 'ehero') {
+        var hs = it.filter(function (o) { return o.t === 't' && o.size >= 70 && o.top > 150 && o.top < 1100; });
+        if (hs.length) {
+          var bump = 0; hs.forEach(function (o) { var h0 = typeof th === 'function' ? th(o.text, o.size, o.width) : o.size * 1.4; o.size = Math.max(o.size, 92); o.left = 130; o.width = 820; var h1 = typeof th === 'function' ? th(o.text, o.size, o.width) : o.size * 1.4; o.top += bump; bump += Math.round(h1 - h0); });
+          it.forEach(function (o) { if (hs.indexOf(o) < 0 && o.t === 't' && o.top > hs[0].top && o.top < 1200) o.top += bump + 70; });
+          var st0 = Math.min.apply(null, hs.map(function (o) { return o.top; })), sb0 = Math.max.apply(null, hs.map(function (o) { return o.top + (typeof th === 'function' ? th(o.text, o.size, o.width) : o.size * 1.4); }));
+          var bt = st0 - 60, bh4 = Math.round(sb0 - st0 + 120), gl = (s.glowCol || ED.acc);
+          var board = { t: 'v', top: bt - 120, left: 60, width: 960, height: bh4 + 160, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="' + (bh4 + 160) + '"><defs><filter id="sgw" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22"/></filter></defs><path d="M150,128 L480,20 L810,128" fill="none" stroke="' + ED.ink + '" stroke-width="3"/><circle cx="480" cy="20" r="9" fill="' + ED.ink + '"/><rect x="40" y="130" width="880" height="' + (bh4 - 20) + '" rx="26" fill="' + gl + '" fill-opacity=".35" filter="url(#sgw)"/><rect x="30" y="120" width="900" height="' + bh4 + '" rx="26" fill="#121212" stroke="#2A2A2A" stroke-width="6"/>' + [[56, 146], [904, 146], [56, 94 + bh4], [904, 94 + bh4]].map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="6" fill="#3A3A3A"/>'; }).join('') + '</svg>' };
+          it.splice(0, 0, board);
+          hs.forEach(function (o) { o.color = '#F5F0E8'; o.hlc = gl; o.pill = 0; o.left = 130; o.width = 820; });
+        }
+      }
+      /* الدعوة: عمود صورة على اليسار بخلفية أفتح، والنص والكلمة على اليمين */
+      if (P.cta === 'side' && k === 'cta') {
+        it = it.filter(function (o) { return !((o.t === 'b' && o.top === 680 && o.left === 90 && o.width === 360) || (o.t === 'm' && o.top === 680 && o.left === 90)); });
+        var phs = s._ph || null;
+        it.forEach(function (o) {
+          if (o.t === 't' && o.top < 680 && o.left === 90 && o.width === 900) { o.left = 520; o.width = 470; if (o.size > 64) o.size = 64; }
+          if ((o.t === 'b' && o.left === 480 && o.width === 510) || (o.t === 't' && o.left === 500 && o.width === 470)) { o.left += 40; o.width -= 40; }
+        });
+        var src0 = (typeof PHOTOS === 'object' && (PHOTOS['point-you'] || PHOTOS[Object.keys(PHOTOS)[0]])) || (typeof COVER_IMG !== 'undefined' ? COVER_IMG : '');
+        it.splice(0, 0, { t: 'r', top: 170, left: 0, width: 470, height: 1040, bg: (s.palette || {}).bg2 || '#ECE7DD' }, { t: 'm', top: 520, left: 0, width: 470, height: 690, src: src0, rad: 0, pos: 'center 15%' });
+      }
+      /* الدعوة: العنوان والكلمة فوق، وصورة الشخص داخل بطاقة بالأكسنت ملصقة بشريط */
+      if (P.cta === 'taped' && k === 'cta') {
+        var kwt = it.filter(function (o) { return o.t === 't' && o.left === 500 && o.width === 470 && o._sub === 1; })[0];
+        it = it.filter(function (o) { return !((o.t === 'b' && (o.left === 480 || (o.top === 680 && o.left === 90))) || (o.t === 'm' && o.top === 680) || (o.t === 't' && o.left === 500 && o.width === 470)); });
+        var tb = 0; it.forEach(function (o) { if (o.t === 't' && o.top < 680 && o.top > 150 && o.width === 900) { var b = o.top + (typeof th === 'function' ? th(o.text, o.size, o.width) : o.size * 1.4); if (b > tb) tb = b; } });
+        var yy = Math.round(tb + 20);
+        if (kwt) { it.push({ t: 't', text: 'اكتب ' + kwt.text + ' في التعليقات', top: yy, left: 90, width: 900, size: 44, weight: 800, color: ED.acc, dir: 'rtl', align: 'right', _sub: 1, _fx: 'pop' }); yy += 80; }
+        it.forEach(function (o) { if ((o.t === 'b' || o.t === 't') && Math.abs(o.top - 1100) < 60 && o.left > 400 && o.left + o.width === 990) o.top += (yy + 40) - 1100; });
+        var cy0 = yy + 140, cH = 1200 - cy0, src1 = (typeof PHOTOS === 'object' && (PHOTOS['point-you'] || PHOTOS[Object.keys(PHOTOS)[0]])) || (typeof COVER_IMG !== 'undefined' ? COVER_IMG : '');
+        if (cH > 260) it.push({ t: 'v', top: cy0, left: 150, width: 780, height: cH, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="780" height="' + cH + '"><rect x="10" y="20" width="760" height="' + (cH - 20) + '" rx="10" fill="' + ED.acc + '" transform="rotate(-1.2 390 ' + cH / 2 + ')"/></svg>' },
+          { t: 'm', top: cy0 + 40, left: 230, width: 620, height: cH - 40, src: src1, rad: 0, pos: 'center 15%' },
+          { t: 'v', top: cy0, left: 450, width: 180, height: 44, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="44"><rect x="10" y="6" width="160" height="34" fill="' + (BC.gold || '#F2C14E') + '" fill-opacity=".9" transform="rotate(-3 90 22)"/></svg>' });
       }
       /* رأس الشريحة شريط ملوّن بعرض الشريحة والعنوان أبيض داخله (للقوائم) */
       if (P.band && k === 'erows') {

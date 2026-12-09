@@ -60,6 +60,11 @@ SAMPLE_FIG = {
     'ring': {'title': 'افتح لهم [ملاحظاتك]', 'lines': ['وقراراتك وأين أخطأت وماذا كانت النتيجة.'], 'fig': {'type': 'ring', 'value': '20', 'unit': 'دقيقة', 'items': ['ملاحظاتك', 'قراراتك', 'أين أخطأت', 'النتيجة']}},
     'stages': {'title': 'اعرض [كيف تشتغل]', 'lines': ['النتيجة وحدها لا تكفي.'], 'fig': {'type': 'stages', 'label': 'ما تعرضه الآن', 'items': ['مسودة', 'ملاحظات', 'تعديل'], 'result': 'النتيجة', 'note': 'ما يراه الناس عادة'}},
     'probsol': {'title': 'احكِ المشكلة [قبل الحل]', 'lines': ['صفها بالتفصيل حتى يقول القارئ: «هذا أنا».'], 'fig': {'type': 'probsol', 'items': ['المشكلة', 'الحل'], 'stamp': 'هذا أنا!'}},
+    'phone': {'title': 'بدل اقتراحات الخوارزمية', 'pill': 'من تتابعهم فقط', 'lines': ['بالترتيب الزمني في الرئيسية'], 'fig': {'type': 'phone'}},
+    'grid': {'title': 'مدرّب واحد غطّى 8 فرق', 'pill': '12 يوم', 'lines': ['بدل شهور مع فريق أكبر'], 'fig': {'type': 'grid', 'n': 8, 'days': 12}},
+    'cards3': {'title': '3 أدوات [بين يديك]', 'fig': {'type': 'cards3', 'items': [{'t': 'الأولى', 'd': 'للكتابة'}, {'t': 'الثانية', 'd': 'للتصميم'}, {'t': 'الثالثة', 'd': 'للنشر'}]}},
+    'line': {'title': 'طلبك يمرّ على ثلاث مراحل', 'pill': '3 مراحل', 'lines': ['مراجعة ثم إصلاح ثم موافقة'], 'fig': {'type': 'line'}},
+    'sort': {'title': 'قاعدة واحدة تفرز العمل', 'pill': 'ملف القواعد', 'lines': ['الروتيني للأداة، والحساس لك'], 'fig': {'type': 'sort', 'items': ['لك', 'للأداة']}},
     'week': {'title': 'ابدأ [بالقصص]', 'lines': ['مرة في الأسبوع احكِ موقفاً واحداً.'], 'fig': {'type': 'week', 'on': 3, 'label': 'قصة', 'opts': ['خطأ وقعت فيه', 'درس فهمته متأخراً', 'رأي غيّرته']}},
 }
 
@@ -476,7 +481,9 @@ def save(path):
     if po.get('chrome'): s['post']['chrome'] = po['chrome']
     if po.get('example') not in (None, 'line', 'fill'): err.append('post.example: line | fill')
     if po.get('example'): s['post']['example'] = po['example']
-    if po.get('cover') not in (None, 'caption'): err.append('post.cover: caption')
+    if po.get('cover') not in (None, 'caption', 'sign'): err.append('post.cover: caption | sign')
+    if po.get('cta') not in (None, 'side', 'taped'): err.append('post.cta: side | taped')
+    if po.get('cta'): s['post']['cta'] = po['cta']
     if po.get('cover'): s['post']['cover'] = po['cover']
     if po.get('titleMark'): s['post']['titleMark'] = po['titleMark']
     if po.get('statNum'): s['post']['statNum'] = po['statNum']
@@ -736,7 +743,7 @@ def steal(srcs, cookies=None):
     log('📝 المسودة: %s — املأ «?» مما تراه، بمفردات الاستوديو فقط:' % dp)
     log('   base        ' + ' · '.join(vb['bases']) + '  (القالب الأقرب: الهيكل والأنواع)')
     log('   font        ' + ' · '.join(vb['fonts']))
-    log('   head        ' + ' · '.join(vb['heads']) + '   mark  pill / text   radius 0..60   glow 0/1   post.grain 0..0.3   post.statNum outline/solid/depth/note (+numStyle في الشريحة)   post.quote mark/block   post.rows small/big/cards   post.titleMark under   post.chrome notes   post.example line/fill   post.cover caption   post.rows small/big   post.band 0/1   post.frame double (+frameKinds)   motionNotes [..]')
+    log('   head        ' + ' · '.join(vb['heads']) + '   mark  pill / text   radius 0..60   glow 0/1   post.grain 0..0.3   post.statNum outline/solid/depth/note (+numStyle في الشريحة)   post.quote mark/block   post.rows small/big/cards   post.titleMark under   post.chrome notes   post.example line/fill   post.cover caption/sign   post.cta side/taped   post.rows small/big   post.band 0/1   post.frame double (+frameKinds)   motionNotes [..]')
     log('   cover       ' + ' · '.join(vb['covers']) + '   kinds  ' + ' '.join(vb['kinds']))
     log('   tones       dark · cream · alt   kindTone {نوع الشريحة: لونها}')
     log('   motion      ' + ' · '.join(vb['motions']) + '  أو وصفة: ' + ' · '.join('%s=%s' % (k, '/'.join(str(x) for x in v)) for k, v in vb['motionFields'].items()))
