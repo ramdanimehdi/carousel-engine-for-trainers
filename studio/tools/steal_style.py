@@ -11,9 +11,10 @@
   python3 tools/steal_style.py --save <draft.json>      يفحص على المفردات ويحفظ studio/styles/<id>.json ويبني user-styles.js
   python3 tools/steal_style.py --preview <id> [--from <slug>] [--on <معرّف كاروسيل>] [--video]
       يرسم كاروسيلاً من day.js بالستايل، ويصنع لوحة مقارنة: المرجع فوق وكاروسيلنا تحت
+  python3 tools/steal_style.py --flow <id>   موجز الكاتب: تسلسل الأفكار المحفوظ مع الستايل
   python3 tools/steal_style.py --list   ·   --rm <id>   ·   --vocab
 
-القاعدة: الستايل المحفوظ مفردات + أرقام، لا نسخة. لا صور المرجع ولا كلامه ولا شعاره ولا اسم صاحبه في id أو name.
+القاعدة: الستايل المحفوظ مفردات + أرقام + بنية تسلسل الأفكار، لا نسخة. اللهجة والنبرة تبقى من writing-method.md. لا صور المرجع ولا كلامه ولا شعاره ولا اسم صاحبه في id أو name.
 """
 import sys, os, re, json, glob, shutil, hashlib, subprocess, tempfile, urllib.request
 from PIL import Image, ImageDraw, ImageOps
@@ -26,6 +27,21 @@ STYLES = os.path.join(STUDIO, 'styles')
 BUNDLE = os.path.join(STUDIO, 'user-styles.js')
 IMG_EXT = ('.jpg', '.jpeg', '.png', '.webp')
 LEGACY = ('cream', 'sage', 'sand', 'news')
+
+# تسلسل الأفكار (9 ديسمبر 2026): ننسخ طريقة طرح الفكرة وبناء القصة أو الاستراتيجية أو العرض، لا اللهجة ولا الكلام.
+# اللهجة والنبرة تبقى من reference/writing-method.md دائماً.
+FLOW = {
+    'hook': ['question', 'myth', 'number', 'story', 'promise', 'contrast', 'warning', 'confession', 'list'],
+    'arc': ['problem-solution', 'myth-bust', 'journey', 'listicle', 'case-study', 'before-after', 'framework', 'offer', 'story', 'comparison', 'mistakes'],
+    'order': ['escalating', 'chronological', 'numbered', 'parallel', 'zoom-in'],
+    'roles': ['hook', 'problem', 'stakes', 'myth', 'belief', 'case', 'proof', 'step', 'example', 'contrast', 'turn', 'objection', 'reveal', 'summary', 'offer', 'story', 'cta'],
+    'cta': ['comment-keyword', 'save', 'share', 'follow', 'dm', 'question', 'none'],
+}
+FLOW_HELP = {
+    'hook': 'سؤال القارئ · اعتقاد خاطئ · رقم · قصة · وعد · تناقض · تحذير · اعتراف · قائمة',
+    'arc': 'مشكلة←حل · هدم اعتقاد · رحلة · قائمة · دراسة حالة · قبل/بعد · إطار عمل · عرض · قصة · مقارنة · أخطاء',
+    'order': 'تصاعدي · زمني · مرقّم · متوازٍ (نفس الإطار) · من العام إلى الدقيق',
+}
 
 # يُلصق في كروم بعد فتح منشور الكاروسيل والمرور على كل شرائحه (زر التالي) ← يعطي روابط الصور سطراً سطراً
 IG_SNIPPET = ("[...new Set([...document.querySelectorAll('article img, main img, div[role=dialog] img')]"
@@ -303,6 +319,10 @@ def guess(slides):
         'cover': '?', 'kinds': [], 'motion': '?', 'density': 'clean' if cov < 0.12 else 'light' if cov < 0.24 else 'heavy',
         'photo': 'every' if photo > 0.25 else 'some' if photo > 0.08 else 'none', 'layout': {'align': al, 'margin': round(sum((s['margins']['right'] or 0) for s in slides) / n, 3)},
         'rhythm': '?', 'notes': [],
+        'flow': {'hook': '?', 'arc': '?', 'order': '?', 'frame': '?', 'turn': '?', 'proof': '?', 'cta': '?',
+                 'perSlide': {'ideas': 1, 'titleWords': '?', 'lines': '?'},
+                 'beats': [{'role': 'hook' if i == 0 else 'cta' if i == len(slides) - 1 else '?', 'idea': '?', 'kind': '?'} for i in range(len(slides))],
+                 'notes': []},
     }
 
 
@@ -422,6 +442,42 @@ def save(path):
             err.append('التباين بين ink وbg = %.1f (< 4.5): النص لن يُقرأ' % c)
         if hexok(pal.get('acc')) and contrast(rgbof(pal['acc']), rgbof(pal['bg'])) < 2.2:
             warn.append('الأكسنت باهت على الخلفية (%.1f)' % contrast(rgbof(pal['acc']), rgbof(pal['bg'])))
+    fl = s.get('flow')
+    if fl is None:
+        warn.append('لا تسلسل أفكار محفوظ (flow = null): سيُنسخ التصميم فقط')
+    elif not isinstance(fl, dict):
+        err.append('flow: كائن أو null')
+    else:
+        for k in ('hook', 'arc', 'order', 'cta'):
+            if fl.get(k) not in FLOW[k]:
+                err.append('flow.%s: %s' % (k, ' · '.join(FLOW[k])))
+        for k in ('frame', 'proof'):
+            v = fl.get(k, '')
+            if not isinstance(v, str) or '?' in v:
+                err.append('flow.%s: نص (أو "" إن لم يوجد) — بنية لا كلام المرجع، مثل «لو بدأت من الصفر: [الخطوة]»' % k)
+        if fl.get('turn') not in (True, False):
+            err.append('flow.turn: true إن التفت إلى القارئ قبل الختام')
+        ps = fl.get('perSlide') or {}
+        for k, lo, hi in (('ideas', 1, 3), ('titleWords', 2, 20), ('lines', 0, 8)):
+            try:
+                ps[k] = max(lo, min(hi, int(ps.get(k))))
+            except Exception:
+                err.append('flow.perSlide.%s: رقم %d..%d' % (k, lo, hi))
+        fl['perSlide'] = ps
+        bs = fl.get('beats') or []
+        if not 3 <= len(bs) <= 10:
+            err.append('flow.beats: من 3 إلى 10 شرائح')
+        for i, b in enumerate(bs, 1):
+            if b.get('role') not in FLOW['roles']:
+                err.append('flow.beats[%d].role: %s' % (i, ' · '.join(FLOW['roles'])))
+            if not isinstance(b.get('idea'), str) or not b['idea'].strip() or '?' in b['idea'] or len(b['idea']) > 140:
+                err.append('flow.beats[%d].idea: سطر يصف كيف تُطرح الفكرة في الشريحة (بنية عامة لا جملة المرجع، 140 حرفاً على الأكثر)' % i)
+            if b.get('kind') in (None, '?', ''):
+                b.pop('kind', None)
+            elif b['kind'] not in vb['kinds']:
+                err.append('flow.beats[%d].kind: من أنواع الشرائح' % i)
+        fl['notes'] = [x for x in fl.get('notes', []) if isinstance(x, str) and x.strip() and x != '?']
+        s['flow'] = fl
     src = s.get('source') or {}
     s['source'] = {'url': src.get('url'), 'slides': src.get('slides')}
     if err:
@@ -535,7 +591,34 @@ def steal(srcs, cookies=None):
     log('   tones       dark · cream · alt   kindTone {نوع الشريحة: لونها}')
     log('   motion      ' + ' · '.join(vb['motions']) + '  أو وصفة: ' + ' · '.join('%s=%s' % (k, '/'.join(str(x) for x in v)) for k, v in vb['motionFields'].items()))
     log('   density     clean / light / heavy   rhythm جملة   notes قواعد التكوين')
+    log('✍️ تسلسل الأفكار (flow) — اقرأ نصوص الشرائح وسجّل البنية لا الكلام، واللهجة تبقى لهجتنا:')
+    for k in ('hook', 'arc', 'order'):
+        log('   %-11s %s   (%s)' % (k, ' · '.join(FLOW[k]), FLOW_HELP[k]))
+    log('   beats       دور كل شريحة: ' + ' · '.join(FLOW['roles']) + '  + idea (كيف تُطرح الفكرة) + kind (نوع شريحتنا الأقرب)')
+    log('   frame       الإطار المتكرر بصيغة عامة · turn التفات للقارئ · proof شكل الدليل · cta ' + ' · '.join(FLOW['cta']))
     log('بعدها: python3 tools/steal_style.py --save %s   ثم   --preview <id> --from %s' % (dp, slug))
+
+
+def flow_brief(sid):
+    """موجز الكاتب: كيف يُبنى الكاروسيل بتسلسل الستايل، بلهجتنا وطريقة كتابتنا."""
+    st = bundle().get(sid)
+    if not st:
+        raise SystemExit('❌ لا ستايل بهذا الاسم (--list)')
+    fl = st.get('flow')
+    if not fl:
+        raise SystemExit('ℹ️ الستايل %s بلا تسلسل أفكار محفوظ' % sid)
+    ps = fl.get('perSlide', {})
+    log('✍️ تسلسل «%s» — البنية من المرجع، واللهجة والنبرة من reference/writing-method.md' % st.get('name', sid))
+    log('   الهوك: %s · القوس: %s · الترتيب: %s · الدعوة: %s · التفات للقارئ: %s' % (fl['hook'], fl['arc'], fl['order'], fl['cta'], 'نعم' if fl.get('turn') else 'لا'))
+    if fl.get('frame'):
+        log('   الإطار المتكرر: ' + fl['frame'])
+    if fl.get('proof'):
+        log('   الدليل: ' + fl['proof'])
+    log('   في كل شريحة: %s فكرة · العنوان نحو %s كلمات · %s أسطر على الأكثر' % (ps.get('ideas'), ps.get('titleWords'), ps.get('lines')))
+    for i, b in enumerate(fl.get('beats', []), 1):
+        log('   %d. [%s]%s %s' % (i, b['role'], (' (' + b['kind'] + ')') if b.get('kind') else '', b['idea']))
+    for nt in fl.get('notes', []):
+        log('   • ' + nt)
 
 
 def main():
@@ -547,6 +630,8 @@ def main():
     if '--vocab' in a:
         log(json.dumps(vocab(), ensure_ascii=False, indent=1))
         return
+    if '--flow' in a:
+        return flow_brief(opt('--flow'))
     if '--list' in a:
         for sid, s in bundle().items():
             log('%-16s %s — %s (قالب %s، حركة %s)' % (sid, s.get('name'), s.get('desc'), s.get('base'), s['motion'] if isinstance(s.get('motion'), str) else 'خاصة'))
