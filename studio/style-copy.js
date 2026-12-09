@@ -1,0 +1,84 @@
+/* ===== style-copy.js — «انسخ هذا الستايل» للكاروسيل (9 ديسمبر 2026) =====
+   الطريقة مأخوذة من «انسخ هالستايل» في بلقن الفيديو عند ماجد الزعابي (35_moves.py steal)، ومكيّفة للكاروسيل:
+   مرجع (رابط أو صور شرائح) ← قياس الألوان والإيقاع والهوامش ← عين Claude ← ستايل محفوظ بمفردات الاستوديو.
+   الستايل المحفوظ مفردات + أرقام، لا نسخة: لا صور المرجع ولا كلامه ولا شعاره ولا اسمه.
+
+   المصدر: user-styles.js (يولّده tools/steal_style.py --save من studio/styles/*.json) يعرّف USER_STYLES.
+   كل ستايل يرث قالباً معتمداً (base) ويغيّر فوقه: الألوان، الخط، الرأس، شكل التمييز، الزوايا، الحبيبات، الإيقاع الداكن/الفاتح، والحركة.
+   الاستعمال في day.js: "skin": "<id الستايل>" (ومعه "look": "ed" كالعادة). يُحمَّل بعد templates.js وstudio-motion.js. */
+(function () {
+  var US = window.USER_STYLES || {};
+  var PAL = ['bg', 'bg2', 'ink', 'mut', 'hair', 'paper', 'acc', 'acc2', 'pillInk', 'pos', 'neg', 'badge', 'badgeInk', 'arrow', 'goldT'];
+  window.STYLE_COPY = { styles: US, base: function (k) { return US[k] ? US[k].base : k; } };
+  if (typeof ED_SKINS === 'undefined') return;
+
+  /* 1) كل ستايل = جلد جديد مبني على جلد قالبه */
+  Object.keys(US).forEach(function (id) {
+    var s = US[id], b = ED_SKINS[s.base] || {}, p = s.palette || {}, sk = Object.assign({}, b);
+    PAL.forEach(function (k) { if (p[k]) sk[k] = p[k]; });
+    if (p.acc && !p.badge) sk.badge = p.acc;
+    if (p.acc && !p.arrow) sk.arrow = p.acc2 || p.acc;
+    if (p.acc && !p.goldT) sk.goldT = p.acc;
+    if (s.dark != null) sk.dark = s.dark ? 1 : 0;
+    if (s.head) sk.head = s.head;
+    if (s.font && s.font.body && s.base !== 'hand') { sk.font = s.font.body; sk.mono = s.font.body; }
+    sk.glow = s.glow ? 1 : 0;
+    ED_SKINS[id] = sk;
+  });
+
+  /* 2) القالب الأصل يبقى هو المرجع في كل منطق templates.js (TPL.skin = base)، والستايل في TPL.user */
+  var _edSkin = edSkin;
+  edSkin = function (k, d) { _edSkin(k, d); var s = US[k]; if (typeof TPL !== 'undefined') { TPL.user = s ? k : ''; if (s) TPL.skin = s.base; } };
+
+  /* 3) الإيقاع: ألوان الشرائح الداكنة/الكريمية/البديلة ونوع الشريحة ← لونها */
+  if (typeof tplRun === 'function') {
+    var _run = tplRun;
+    tplRun = function (sp, fn) {
+      var s = US[TPL.user]; if (!s) return _run(sp, fn);
+      var T0 = TPL_TONES, D0 = TPL_DEF_TONE;
+      TPL_TONES = Object.assign({}, T0);
+      Object.keys(s.tones || {}).forEach(function (t) { TPL_TONES[t] = Object.assign({}, T0[t] || T0.dark, s.tones[t]); });
+      if (s.kindTone) { TPL_DEF_TONE = Object.assign({}, D0); TPL_DEF_TONE[s.base] = Object.assign({}, D0[s.base] || {}, s.kindTone); }
+      try { return _run(sp, fn); } finally { TPL_TONES = T0; TPL_DEF_TONE = D0; }
+    };
+  }
+
+  /* 4) بعد الرسم: الخطوط، شكل التمييز، الزوايا، لون التوهج، الحبيبات */
+  function rgb(h) { var m = String(h || '').match(/^#([0-9a-f]{6})$/i); if (!m) return null; var n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(','); }
+  if (typeof tplPost === 'function') {
+    var _post = tplPost;
+    tplPost = function (r, sp, toned) {
+      r = _post(r, sp, toned); var s = US[TPL.user]; if (!s || !r) return r;
+      var f = s.font || {}, it = r.items || [], hand = s.base === 'hand';
+      it.forEach(function (o) {
+        if (o.t === 't' && !hand) {
+          if (f.display && o.size >= 56 && o.dir !== 'ltr') o.font = f.display;
+          else if (f.body && (!o.font || o.font === 'Tajawal' || o.font === 'Cairo')) o.font = f.body;
+          if (s.mark === 'text' && o.pill) { o.pill = 0; delete o.pillc; }
+        }
+        if (s.radius != null && (o.t === 'b' || o.t === 'c') && o.rad > 0 && o.rad < 80) o.rad = s.radius;
+      });
+      var gc = rgb(s.glowCol || (s.palette || {}).acc);
+      if (ED.glow && gc) it.forEach(function (o) { if (o.t === 'g' && /212,165,116/.test(o.bg)) o.bg = o.bg.replace(/212,165,116/g, gc); });
+      var gr = +((s.post || {}).grain || 0);
+      if (gr > 0) {
+        var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='240' height='240' filter='url(#n)' opacity='" + Math.min(0.5, gr) + "'/></svg>";
+        it.push({ t: 'g', top: 0, left: 0, width: 1080, height: 1350, bg: 'url("data:image/svg+xml;utf8,' + encodeURIComponent(svg) + '")' });
+      }
+      r.items = it; return r;
+    };
+  }
+
+  /* 5) الحركة: وصفة خاصة بالستايل أو ستايل حركة موجود */
+  function regSM() {
+    if (!window.SM) return false;
+    Object.keys(US).forEach(function (id) {
+      var m = US[id].motion;
+      if (m && typeof m === 'object') { SM.RECIPES[id] = Object.assign({ name: US[id].name || id }, m); SM.BY_SKIN[id] = [id]; }
+      else if (typeof m === 'string' && SM.RECIPES[m]) SM.BY_SKIN[id] = [m];
+      else SM.BY_SKIN[id] = SM.BY_SKIN[US[id].base] || ['motionFilm'];
+    });
+    return true;
+  }
+  if (!regSM()) window.addEventListener('load', regSM);
+})();

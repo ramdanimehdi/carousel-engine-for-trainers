@@ -1,0 +1,572 @@
+# -*- coding: utf-8 -*-
+"""🕵️ «انسخ هذا الستايل» للكاروسيل — reference/style-copy.md
+
+الطريقة مأخوذة من «انسخ هالستايل» في بلقن الفيديو عند ماجد الزعابي، ومكيّفة لشرائح الكاروسيل:
+مرجع ← قياس بالأرقام (الألوان، الداكن/الفاتح، الهوامش، الكثافة، الصور، المحاذاة) ← لوحة شرائح تراها عين Claude
+← مسودة بمفردات الاستوديو فقط ← حفظ بعد فحص ← معاينة قبل/بعد على كاروسيل من عندنا ← رأي المستخدم.
+
+الاستعمال من مجلد studio:
+  python3 tools/steal_style.py <مجلد صور | صور… | urls.txt | رابط> [--cookies chrome]
+      يقيس ويطبع ويكتب analysis.json وdraft.json وsheet.jpg في ~/.carousel-engine/steal/<slug>/
+  python3 tools/steal_style.py --save <draft.json>      يفحص على المفردات ويحفظ studio/styles/<id>.json ويبني user-styles.js
+  python3 tools/steal_style.py --preview <id> [--from <slug>] [--on <معرّف كاروسيل>] [--video]
+      يرسم كاروسيلاً من day.js بالستايل، ويصنع لوحة مقارنة: المرجع فوق وكاروسيلنا تحت
+  python3 tools/steal_style.py --list   ·   --rm <id>   ·   --vocab
+
+القاعدة: الستايل المحفوظ مفردات + أرقام، لا نسخة. لا صور المرجع ولا كلامه ولا شعاره ولا اسم صاحبه في id أو name.
+"""
+import sys, os, re, json, glob, shutil, hashlib, subprocess, tempfile, urllib.request
+from PIL import Image, ImageDraw, ImageOps
+
+STUDIO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(STUDIO)
+HOME = os.path.join(os.path.expanduser('~'), '.carousel-engine')
+STEAL = os.path.join(HOME, 'steal')
+STYLES = os.path.join(STUDIO, 'styles')
+BUNDLE = os.path.join(STUDIO, 'user-styles.js')
+IMG_EXT = ('.jpg', '.jpeg', '.png', '.webp')
+LEGACY = ('cream', 'sage', 'sand', 'news')
+
+# يُلصق في كروم بعد فتح منشور الكاروسيل والمرور على كل شرائحه (زر التالي) ← يعطي روابط الصور سطراً سطراً
+IG_SNIPPET = ("[...new Set([...document.querySelectorAll('article img, main img, div[role=dialog] img')]"
+              ".filter(i=>i.naturalWidth>=500&&!/s150x150|profile/.test(i.src))"
+              ".map(i=>{const s=(i.srcset||'').split(',').map(x=>x.trim().split(' ')).filter(x=>x[0])"
+              ".sort((a,b)=>parseInt(b[1])-parseInt(a[1]));return s.length?s[0][0]:i.src}))].join('\\n')")
+
+# كاروسيل عيّنة (محتوى توضيحي من عندنا) للمعاينة حين لا يوجد في day.js كاروسيل بأنواع الشرائح التحريرية
+SAMPLE = {'id': 'style-sample', 'look': 'ed', 'title': 'عيّنة الستايل', 'action': 'save', 'alt': 'عيّنة', 'caption': 'عيّنة', 'slides': [
+    {'kind': 'ehero', 'kicker': 'مثال توضيحي', 'hero': 'منشور واحد واضح\n[أفضل من خمسة]', 'sub': 'ما يحدث حين تقول فكرة واحدة في كل شريحة', 'anim': True},
+    {'kind': 'edef', 'label': 'المشكلة', 'title': 'كل شيء [في شريحة واحدة]', 'lines': ['تكتب الفكرة وأسبابها وأمثلتها معاً.', 'فيمرّ القارئ ولا يتذكر شيئاً.'], 'example': 'شريحة فيها سبعة أسطر وثلاث نقاط وصورة.', 'exLabel': 'مثال'},
+    {'kind': 'estat', 'kicker': 'الحساب بسيط', 'value': '3', 'unit': 'ثوانٍ', 'title': 'قبل أن [يقرّر القارئ]', 'lines': ['إما يتوقف عند الشريحة', 'أو يكمل التمرير.'], 'anim': True},
+    {'kind': 'erows', 'label': 'الطريقة', 'title': 'ثلاث خطوات [للوضوح]', 'sub': 'مثال توضيحي', 'items': [{'t': 'فكرة واحدة', 'd': 'جملة تقولها بصوت عالٍ'}, {'t': 'سطر يشرحها', 'd': 'لا أكثر من سطرين'}, {'t': 'مثال واحد', 'd': 'من مجالك أنت'}], 'anim': True},
+    {'kind': 'evs', 'label': 'الفرق', 'title': 'المزدحمة [والواضحة]', 'a': {'label': 'المزدحمة', 'items': ['سبع أفكار', 'خط صغير', 'تُنسى']}, 'b': {'label': 'الواضحة', 'items': ['فكرة واحدة', 'عنوان كبير', 'تُحفظ']}, 'anim': True},
+    {'kind': 'cta', 'title': 'احفظه [لمنشورك القادم]', 'lines': ['وجرّب فكرة واحدة في كل شريحة']},
+]}
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+# ───────────────────────── أدوات الألوان ─────────────────────────
+def hx(c):
+    return '#%02X%02X%02X' % tuple(int(round(v)) for v in c[:3])
+
+
+def rgbof(h):
+    h = h.lstrip('#')
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def lum(c):
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def sat(c):
+    return (max(c[:3]) - min(c[:3])) / 255.0
+
+
+def dist(a, b):
+    return sum((x - y) ** 2 for x, y in zip(a[:3], b[:3])) ** 0.5
+
+
+def mix(a, b, t):
+    return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
+
+
+def rel_lum(c):
+    v = []
+    for x in c[:3]:
+        x = x / 255.0
+        v.append(x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+
+
+def contrast(a, b):
+    la, lb = sorted([rel_lum(a), rel_lum(b)], reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+# ───────────────────────── جلب المرجع ─────────────────────────
+def slug_of(src):
+    for pat in (r'instagram\.com/(?:p|reel|reels|tv)/([\w-]+)', r'tiktok\.com/.*/(?:photo|video)/(\d+)', r'linkedin\.com/.*?(\d{10,})'):
+        m = re.search(pat, src)
+        if m:
+            return m.group(1)
+    if os.path.exists(src):
+        return re.sub(r'[^\w-]', '_', os.path.splitext(os.path.basename(os.path.normpath(src)))[0])[:40] or 'ref'
+    return hashlib.sha1(src.encode()).hexdigest()[:10]
+
+
+def download(url, dst):
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Macintosh) carousel-style-copy'})
+    with urllib.request.urlopen(req, timeout=40) as r, open(dst, 'wb') as f:
+        f.write(r.read())
+
+
+def fetch(srcs, out, cookies=None):
+    """يجمع صور الشرائح في out/src/01.jpg… بالترتيب. كل أداة تُجرَّب مرة واحدة، والفشل يوقف برسالة واضحة."""
+    sd = os.path.join(out, 'src')
+    if os.path.isdir(sd) and len(os.listdir(sd)) >= 2:
+        return sorted(glob.glob(os.path.join(sd, '*')))
+    shutil.rmtree(sd, ignore_errors=True)
+    os.makedirs(sd)
+    dl = os.path.join(out, 'dl')
+    shutil.rmtree(dl, ignore_errors=True)
+    os.makedirs(dl)
+    files = []
+    for s in srcs:
+        if os.path.isdir(s):
+            files += sorted(f for f in glob.glob(os.path.join(s, '*')) if f.lower().endswith(IMG_EXT))
+        elif os.path.isfile(s) and s.lower().endswith('.txt'):
+            urls = [u.strip() for u in open(s, encoding='utf-8') if u.strip().startswith('http')]
+            for u in urls:
+                d = os.path.join(dl, '%03d.jpg' % (len(os.listdir(dl)) + 1))
+                download(u, d)
+                files.append(d)
+        elif os.path.isfile(s) and s.lower().endswith(IMG_EXT):
+            files.append(s)
+        elif s.startswith('http') and re.search(r'\.(jpe?g|png|webp)(\?|$)', s, re.I):
+            d = os.path.join(dl, '%03d.jpg' % (len(os.listdir(dl)) + 1))
+            download(s, d)
+            files.append(d)
+        elif s.startswith('http'):
+            errs = []
+            for tool in (['gallery-dl', '-D', dl, '--filename', '{num:>03}.{extension}'], ['yt-dlp', '-o', os.path.join(dl, '%(autonumber)03d.%(ext)s')]):
+                if not shutil.which(tool[0]):
+                    errs.append('%s غير مثبت' % tool[0])
+                    continue
+                cmd = tool + (['--cookies-from-browser', cookies] if cookies else []) + [s]
+                r = subprocess.run(cmd, capture_output=True, text=True)
+                got = sorted(os.path.join(dl, f) for f in os.listdir(dl) if f.lower().endswith(IMG_EXT))
+                if len(got) >= 2:
+                    files += got
+                    break
+                errs.append('%s: %s' % (tool[0], ((r.stderr or r.stdout).strip().splitlines() or ['?'])[-1][:200]))
+            else:
+                raise SystemExit('❌ ما قدرت أنزّل شرائح الكاروسيل:\n  ' + '\n  '.join(errs) +
+                                 '\n  البديل (reference/style-copy.md §1): افتح المنشور في كروم المستخدم عبر Claude in Chrome، مرّ على كل الشرائح بزر التالي،'
+                                 '\n  ثم شغّل هذا في الصفحة واحفظ الناتج في urls.txt وأعد الأمر به:\n  ' + IG_SNIPPET +
+                                 '\n  أو صوّر الشرائح وضعها في مجلد وأعطني المجلد.')
+    for i, f in enumerate(files, 1):
+        ext = os.path.splitext(f)[1].lower()
+        shutil.copyfile(f, os.path.join(sd, '%02d%s' % (i, ext)))
+    got = sorted(f for f in glob.glob(os.path.join(sd, '*')) if f.lower().endswith(IMG_EXT))
+    if not got:
+        raise SystemExit('❌ لا صور في المرجع. أعطني مجلد صور الشرائح أو ملف urls.txt أو رابط المنشور.')
+    return got
+
+
+# ───────────────────────── القياس ─────────────────────────
+def analyse_slide(path):
+    import numpy as np
+    im = Image.open(path).convert('RGB')
+    W0, H0 = im.size
+    w = 540
+    h = int(w * H0 / W0)
+    A = np.asarray(im.resize((w, h), Image.LANCZOS)).astype(np.int32)
+    # الخلفية: الأكثر تكراراً على الحواف
+    e = np.concatenate([A[:3].reshape(-1, 3), A[-3:].reshape(-1, 3), A[:, :3].reshape(-1, 3), A[:, -3:].reshape(-1, 3)])
+    keys = (e[:, 0] >> 3) * 1024 + (e[:, 1] >> 3) * 32 + (e[:, 2] >> 3)
+    u, c = np.unique(keys, return_counts=True)
+    near = e[keys == u[c.argmax()]]
+    bg = tuple(float(v) for v in near.mean(0))
+    bg_noise = float(np.abs(near - near.mean(0)).sum(1).mean())
+    D = np.sqrt(((A - np.array(bg)) ** 2).sum(2))
+    M = D > 42
+    rows, cols = M.sum(1), M.sum(0)
+    cov = float(M.mean())
+    rr, cc = np.where(rows > w * 0.006)[0], np.where(cols > h * 0.006)[0]
+    margins = {'top': round(rr[0] / h, 3) if len(rr) else None, 'bottom': round(1 - rr[-1] / h, 3) if len(rr) else None,
+               'left': round(cc[0] / w, 3) if len(cc) else None, 'right': round(1 - cc[-1] / w, 3) if len(cc) else None}
+    blocks, gap = 0, h
+    for y in range(h):
+        if rows[y] > w * 0.02:
+            if gap > h * 0.025:
+                blocks += 1
+            gap = 0
+        else:
+            gap += 1
+    mass = float((np.arange(h) * rows).sum() / max(1, rows.sum()))
+    xmass = float((np.arange(w) * cols).sum() / max(1, cols.sum()))
+    rights, lefts = [], []
+    for y in range(0, h, 3):
+        xs = np.where(M[y])[0]
+        if len(xs) > w * 0.04:
+            rights.append(xs[-1])
+            lefts.append(xs[0])
+    sr = float(np.std(rights)) if len(rights) > 2 else 99
+    sl = float(np.std(lefts)) if len(lefts) > 2 else 99
+    align = 'right' if sr < sl * 0.6 else 'left' if sl < sr * 0.6 else 'center'
+    # بكسلات «صلبة» (داخل الحرف أو الشكل، لا حوافه المنعّمة) لقراءة اللون الحقيقي
+    nb = np.zeros((h, w), bool)
+    nb[1:-1, 1:-1] = ((np.abs(A[1:-1, 1:-1] - A[:-2, 1:-1]).max(2) < 20) & (np.abs(A[1:-1, 1:-1] - A[2:, 1:-1]).max(2) < 20) &
+                      (np.abs(A[1:-1, 1:-1] - A[1:-1, :-2]).max(2) < 20) & (np.abs(A[1:-1, 1:-1] - A[1:-1, 2:]).max(2) < 20))
+    core = A[M & nb]
+    colors = []
+    if len(core):
+        k2 = (core[:, 0] >> 4) * 256 + (core[:, 1] >> 4) * 16 + (core[:, 2] >> 4)
+        u2, c2 = np.unique(k2, return_counts=True)
+        order = np.argsort(-c2)
+        used = set()
+        tot = float(len(core))
+        for i in order[:200]:
+            kk = int(u2[i])
+            if kk in used:
+                continue
+            kr, kg, kb_ = kk >> 8, (kk >> 4) & 15, kk & 15
+            grp = [int(u2[j]) for j in order[:200] if int(u2[j]) not in used and
+                   (kr - (int(u2[j]) >> 8)) ** 2 + (kg - ((int(u2[j]) >> 4) & 15)) ** 2 + (kb_ - (int(u2[j]) & 15)) ** 2 <= 3]
+            used.update(grp)
+            sel = np.isin(k2, grp)
+            colors.append({'rgb': tuple(float(v) for v in core[sel].mean(0)), 'share': float(sel.sum()) / tot})
+            if len(colors) >= 12:
+                break
+    big = [c for c in colors if c['share'] >= 0.06] or colors[:1]
+    readable = [c for c in big if contrast(c['rgb'], bg) >= 4.5]
+    # الحبر: أقرب لون مقروء إلى الأسود (على الفاتح) أو الأبيض (على الداكن)؛ اللون المشبع الكبير غالباً حبة أو تعبئة لا نص
+    ink = (max(readable, key=lambda c: contrast(c['rgb'], bg) - 6 * sat(c['rgb'])) if readable else max(big, key=lambda c: contrast(c['rgb'], bg)))['rgb'] if big else ((20, 20, 20) if lum(bg) > 128 else (245, 245, 245))
+    accents = [c for c in colors if c['share'] >= 0.01 and sat(c['rgb']) > 0.22 and dist(c['rgb'], ink) > 60 and dist(c['rgb'], bg) > 60]
+    acc = max(accents, key=lambda c: sat(c['rgb']) * c['share'] ** 0.3)['rgb'] if accents else None
+    # صور فوتوغرافية: خلايا كثيرة الألوان ومتدرجة
+    gx, gy, ph = 6, 8, 0
+    for j in range(gy):
+        for i in range(gx):
+            C = A[j * h // gy:(j + 1) * h // gy, i * w // gx:(i + 1) * w // gx]
+            q = (C[..., 0] >> 3) * 1024 + (C[..., 1] >> 3) * 32 + (C[..., 2] >> 3)
+            if len(np.unique(q)) > 400 and float(np.abs(np.diff(C, axis=1)).sum(2).mean()) > 6:
+                ph += 1
+    photo = ph / float(gx * gy)
+    return {'file': os.path.basename(path), 'size': [W0, H0], 'bg': hx(bg), 'dark': lum(bg) < 110, 'bgNoise': round(bg_noise, 1),
+            'ink': hx(ink), 'acc': hx(acc) if acc else None, 'coverage': round(cov, 3), 'margins': margins, 'blocks': blocks,
+            'massY': round(mass / h, 2), 'massX': round(xmass / w, 2), 'align': align, 'photo': round(photo, 2),
+            'colors': [{'hex': hx(c['rgb']), 'share': round(c['share'], 3)} for c in colors[:8]]}
+
+
+def sheet(files, out, cols=5, W=300):
+    ims = [ImageOps.contain(Image.open(f).convert('RGB'), (W, int(W * 1.4))) for f in files]
+    H = max(i.size[1] for i in ims)
+    rows = (len(ims) + cols - 1) // cols
+    sh = Image.new('RGB', (cols * (W + 8) + 8, rows * (H + 34) + 8), 'white')
+    d = ImageDraw.Draw(sh)
+    for k, im in enumerate(ims):
+        x, y = 8 + (k % cols) * (W + 8), 8 + (k // cols) * (H + 34)
+        sh.paste(im, (x, y + 26))
+        d.rectangle([x, y, x + 36, y + 22], fill='black')
+        d.text((x + 8, y + 5), str(k + 1), fill='white')
+    sh.save(out, quality=88)
+
+
+def guess(slides):
+    n = len(slides)
+    darks = [s['dark'] for s in slides]
+    dark_major = sum(darks) > n / 2.0
+    major = [s for s in slides if s['dark'] == dark_major] or slides
+    other = [s for s in slides if s['dark'] != dark_major]
+
+    def common(key, ss):
+        c = {}
+        for s in ss:
+            if s.get(key):
+                c[s[key]] = c.get(s[key], 0) + 1
+        return max(c, key=c.get) if c else None
+    bg, ink = rgbof(common('bg', major)), rgbof(common('ink', major))
+    acc_hex = common('acc', slides)
+    acc = rgbof(acc_hex) if acc_hex else mix(ink, bg, 0.2)
+    accs = sorted({s['acc'] for s in slides if s.get('acc') and dist(rgbof(s['acc']), acc) > 70})
+    pal = {'bg': hx(bg), 'bg2': hx(mix(bg, ink, 0.06)), 'ink': hx(ink), 'mut': hx(mix(ink, bg, 0.38)), 'hair': hx(mix(ink, bg, 0.84)),
+           'paper': hx(mix(bg, (255, 255, 255) if not dark_major else ink, 0.06 if dark_major else 0.5)), 'acc': hx(acc),
+           'acc2': accs[0] if accs else '?', 'pillInk': '#FFFFFF' if lum(acc) < 150 else '#111111'}
+    blue_pen = ink[2] > ink[0] + 60 and ink[2] > ink[1] + 40 and lum(bg) > 215
+    base = 'hand' if blue_pen else 'cinematic' if dark_major else 'authority'
+    tones, kind_tone = {}, {}
+    if other:
+        t = 'alt' if dark_major else 'dark'
+        ob, oi = rgbof(common('bg', other)), rgbof(common('ink', other))
+        oa = common('acc', other) or hx(acc)
+        tones[t] = {'bg': hx(ob), 'bg2': hx(mix(ob, oi, 0.06)), 'ink': hx(oi), 'mut': hx(mix(oi, ob, 0.38)), 'hair': hx(mix(oi, ob, 0.84)),
+                    'paper': hx(mix(ob, oi, 0.05)), 'acc': oa, 'dark': 0 if dark_major else 1}
+        if slides[0]['dark'] != dark_major:
+            kind_tone['ehero'] = t
+        if n > 2 and slides[-1]['dark'] != dark_major:
+            kind_tone['cta'] = t
+    if not slides[0]['dark'] and not dark_major:
+        kind_tone['ehero'] = 'light'  # authority وdiagram غلافهما داكن افتراضياً
+    cov = sum(s['coverage'] for s in slides) / n
+    noise = sum(s['bgNoise'] for s in slides) / n
+    photo = sum(s['photo'] for s in slides) / n
+    al = common('align', slides)
+    return {
+        'id': '?', 'name': '?', 'desc': '?', 'base': base, 'dark': 1 if dark_major else 0, 'palette': pal,
+        'font': {'display': '?', 'body': '?'}, 'head': '?', 'mark': '?', 'radius': '?',
+        'tones': tones, 'kindTone': kind_tone, 'glow': 0, 'glowCol': None, 'post': {'grain': 0.06 if noise > 4 else 0},
+        'cover': '?', 'kinds': [], 'motion': '?', 'density': 'clean' if cov < 0.12 else 'light' if cov < 0.24 else 'heavy',
+        'photo': 'every' if photo > 0.25 else 'some' if photo > 0.08 else 'none', 'layout': {'align': al, 'margin': round(sum((s['margins']['right'] or 0) for s in slides) / n, 3)},
+        'rhythm': '?', 'notes': [],
+    }
+
+
+# ───────────────────────── المفردات والحفظ ─────────────────────────
+def vocab():
+    r = subprocess.run(['node', os.path.join(STUDIO, 'tools', 'style_check.js'), 'vocab'], capture_output=True, text=True, cwd=STUDIO)
+    try:
+        return json.loads(r.stdout)
+    except Exception:
+        raise SystemExit('❌ ما قدرت أقرأ مفردات الاستوديو (node + jsdom؟):\n' + (r.stderr or r.stdout)[-400:])
+
+
+def bundle():
+    out = {}
+    for f in sorted(glob.glob(os.path.join(STYLES, '*.json'))):
+        try:
+            s = json.load(open(f, encoding='utf-8'))
+            out[s['id']] = s
+        except Exception:
+            pass
+    open(BUNDLE, 'w', encoding='utf-8').write('/* يولّده tools/steal_style.py --save من studio/styles/*.json — لا تعدّله يدوياً */\nvar USER_STYLES=' +
+                                              json.dumps(out, ensure_ascii=False, indent=1) + ';\n')
+    return out
+
+
+def hexok(v):
+    return isinstance(v, str) and re.match(r'^#[0-9A-Fa-f]{6}$', v)
+
+
+def save(path):
+    try:
+        s = json.load(open(path, encoding='utf-8'))
+    except Exception as e:
+        raise SystemExit('❌ الملف ليس JSON سليماً: %s' % e)
+    vb, err, warn = vocab(), [], []
+    sid = str(s.get('id', ''))
+    if not re.match(r'^[a-z][A-Za-z0-9]{1,30}$', sid):
+        err.append('id: حروف إنجليزية بلا مسافات يبدأ بحرف صغير (مثل quietGold)')
+    elif sid in vb['bases'] or sid in LEGACY or sid in vb['motions']:
+        err.append('id: «%s» اسم موجود في الاستوديو، اختر غيره' % sid)
+    for k in ('name', 'desc'):
+        if not isinstance(s.get(k), str) or not s[k].strip() or '?' in s[k]:
+            err.append('%s: نص لازم' % k)
+    if s.get('base') not in vb['bases']:
+        err.append('base: واحد من %s' % ' · '.join(vb['bases']))
+    pal = s.get('palette') or {}
+    for k in ('bg', 'ink', 'acc', 'mut'):
+        if not hexok(pal.get(k)):
+            err.append('palette.%s: لون #RRGGBB' % k)
+    s['palette'] = {k: v for k, v in pal.items() if hexok(v)}
+    s['dark'] = 1 if s.get('dark') else 0
+    fo = s.get('font') or {}
+    for k in ('display', 'body'):
+        if fo.get(k) in (None, '?', '') and s.get('base') == 'hand':
+            fo.pop(k, None)
+        elif fo.get(k) not in vb['fonts']:
+            err.append('font.%s: من الموجود فقط (%s)' % (k, ' · '.join(vb['fonts'])))
+    s['font'] = fo
+    if s.get('head') in (None, '?', ''):
+        s.pop('head', None)
+    elif s['head'] not in vb['heads']:
+        err.append('head: %s' % ' · '.join(vb['heads']))
+    if s.get('mark') not in vb['marks']:
+        err.append('mark: %s (pill = حبة ملونة خلف الكلمة المهمة، text = الكلمة ملونة بلا حبة)' % ' / '.join(vb['marks']))
+    if s.get('radius') in (None, '?', ''):
+        s.pop('radius', None)
+    else:
+        try:
+            s['radius'] = max(0, min(60, int(s['radius'])))
+        except Exception:
+            err.append('radius: رقم 0..60 (زوايا البطاقات)')
+    tn = {}
+    for t, v in (s.get('tones') or {}).items():
+        if t not in vb['tones']:
+            err.append('tones.%s: الأسماء %s' % (t, ' · '.join(vb['tones'])))
+            continue
+        v = {k: x for k, x in (v or {}).items() if hexok(x) or k == 'dark'}
+        if not hexok(v.get('bg')) or not hexok(v.get('ink')):
+            err.append('tones.%s: يلزم bg وink' % t)
+        tn[t] = v
+    s['tones'] = tn
+    kt = {}
+    for k, v in (s.get('kindTone') or {}).items():
+        if k not in vb['kinds'] or v not in vb['tones'] + ['light']:
+            err.append('kindTone.%s=%s: النوع من أنواع الشرائح، واللون من %s أو light' % (k, v, '/'.join(vb['tones'])))
+        elif v != 'light' and v not in tn and v not in ('dark', 'cream'):
+            err.append('kindTone.%s=%s: عرّف tones.%s أولاً' % (k, v, v))
+        else:
+            kt[k] = v
+    s['kindTone'] = kt
+    s['glow'] = 1 if s.get('glow') else 0
+    if not hexok(s.get('glowCol')):
+        s.pop('glowCol', None)
+    g = (s.get('post') or {}).get('grain', 0) or 0
+    s['post'] = {'grain': max(0.0, min(0.3, float(g)))}
+    m = s.get('motion')
+    if isinstance(m, dict):
+        for k, ok in vb['motionFields'].items():
+            if m.get(k) not in ok:
+                err.append('motion.%s: %s' % (k, ' · '.join(str(x) for x in ok)))
+        if m.get('col') not in (None,) and not hexok(m.get('col')):
+            m['col'] = None
+    elif m not in vb['motions']:
+        err.append('motion: اسم ستايل حركة (%s) أو وصفة {cam, mark, rows, hero, air, cover, col}' % ' · '.join(vb['motions']))
+    if s.get('cover') not in vb['covers']:
+        err.append('cover: %s' % ' · '.join(vb['covers']))
+    s['kinds'] = [k for k in s.get('kinds', []) if k in vb['kinds']]
+    if s.get('density') not in ('clean', 'light', 'heavy'):
+        err.append('density: clean / light / heavy')
+    if not [n for n in s.get('notes', []) if isinstance(n, str) and n.strip() and n != '?']:
+        err.append('notes: اكتب قواعد التكوين التي رأيتها (سطر لكل قاعدة) — هذه روح الستايل')
+    if not isinstance(s.get('rhythm'), str) or '?' in s.get('rhythm', '?'):
+        err.append('rhythm: جملة تصف إيقاع الشرائح (أي شريحة داكنة، أين الصورة، كيف يتصاعد)')
+    if hexok(pal.get('bg')) and hexok(pal.get('ink')):
+        c = contrast(rgbof(pal['ink']), rgbof(pal['bg']))
+        if c < 4.5:
+            err.append('التباين بين ink وbg = %.1f (< 4.5): النص لن يُقرأ' % c)
+        if hexok(pal.get('acc')) and contrast(rgbof(pal['acc']), rgbof(pal['bg'])) < 2.2:
+            warn.append('الأكسنت باهت على الخلفية (%.1f)' % contrast(rgbof(pal['acc']), rgbof(pal['bg'])))
+    src = s.get('source') or {}
+    s['source'] = {'url': src.get('url'), 'slides': src.get('slides')}
+    if err:
+        raise SystemExit('❌ الستايل لم يُحفظ:\n  - ' + '\n  - '.join(err))
+    os.makedirs(STYLES, exist_ok=True)
+    dst = os.path.join(STYLES, sid + '.json')
+    json.dump(s, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    bundle()
+    r = subprocess.run(['node', os.path.join(STUDIO, 'tools', 'style_check.js'), 'test', BUNDLE, sid], capture_output=True, text=True, cwd=STUDIO)
+    if not r.stdout.startswith('ok'):
+        os.remove(dst)
+        bundle()
+        raise SystemExit('❌ الاستوديو لم يرسمه: ' + (r.stdout or r.stderr).strip()[-400:])
+    log('✅ حُفظ «%s» (%s) ← %s' % (s['name'], sid, os.path.relpath(dst, STUDIO)))
+    log('   الاختبار: ' + r.stdout.strip())
+    for w_ in warn:
+        log('   ⚠️ ' + w_)
+    log('   استعمله في day.js: "look": "ed", "skin": "%s"   · المعاينة: python3 tools/steal_style.py --preview %s --from <slug>' % (sid, sid))
+
+
+# ───────────────────────── المعاينة قبل/بعد ─────────────────────────
+def preview(sid, slug=None, on=None, video=False):
+    sys.path.insert(0, os.path.join(STUDIO, 'tools'))
+    import export_day as ex
+    st = bundle()
+    if sid not in st:
+        raise SystemExit('❌ لا ستايل محفوظ باسم %s (--list)' % sid)
+    base = st[sid]['base']
+    D = ex.load_day(os.path.join(STUDIO, 'day.js'))
+    cs = D.get('carousels', [])
+    fit = [c for c in cs if (base == 'hand') == (c.get('skin') == 'hand')]
+    edk = set(vocab()['kinds']) - {'note', 'cta'}
+    has_ed = lambda x: any(sl.get('kind') in edk for sl in x.get('slides', []))
+    c = next((x for x in cs if x['id'] == on), None) if on else next((x for x in fit if has_ed(x)), None)
+    if on and not c:
+        raise SystemExit('❌ لا كاروسيل بهذا المعرّف في day.js')
+    if base == 'hand' and not c:
+        raise SystemExit('❌ ستايل خط اليد يحتاج كاروسيلاً من شرائح note في day.js (--on <id>)')
+    if not c or not has_ed(c):
+        log('ℹ️ لا كاروسيل بشرائح تحريرية في day.js، فالمعاينة على كاروسيل العيّنة')
+        c = SAMPLE
+    c = dict(c, look='ed', skin=sid)
+    c.pop('mstyle', None)
+    D2 = dict(D, carousels=[c], posts=[])
+    out = os.path.join(HOME, 'preview', sid)
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    dayjs = os.path.join(out, 'day.js')
+    open(dayjs, 'w', encoding='utf-8').write('var DAY=' + json.dumps(D2, ensure_ascii=False) + ';\n')
+    n = min(5, len(c.get('slides', [])) + 1)
+    ex.render([dict(c, _type='carousel', _n=n)], dayjs, [out])
+    ours = sorted(glob.glob(os.path.join(out, '*.png')))
+    ref = sorted(f for f in glob.glob(os.path.join(STEAL, slug, 'src', '*')) if f.lower().endswith(IMG_EXT))[:n] if slug else []
+    W, H = 360, 450
+    rows = [r for r in (ref, ours) if r]
+    sh = Image.new('RGB', (n * (W + 10) + 10, len(rows) * (H + 40) + 10), 'white')
+    d = ImageDraw.Draw(sh)
+    for ri, row in enumerate(rows):
+        y = 10 + ri * (H + 40)
+        d.text((12, y + 6), ('REFERENCE' if (ref and ri == 0) else 'OURS · ' + sid), fill='black')
+        for k, f in enumerate(row[:n]):
+            im = ImageOps.fit(Image.open(f).convert('RGB'), (W, H))
+            sh.paste(im, (10 + k * (W + 10), y + 30))
+    dst_dir = os.path.join(ROOT, 'المحتوى', '_ستايلات')
+    os.makedirs(dst_dir, exist_ok=True)
+    cmp_ = os.path.join(dst_dir, '%s - مقارنة.jpg' % sid)
+    sh.save(cmp_, quality=88)
+    log('🖼️ المقارنة: ' + cmp_)
+    log('   شرائحنا: ' + out)
+    if video:
+        r = subprocess.run(['node', os.path.join(STUDIO, 'tools', 'motion_preview.js'), c['id'], os.path.join(out, 'motion'), dayjs], cwd=STUDIO, capture_output=True, text=True)
+        log('🎬 الحركة: ' + os.path.join(out, 'motion') + ('' if r.returncode == 0 else '  (خطأ: ' + (r.stderr or r.stdout)[-300:] + ')'))
+    return cmp_
+
+
+# ───────────────────────── الأمر الرئيسي ─────────────────────────
+def steal(srcs, cookies=None):
+    slug = slug_of(srcs[0])
+    out = os.path.join(STEAL, slug)
+    os.makedirs(out, exist_ok=True)
+    files = fetch(srcs, out, cookies)
+    slides = [analyse_slide(f) for f in files]
+    sheet(files, os.path.join(out, 'sheet.jpg'))
+    details = []
+    for k in sorted({0, len(files) // 2, len(files) - 1}):
+        p = os.path.join(out, 'detail-%02d.jpg' % (k + 1))
+        ImageOps.contain(Image.open(files[k]).convert('RGB'), (900, 1200)).save(p, quality=90)
+        details.append(p)
+    src_url = next((s for s in srcs if s.startswith('http')), None)
+    a = {'source': {'url': src_url, 'slides': len(files)}, 'slides': slides}
+    json.dump(a, open(os.path.join(out, 'analysis.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    dr = guess(slides)
+    dr['source'] = a['source']
+    dp = os.path.join(out, 'draft.json')
+    json.dump(dr, open(dp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    vb = vocab()
+    n = len(slides)
+    log('🕵️ %s — %d شريحة · %s' % (slug, n, '×'.join(map(str, slides[0]['size']))))
+    log('🌓 الإيقاع: ' + ' '.join(('■' if s['dark'] else '□') for s in slides) + '   (■ داكنة  □ فاتحة)')
+    log('🎨 الخلفيات: ' + ' '.join(s['bg'] for s in slides))
+    log('   الحبر: %s · الأكسنت: %s' % (dr['palette']['ink'], ' '.join(sorted({s['acc'] for s in slides if s['acc']})) or 'لا يوجد'))
+    log('📐 الكثافة: %s (تغطية %s) · الهوامش يميناً %s · المحاذاة %s · كتل في الشريحة: %s' % (
+        dr['density'], ' '.join('%d%%' % round(s['coverage'] * 100) for s in slides), dr['layout']['margin'], dr['layout']['align'], ' '.join(str(s['blocks']) for s in slides)))
+    log('📷 الصور: ' + ' '.join('%d%%' % round(s['photo'] * 100) for s in slides) + '  → ' + dr['photo'])
+    log('🖼️ شوف بعينك: ' + os.path.join(out, 'sheet.jpg') + ' ' + ' '.join(details))
+    log('📝 المسودة: %s — املأ «?» مما تراه، بمفردات الاستوديو فقط:' % dp)
+    log('   base        ' + ' · '.join(vb['bases']) + '  (القالب الأقرب: الهيكل والأنواع)')
+    log('   font        ' + ' · '.join(vb['fonts']))
+    log('   head        ' + ' · '.join(vb['heads']) + '   mark  pill / text   radius 0..60   glow 0/1   post.grain 0..0.3')
+    log('   cover       ' + ' · '.join(vb['covers']) + '   kinds  ' + ' '.join(vb['kinds']))
+    log('   tones       dark · cream · alt   kindTone {نوع الشريحة: لونها}')
+    log('   motion      ' + ' · '.join(vb['motions']) + '  أو وصفة: ' + ' · '.join('%s=%s' % (k, '/'.join(str(x) for x in v)) for k, v in vb['motionFields'].items()))
+    log('   density     clean / light / heavy   rhythm جملة   notes قواعد التكوين')
+    log('بعدها: python3 tools/steal_style.py --save %s   ثم   --preview <id> --from %s' % (dp, slug))
+
+
+def main():
+    a = sys.argv[1:]
+    opt = lambda k: a[a.index(k) + 1] if k in a and a.index(k) + 1 < len(a) else None
+    if not a or a[0] in ('-h', '--help'):
+        log(__doc__)
+        return
+    if '--vocab' in a:
+        log(json.dumps(vocab(), ensure_ascii=False, indent=1))
+        return
+    if '--list' in a:
+        for sid, s in bundle().items():
+            log('%-16s %s — %s (قالب %s، حركة %s)' % (sid, s.get('name'), s.get('desc'), s.get('base'), s['motion'] if isinstance(s.get('motion'), str) else 'خاصة'))
+        return
+    if '--rm' in a:
+        f = os.path.join(STYLES, (opt('--rm') or '') + '.json')
+        if not os.path.exists(f):
+            raise SystemExit('لا ستايل بهذا الاسم')
+        os.remove(f)
+        bundle()
+        log('🗑️ حُذف ' + os.path.basename(f))
+        return
+    if '--save' in a:
+        return save(opt('--save'))
+    if '--preview' in a:
+        return preview(opt('--preview'), opt('--from'), opt('--on'), '--video' in a)
+    skip = {opt('--cookies')}
+    srcs = [x for x in a if not x.startswith('--') and x not in skip]
+    steal(srcs, opt('--cookies'))
+
+
+if __name__ == '__main__':
+    main()
