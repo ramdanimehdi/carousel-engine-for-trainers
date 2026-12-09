@@ -65,6 +65,9 @@ SAMPLE_FIG = {
     'cards3': {'title': '3 أدوات [بين يديك]', 'fig': {'type': 'cards3', 'items': [{'t': 'الأولى', 'd': 'للكتابة'}, {'t': 'الثانية', 'd': 'للتصميم'}, {'t': 'الثالثة', 'd': 'للنشر'}]}},
     'line': {'title': 'طلبك يمرّ على ثلاث مراحل', 'pill': '3 مراحل', 'lines': ['مراجعة ثم إصلاح ثم موافقة'], 'fig': {'type': 'line'}},
     'sort': {'title': 'قاعدة واحدة تفرز العمل', 'pill': 'ملف القواعد', 'lines': ['الروتيني للأداة، والحساس لك'], 'fig': {'type': 'sort', 'items': ['لك', 'للأداة']}},
+    'ui': {'no': '01', 'title': '[التحقق بخطوتين]: من الإعدادات فعّله، ثم فعّل تنبيه أي محاولة دخول', 'fig': {'type': 'ui', 'title': 'التحقق بخطوتين', 'rows': [{'t': 'طرق إضافية', 'd': 'رموز احتياطية', 'ic': 'lock', 'end': 'chev'}, {'t': 'تنبيهات الدخول', 'd': 'يصلك تنبيه عند أي محاولة', 'ic': 'bell', 'end': 'toggle'}], 'paper': 'grid'}},
+    'sticker': {'title': 'حسابات كثيرة [تُقيَّد مؤخراً].. لحماية حسابك اتبع هذه الخطوات:', 'fig': {'type': 'sticker', 'stamp': 'مهم'}},
+    'collage': {'title': 'سأنشر قريباً [كيف تحمي] حسابك كاملاً', 'fig': {'type': 'collage', 'title': 'مركز الحسابات', 'rows': [{'t': 'الحساب', 'd': 'كلمة المرور والأمان', 'ic': 'dotc', 'end': 'chev'}, {'t': 'الدخول والأمان', 'd': 'التحقق والدخول المحفوظ', 'ic': 'lock', 'end': 'chev'}]}},
     'week': {'title': 'ابدأ [بالقصص]', 'lines': ['مرة في الأسبوع احكِ موقفاً واحداً.'], 'fig': {'type': 'week', 'on': 3, 'label': 'قصة', 'opts': ['خطأ وقعت فيه', 'درس فهمته متأخراً', 'رأي غيّرته']}},
 }
 
@@ -481,7 +484,9 @@ def save(path):
     if po.get('chrome'): s['post']['chrome'] = po['chrome']
     if po.get('example') not in (None, 'line', 'fill'): err.append('post.example: line | fill')
     if po.get('example'): s['post']['example'] = po['example']
-    if po.get('cover') not in (None, 'caption', 'sign'): err.append('post.cover: caption | sign')
+    if po.get('cover') not in (None, 'caption', 'sign', 'overlay'): err.append('post.cover: caption | sign | overlay')
+    if po.get('head') not in (None, 'step'): err.append('post.head: step')
+    if po.get('head'): s['post']['head'] = po['head']
     if po.get('cta') not in (None, 'side', 'taped'): err.append('post.cta: side | taped')
     if po.get('cta'): s['post']['cta'] = po['cta']
     if po.get('cover'): s['post']['cover'] = po['cover']
@@ -566,6 +571,8 @@ def save(path):
                 b.pop('kind', None)
             elif b['kind'] not in vb['kinds']:
                 err.append('flow.beats[%d].kind: من أنواع الشرائح' % i)
+            if b.get('figv') is not None and not isinstance(b['figv'], dict):
+                err.append('flow.beats[%d].figv: كائن يغيّر خيارات الرسم (paper · deco · …)' % i)
             if b.get('fig') not in (None,) + tuple(SAMPLE_FIG):
                 err.append('flow.beats[%d].fig: %s (رسم الشريحة الداخلي كما في المرجع)' % (i, ' · '.join(SAMPLE_FIG)))
         fl['notes'] = [x for x in fl.get('notes', []) if isinstance(x, str) and x.strip() and x != '?']
@@ -619,7 +626,11 @@ def preview(sid, slug=None, on=None, video=False):
             first = not order
             ok = lambda x: x['kind'] == b.get('kind') and x not in order and (bool(x.get('numStyle')) == (first and b.get('numStyle') == 'depth'))
             if b.get('fig') in SAMPLE_FIG and b.get('kind') not in (None, 'cta', 'ehero', 'ephoto', 'ecover'):
-                order.append(dict(SAMPLE_FIG[b['fig']], kind=b['kind'], label='مثال توضيحي', anim=True))
+                sf = dict(SAMPLE_FIG[b['fig']], kind=b['kind'], label='مثال توضيحي', anim=True)
+                if isinstance(b.get('figv'), dict): sf['fig'] = dict(sf['fig'], **b['figv'])
+                if b.get('no'): sf['no'] = b['no']
+                if isinstance(b.get('sample'), dict): sf.update(b['sample'])
+                order.append(sf)
                 continue
             m = next((x for x in pool if ok(x)), None) or next((x for x in pool if x['kind'] == b.get('kind') and x not in order), None)
             if m and m not in order:
@@ -743,7 +754,7 @@ def steal(srcs, cookies=None):
     log('📝 المسودة: %s — املأ «?» مما تراه، بمفردات الاستوديو فقط:' % dp)
     log('   base        ' + ' · '.join(vb['bases']) + '  (القالب الأقرب: الهيكل والأنواع)')
     log('   font        ' + ' · '.join(vb['fonts']))
-    log('   head        ' + ' · '.join(vb['heads']) + '   mark  pill / text   radius 0..60   glow 0/1   post.grain 0..0.3   post.statNum outline/solid/depth/note (+numStyle في الشريحة)   post.quote mark/block   post.rows small/big/cards   post.titleMark under   post.chrome notes   post.example line/fill   post.cover caption/sign   post.cta side/taped   post.rows small/big   post.band 0/1   post.frame double (+frameKinds)   motionNotes [..]')
+    log('   head        ' + ' · '.join(vb['heads']) + '   mark  pill / text   radius 0..60   glow 0/1   post.grain 0..0.3   post.statNum outline/solid/depth/note (+numStyle في الشريحة)   post.quote mark/block   post.rows small/big/cards   post.titleMark under   post.chrome notes   post.example line/fill   post.cover caption/sign/overlay   post.head step   post.cta side/taped   post.rows small/big   post.band 0/1   post.frame double (+frameKinds)   motionNotes [..]')
     log('   cover       ' + ' · '.join(vb['covers']) + '   kinds  ' + ' '.join(vb['kinds']))
     log('   tones       dark · cream · alt   kindTone {نوع الشريحة: لونها}')
     log('   motion      ' + ' · '.join(vb['motions']) + '  أو وصفة: ' + ' · '.join('%s=%s' % (k, '/'.join(str(x) for x in v)) for k, v in vb['motionFields'].items()))
