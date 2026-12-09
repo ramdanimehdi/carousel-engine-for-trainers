@@ -51,8 +51,21 @@ IG_SNIPPET = ("[...new Set([...document.querySelectorAll('article img, main img,
               ".sort((a,b)=>parseInt(b[1])-parseInt(a[1]));return s.length?s[0][0]:i.src}))].join('\\n')")
 
 # كاروسيل عيّنة (محتوى توضيحي من عندنا) للمعاينة حين لا يوجد في day.js كاروسيل بأنواع الشرائح التحريرية
+# رسوم داخلية تحت نص الشريحة ("fig" في الشريحة)، وعيّنة لكل رسم للمعاينة
+SAMPLE_FIG = {
+    'tiles': {'title': 'كل ما تنشره [من نوع واحد]', 'lines': ['فيستفيد الناس منك ويبقون بعيدين عنك.'], 'fig': {'type': 'tiles', 'items': ['5 نصائح', 'طريقة', '3 خطوات', 'طريقة', '5 نصائح', '3 خطوات']}},
+    'eq': {'title': 'أضف نفسك [إلى المعلومة]', 'lines': ['فيهتم الناس بك مع ما تقدّمه.'], 'fig': {'type': 'eq', 'items': ['المعلومة', 'أنت', 'منشورك']}},
+    'check': {'title': 'النصيحة تجلب [المشاهدات]', 'lines': ['أما الثقة فلا تأتي معها وحدها.'], 'fig': {'type': 'check', 'box': 'كيف تفعل كذا', 'items': [{'t': 'مشاهدات'}, {'t': 'حفظ'}, {'t': 'متابعون'}, {'t': 'ثقة', 'on': False}]}},
+    'fromto': {'title': 'مثلاً:', 'lines': ['«كنت أظن ___، واليوم أفعل ___.»'], 'fig': {'type': 'fromto', 'a': 'كنت أظن…', 'b': 'اليوم', 'mid': '6 أشهر'}},
+    'ring': {'title': 'افتح لهم [ملاحظاتك]', 'lines': ['وقراراتك وأين أخطأت وماذا كانت النتيجة.'], 'fig': {'type': 'ring', 'value': '20', 'unit': 'دقيقة', 'items': ['ملاحظاتك', 'قراراتك', 'أين أخطأت', 'النتيجة']}},
+    'stages': {'title': 'اعرض [كيف تشتغل]', 'lines': ['النتيجة وحدها لا تكفي.'], 'fig': {'type': 'stages', 'label': 'ما تعرضه الآن', 'items': ['مسودة', 'ملاحظات', 'تعديل'], 'result': 'النتيجة', 'note': 'ما يراه الناس عادة'}},
+    'probsol': {'title': 'احكِ المشكلة [قبل الحل]', 'lines': ['صفها بالتفصيل حتى يقول القارئ: «هذا أنا».'], 'fig': {'type': 'probsol', 'items': ['المشكلة', 'الحل'], 'stamp': 'هذا أنا!'}},
+    'week': {'title': 'ابدأ [بالقصص]', 'lines': ['مرة في الأسبوع احكِ موقفاً واحداً.'], 'fig': {'type': 'week', 'on': 3, 'label': 'قصة', 'opts': ['خطأ وقعت فيه', 'درس فهمته متأخراً', 'رأي غيّرته']}},
+}
+
 SAMPLE = {'id': 'style-sample', 'look': 'ed', 'title': 'عيّنة الستايل', 'action': 'save', 'alt': 'عيّنة', 'caption': 'عيّنة', 'slides': [
     {'kind': 'ehero', 'kicker': 'مثال توضيحي', 'hero': 'منشور واحد واضح\n[أفضل من خمسة]', 'sub': 'ما يحدث حين تقول فكرة واحدة في كل شريحة', 'anim': True},
+    {'kind': 'ephoto', 'opt': 1, 'hero': 'توقّف عن نشر\n[النصائح وحدها]', 'sub': 'مثال توضيحي'},
     {'kind': 'edef', 'label': 'المشكلة', 'title': 'كل شيء [في شريحة واحدة]', 'lines': ['تكتب الفكرة وأسبابها وأمثلتها معاً.', 'فيمرّ القارئ ولا يتذكر شيئاً.'], 'example': 'شريحة فيها سبعة أسطر وثلاث نقاط وصورة.', 'exLabel': 'مثال'},
     {'kind': 'estat', 'numStyle': 'depth', 'kicker': 'مثال توضيحي', 'value': '90%', 'unit': 'يتوقفون', 'title': 'عند [سطر واحد]', 'lines': ['من يقرأ الغلاف يقرّر في ثانية']},
     {'kind': 'estat', 'kicker': 'الحساب بسيط', 'value': '3', 'unit': 'ثوانٍ', 'title': 'قبل أن [يقرّر القارئ]', 'lines': ['إما يتوقف عند الشريحة', 'أو يكمل التمرير.'], 'anim': True},
@@ -459,6 +472,12 @@ def save(path):
     if po.get('quote'): s['post']['quote'] = po['quote']
     if po.get('rows') not in (None, 'small', 'big', 'cards'): err.append('post.rows: small | big | cards')
     if po.get('titleMark') not in (None, 'under'): err.append('post.titleMark: under')
+    if po.get('chrome') not in (None, 'notes'): err.append('post.chrome: notes')
+    if po.get('chrome'): s['post']['chrome'] = po['chrome']
+    if po.get('example') not in (None, 'line', 'fill'): err.append('post.example: line | fill')
+    if po.get('example'): s['post']['example'] = po['example']
+    if po.get('cover') not in (None, 'caption'): err.append('post.cover: caption')
+    if po.get('cover'): s['post']['cover'] = po['cover']
     if po.get('titleMark'): s['post']['titleMark'] = po['titleMark']
     if po.get('statNum'): s['post']['statNum'] = po['statNum']
     if po.get('rows'): s['post']['rows'] = po['rows']
@@ -540,6 +559,8 @@ def save(path):
                 b.pop('kind', None)
             elif b['kind'] not in vb['kinds']:
                 err.append('flow.beats[%d].kind: من أنواع الشرائح' % i)
+            if b.get('fig') not in (None,) + tuple(SAMPLE_FIG):
+                err.append('flow.beats[%d].fig: %s (رسم الشريحة الداخلي كما في المرجع)' % (i, ' · '.join(SAMPLE_FIG)))
         fl['notes'] = [x for x in fl.get('notes', []) if isinstance(x, str) and x.strip() and x != '?']
         s['flow'] = fl
     src = s.get('source') or {}
@@ -590,12 +611,15 @@ def preview(sid, slug=None, on=None, video=False):
         for b in st[sid]['flow']['beats']:
             first = not order
             ok = lambda x: x['kind'] == b.get('kind') and x not in order and (bool(x.get('numStyle')) == (first and b.get('numStyle') == 'depth'))
+            if b.get('fig') in SAMPLE_FIG and b.get('kind') not in (None, 'cta', 'ehero', 'ephoto', 'ecover'):
+                order.append(dict(SAMPLE_FIG[b['fig']], kind=b['kind'], label='مثال توضيحي', anim=True))
+                continue
             m = next((x for x in pool if ok(x)), None) or next((x for x in pool if x['kind'] == b.get('kind') and x not in order), None)
             if m and m not in order:
                 order.append(m)
-        c = dict(SAMPLE, slides=order + [x for x in pool if x not in order and not x.get('numStyle')])
+        c = dict(SAMPLE, slides=order + [x for x in pool if x not in order and not x.get('numStyle') and not x.get('opt')])
     elif c is SAMPLE:
-        c = dict(SAMPLE, slides=[x for x in SAMPLE['slides'] if not x.get('numStyle')])
+        c = dict(SAMPLE, slides=[x for x in SAMPLE['slides'] if not x.get('numStyle') and not x.get('opt')])
     c = dict(c, look='ed', skin=sid)
     c.pop('mstyle', None)
     D2 = dict(D, carousels=[c], posts=[])
@@ -604,7 +628,7 @@ def preview(sid, slug=None, on=None, video=False):
     os.makedirs(out)
     dayjs = os.path.join(out, 'day.js')
     open(dayjs, 'w', encoding='utf-8').write('var DAY=' + json.dumps(D2, ensure_ascii=False) + ';\n')
-    n = min(6, len(c.get('slides', [])) + 1)
+    n = min(8, len(c.get('slides', [])) + 1)
     ex.render([dict(c, _type='carousel', _n=n)], dayjs, [out])
     ours = sorted(glob.glob(os.path.join(out, '*.png')))
     ref = sorted(f for f in glob.glob(os.path.join(STEAL, slug, 'src', '*')) if f.lower().endswith(IMG_EXT))[:n] if slug else []
@@ -712,7 +736,7 @@ def steal(srcs, cookies=None):
     log('📝 المسودة: %s — املأ «?» مما تراه، بمفردات الاستوديو فقط:' % dp)
     log('   base        ' + ' · '.join(vb['bases']) + '  (القالب الأقرب: الهيكل والأنواع)')
     log('   font        ' + ' · '.join(vb['fonts']))
-    log('   head        ' + ' · '.join(vb['heads']) + '   mark  pill / text   radius 0..60   glow 0/1   post.grain 0..0.3   post.statNum outline/solid/depth/note (+numStyle في الشريحة)   post.quote mark/block   post.rows small/big/cards   post.titleMark under   post.rows small/big   post.band 0/1   post.frame double (+frameKinds)   motionNotes [..]')
+    log('   head        ' + ' · '.join(vb['heads']) + '   mark  pill / text   radius 0..60   glow 0/1   post.grain 0..0.3   post.statNum outline/solid/depth/note (+numStyle في الشريحة)   post.quote mark/block   post.rows small/big/cards   post.titleMark under   post.chrome notes   post.example line/fill   post.cover caption   post.rows small/big   post.band 0/1   post.frame double (+frameKinds)   motionNotes [..]')
     log('   cover       ' + ' · '.join(vb['covers']) + '   kinds  ' + ' '.join(vb['kinds']))
     log('   tones       dark · cream · alt   kindTone {نوع الشريحة: لونها}')
     log('   motion      ' + ' · '.join(vb['motions']) + '  أو وصفة: ' + ' · '.join('%s=%s' % (k, '/'.join(str(x) for x in v)) for k, v in vb['motionFields'].items()))
@@ -742,7 +766,7 @@ def flow_brief(sid):
         log('   الدليل: ' + fl['proof'])
     log('   في كل شريحة: %s فكرة · العنوان نحو %s كلمات · %s أسطر على الأكثر' % (ps.get('ideas'), ps.get('titleWords'), ps.get('lines')))
     for i, b in enumerate(fl.get('beats', []), 1):
-        log('   %d. [%s]%s %s' % (i, b['role'], (' (' + b['kind'] + ')') if b.get('kind') else '', b['idea']))
+        log('   %d. [%s]%s%s %s' % (i, b['role'], (' (' + b['kind'] + ')') if b.get('kind') else '', (' {fig: ' + b['fig'] + '}') if b.get('fig') else '', b['idea']))
     for nt in fl.get('notes', []):
         log('   • ' + nt)
     ms = st.get('motionSlides') or []
