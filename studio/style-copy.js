@@ -77,11 +77,25 @@
       });
       var P = s.post || {}, k = sp && sp.kind, disp = f.display || 'Cairo';
       /* رقم الإحصاء مصمت بلون الحبر + خط عريض بعرض الشريحة تحته (بدل الرقم المفرّغ والشَّرطة القصيرة) */
-      if (P.statNum === 'solid' && k === 'estat') {
+      /* numStyle في الشريحة يغلب ستايل الرقم في الستايل: outline (مفرّغ) · solid (مصمت) · depth (مصمت مجسّم بظل بالأكسنت، للغلاف) */
+      var NS = (sp && sp.numStyle) || P.statNum;
+      if ((NS === 'solid' || NS === 'depth') && k === 'estat') {
         it = it.filter(function (o) { return !(o.t === 'r' && o.height <= 2 && o.width >= 800); });
         it.forEach(function (o) {
-          if (o.t === 'v' && o._fx === 'pop' && /<text/.test(o.svg || '')) o.svg = o.svg.replace(/(<svg[^>]*?) fill="none" stroke="[^"]*" stroke-width="[^"]*"/, '$1 fill="' + ED.ink + '" stroke="none"').replace(/font-family="Cairo, sans-serif"/, 'font-family="' + disp + ', sans-serif"');
+          if (o.t === 'v' && o._fx === 'pop' && /<text/.test(o.svg || '')) {
+            o.svg = o.svg.replace(/(<svg[^>]*?) fill="none" stroke="[^"]*" stroke-width="[^"]*"/, '$1 fill="' + ED.ink + '" stroke="none"').replace(/font-family="Cairo, sans-serif"/, 'font-family="' + disp + ', sans-serif"');
+            if (NS === 'depth') o.svg = o.svg.replace(/<text([^>]*)>([\s\S]*?)<\/text>/, function (m, a, t) { var dx = Math.max(6, Math.round(o.height / 26)); return '<text' + a + ' fill="' + ED.acc + '" transform="translate(' + (-dx) + ',' + dx + ')">' + t + '</text>' + m; });
+          }
           if (o.t === 'r' && o.height === 6 && o.width === 120) { o.left = 90; o.width = 900; o.bg = ED.ink; }
+        });
+      }
+      /* علامة التنصيص كتلتان مائلتان بالأكسنت بدل علامة Georgia */
+      if (P.quote === 'block' && k === 'equote') {
+        it.forEach(function (o) {
+          if (o.t === 'v' && /Georgia/.test(o.svg || '')) {
+            var c = ED.acc, h = o.height;
+            o.svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + o.width + '" height="' + h + '" viewBox="0 0 ' + o.width + ' ' + h + '"><polygon points="' + (o.width - 70) + ',10 ' + (o.width - 2) + ',10 ' + (o.width - 30) + ',' + (h - 8) + ' ' + (o.width - 98) + ',' + (h - 8) + '" fill="' + c + '"/><polygon points="' + (o.width - 170) + ',10 ' + (o.width - 102) + ',10 ' + (o.width - 130) + ',' + (h - 8) + ' ' + (o.width - 198) + ',' + (h - 8) + '" fill="' + c + '"/></svg>';
+          }
         });
       }
       /* القائمة: أرقام ضخمة بلون الأكسنت (1 لا 01) وخطوط سوداء سميكة بين البنود */

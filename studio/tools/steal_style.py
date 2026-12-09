@@ -54,6 +54,7 @@ IG_SNIPPET = ("[...new Set([...document.querySelectorAll('article img, main img,
 SAMPLE = {'id': 'style-sample', 'look': 'ed', 'title': 'عيّنة الستايل', 'action': 'save', 'alt': 'عيّنة', 'caption': 'عيّنة', 'slides': [
     {'kind': 'ehero', 'kicker': 'مثال توضيحي', 'hero': 'منشور واحد واضح\n[أفضل من خمسة]', 'sub': 'ما يحدث حين تقول فكرة واحدة في كل شريحة', 'anim': True},
     {'kind': 'edef', 'label': 'المشكلة', 'title': 'كل شيء [في شريحة واحدة]', 'lines': ['تكتب الفكرة وأسبابها وأمثلتها معاً.', 'فيمرّ القارئ ولا يتذكر شيئاً.'], 'example': 'شريحة فيها سبعة أسطر وثلاث نقاط وصورة.', 'exLabel': 'مثال'},
+    {'kind': 'estat', 'numStyle': 'depth', 'kicker': 'مثال توضيحي', 'value': '90%', 'unit': 'يتوقفون', 'title': 'عند [سطر واحد]', 'lines': ['من يقرأ الغلاف يقرّر في ثانية']},
     {'kind': 'estat', 'kicker': 'الحساب بسيط', 'value': '3', 'unit': 'ثوانٍ', 'title': 'قبل أن [يقرّر القارئ]', 'lines': ['إما يتوقف عند الشريحة', 'أو يكمل التمرير.'], 'anim': True},
     {'kind': 'erows', 'label': 'الطريقة', 'title': 'ثلاث خطوات [للوضوح]', 'sub': 'مثال توضيحي', 'items': [{'t': 'فكرة واحدة', 'd': 'جملة تقولها بصوت عالٍ'}, {'t': 'سطر يشرحها', 'd': 'لا أكثر من سطرين'}, {'t': 'مثال واحد', 'd': 'من مجالك أنت'}], 'anim': True},
     {'kind': 'evs', 'label': 'الفرق', 'title': 'المزدحمة [والواضحة]', 'a': {'label': 'المزدحمة', 'items': ['سبع أفكار', 'خط صغير', 'تُنسى']}, 'b': {'label': 'الواضحة', 'items': ['فكرة واحدة', 'عنوان كبير', 'تُحفظ']}, 'anim': True},
@@ -453,7 +454,9 @@ def save(path):
     g = (s.get('post') or {}).get('grain', 0) or 0
     po = s.get('post') or {}
     s['post'] = {'grain': max(0.0, min(0.3, float(g)))}
-    if po.get('statNum') not in (None, 'outline', 'solid'): err.append('post.statNum: outline | solid')
+    if po.get('statNum') not in (None, 'outline', 'solid', 'depth'): err.append('post.statNum: outline | solid | depth')
+    if po.get('quote') not in (None, 'mark', 'block'): err.append('post.quote: mark | block')
+    if po.get('quote'): s['post']['quote'] = po['quote']
     if po.get('rows') not in (None, 'small', 'big'): err.append('post.rows: small | big')
     if po.get('statNum'): s['post']['statNum'] = po['statNum']
     if po.get('rows'): s['post']['rows'] = po['rows']
@@ -583,10 +586,14 @@ def preview(sid, slug=None, on=None, video=False):
         # العيّنة بترتيب تسلسل الستايل: لكل خطوة شريحة من نوعها، والمعاينة تُظهر أنواعه المميزة
         pool, order = SAMPLE['slides'], []
         for b in st[sid]['flow']['beats']:
-            m = next((x for x in pool if x['kind'] == b.get('kind') and x not in order), None) or next((x for x in pool if x['kind'] == b.get('kind')), None)
+            first = not order
+            ok = lambda x: x['kind'] == b.get('kind') and x not in order and (bool(x.get('numStyle')) == (first and b.get('numStyle') == 'depth'))
+            m = next((x for x in pool if ok(x)), None) or next((x for x in pool if x['kind'] == b.get('kind') and x not in order), None)
             if m and m not in order:
                 order.append(m)
-        c = dict(SAMPLE, slides=order + [x for x in pool if x not in order])
+        c = dict(SAMPLE, slides=order + [x for x in pool if x not in order and not x.get('numStyle')])
+    elif c is SAMPLE:
+        c = dict(SAMPLE, slides=[x for x in SAMPLE['slides'] if not x.get('numStyle')])
     c = dict(c, look='ed', skin=sid)
     c.pop('mstyle', None)
     D2 = dict(D, carousels=[c], posts=[])
@@ -703,7 +710,7 @@ def steal(srcs, cookies=None):
     log('📝 المسودة: %s — املأ «?» مما تراه، بمفردات الاستوديو فقط:' % dp)
     log('   base        ' + ' · '.join(vb['bases']) + '  (القالب الأقرب: الهيكل والأنواع)')
     log('   font        ' + ' · '.join(vb['fonts']))
-    log('   head        ' + ' · '.join(vb['heads']) + '   mark  pill / text   radius 0..60   glow 0/1   post.grain 0..0.3   post.statNum outline/solid   post.rows small/big   post.band 0/1   post.frame double (+frameKinds)   motionNotes [..]')
+    log('   head        ' + ' · '.join(vb['heads']) + '   mark  pill / text   radius 0..60   glow 0/1   post.grain 0..0.3   post.statNum outline/solid/depth (+numStyle في الشريحة)   post.quote mark/block   post.rows small/big   post.band 0/1   post.frame double (+frameKinds)   motionNotes [..]')
     log('   cover       ' + ' · '.join(vb['covers']) + '   kinds  ' + ' '.join(vb['kinds']))
     log('   tones       dark · cream · alt   kindTone {نوع الشريحة: لونها}')
     log('   motion      ' + ' · '.join(vb['motions']) + '  أو وصفة: ' + ' · '.join('%s=%s' % (k, '/'.join(str(x) for x in v)) for k, v in vb['motionFields'].items()))
