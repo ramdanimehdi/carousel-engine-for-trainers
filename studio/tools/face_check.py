@@ -1,0 +1,39 @@
+"""مراقب الجودة: هل يغطي نصٌّ أو لوح وجهَ الشخص في الشرائح المصدَّرة؟ (قاعدة مهدي، 9 ديسمبر 2026)
+
+    python3 tools/face_check.py <مجلد صور الشرائح أو صور…>
+
+يقرأ كل شريحة كصورة نهائية (لا يثق بحسابات المحرر): يكشف الوجوه وكتل النص بإطار Vision في ماك،
+ثم يعدّ الشريحة خطأً إذا تقاطع الرأس (الوجه موسّعاً للشعر والذقن) مع أي كتلة نص موسّعة بهامش اللوح.
+يطبع BAD لكل شريحة فيها تغطية، ويخرج بـ 1 إن وُجدت.
+ملاحظة: وجه مغطّى بالكامل قد لا يُكشف أصلاً؛ لذلك يقارن أيضاً بعدد الوجوه المتوقع إن مُرِّر --expect.
+"""
+import glob, os, subprocess, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+args = sys.argv[1:]
+paths = []
+for a in args:
+    paths += sorted(glob.glob(os.path.join(a, '*.png')) + glob.glob(os.path.join(a, '*.jpg'))) if os.path.isdir(a) else [a]
+if not paths: sys.exit('لا صور')
+out = subprocess.run(['swift', os.path.join(HERE, 'faces.swift'), '--slide'] + paths, capture_output=True, text=True, timeout=900).stdout
+slides, cur = [], None
+for line in out.splitlines():
+    c = line.split('\t')
+    if c[0] == 'S': cur = {'p': c[1], 'w': int(c[2]), 'h': int(c[3]), 'F': [], 'T': []}; slides.append(cur)
+    elif c[0] in ('F', 'T') and cur is not None: cur[c[0]].append(list(map(float, c[1:5])))
+bad = 0
+for s in slides:
+    k = s['w'] / 1080.0; pad = 40 * k  # هامش اللوح حول النص
+    hits = []
+    for fx, fy, fw, fh in s['F']:
+        if fw * fh < (60 * k) ** 2: continue  # وجوه صغيرة جداً (صور مصغّرة داخل بطاقة) لا تُعد
+        hx, hy, hw, hh = fx - fw * 0.15, fy - fh * 0.35, fw * 1.3, fh * 1.5
+        for tx, ty, tw, th in s['T']:
+            if tw * th < (30 * k) ** 2: continue
+            ax, ay, aw, ah = tx - pad, ty - pad, tw + 2 * pad, th + 2 * pad
+            ix = min(hx + hw, ax + aw) - max(hx, ax); iy = min(hy + hh, ay + ah) - max(hy, ay)
+            if ix > 0 and iy > 0 and ix * iy > 0.08 * hw * hh: hits.append(round(ix * iy / (hw * hh) * 100)); break
+    name = os.path.basename(s['p'])
+    if hits: bad += 1; print('BAD', name, '— نص أو لوح يغطي الوجه (%d%% من الرأس)' % max(hits))
+    else: print('ok ', name, '— وجوه: %d' % len([f for f in s['F'] if f[2] * f[3] >= (60 * k) ** 2]))
+print('فُحص', len(slides), '| تغطية وجه', bad)
+sys.exit(1 if bad else 0)

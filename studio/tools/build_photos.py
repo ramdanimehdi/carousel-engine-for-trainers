@@ -30,3 +30,7 @@ if cover: js += 'var BRAND_COVER=%s;\n' % json.dumps(cover)
 if avatar: js += 'var BRAND_AVATAR=%s;\n' % json.dumps(avatar)
 io.open(out, 'w', encoding='utf-8').write(js)
 print('OK: %d صورة، الحجم %.1f MB ← %s' % (len(photos), len(js) / 1e6, out))
+# أماكن الوجوه (حتى لا يغطي النص الوجه في ستايلات الصورة الكاملة): ماك فقط
+if sys.platform == 'darwin' and os.path.basename(out) == 'brand-photos.js':
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build_faces.py')])

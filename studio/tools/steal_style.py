@@ -66,6 +66,7 @@ SAMPLE_FIG = {
     'line': {'title': 'طلبك يمرّ على ثلاث مراحل', 'pill': '3 مراحل', 'lines': ['مراجعة ثم إصلاح ثم موافقة'], 'fig': {'type': 'line'}},
     'sort': {'title': 'قاعدة واحدة تفرز العمل', 'pill': 'ملف القواعد', 'lines': ['الروتيني للأداة، والحساس لك'], 'fig': {'type': 'sort', 'items': ['لك', 'للأداة']}},
     'ui': {'no': '01', 'title': '[التحقق بخطوتين]: من الإعدادات فعّله، ثم فعّل تنبيه أي محاولة دخول', 'fig': {'type': 'ui', 'title': 'التحقق بخطوتين', 'rows': [{'t': 'طرق إضافية', 'd': 'رموز احتياطية', 'ic': 'lock', 'end': 'chev'}, {'t': 'تنبيهات الدخول', 'd': 'يصلك تنبيه عند أي محاولة', 'ic': 'bell', 'end': 'toggle'}], 'paper': 'grid'}},
+    'compass': {'title': 'معك [«بوصلة»] لا تتركك أمام صفحة فارغة', 'lines': ['تفهم خبرتك، وتقترح الفكرة المناسبة،', 'وتبني معك الخطوة التالية.'], 'fig': {'type': 'compass'}},
     'sticker': {'title': 'حسابات كثيرة [تُقيَّد مؤخراً].. لحماية حسابك اتبع هذه الخطوات:', 'fig': {'type': 'sticker', 'stamp': 'مهم'}},
     'collage': {'title': 'سأنشر قريباً [كيف تحمي] حسابك كاملاً', 'fig': {'type': 'collage', 'title': 'مركز الحسابات', 'rows': [{'t': 'الحساب', 'd': 'كلمة المرور والأمان', 'ic': 'dotc', 'end': 'chev'}, {'t': 'الدخول والأمان', 'd': 'التحقق والدخول المحفوظ', 'ic': 'lock', 'end': 'chev'}]}},
     'week': {'title': 'ابدأ [بالقصص]', 'lines': ['مرة في الأسبوع احكِ موقفاً واحداً.'], 'fig': {'type': 'week', 'on': 3, 'label': 'قصة', 'opts': ['خطأ وقعت فيه', 'درس فهمته متأخراً', 'رأي غيّرته']}},
@@ -486,7 +487,13 @@ def save(path):
     if po.get('example'): s['post']['example'] = po['example']
     if po.get('cover') not in (None, 'caption', 'sign', 'overlay'): err.append('post.cover: caption | sign | overlay')
     if po.get('head') not in (None, 'step'): err.append('post.head: step')
+    if po.get('photoAll') not in (None, True, False): err.append('post.photoAll: true | false')
     if po.get('head'): s['post']['head'] = po['head']
+    if po.get('photoAll'): s['post']['photoAll'] = True
+    if po.get('photoWeight'): s['post']['photoWeight'] = int(po['photoWeight'])
+    if po.get('photoPanel') not in (None, 'glass', 'solid'): err.append('post.photoPanel: glass | solid')
+    if po.get('photoPanel'): s['post']['photoPanel'] = po['photoPanel']
+    if po.get('photoDim') is not None: s['post']['photoDim'] = float(po['photoDim'])
     if po.get('cta') not in (None, 'side', 'taped'): err.append('post.cta: side | taped')
     if po.get('cta'): s['post']['cta'] = po['cta']
     if po.get('cover'): s['post']['cover'] = po['cover']
@@ -630,10 +637,14 @@ def preview(sid, slug=None, on=None, video=False):
                 if isinstance(b.get('figv'), dict): sf['fig'] = dict(sf['fig'], **b['figv'])
                 if b.get('no'): sf['no'] = b['no']
                 if isinstance(b.get('sample'), dict): sf.update(b['sample'])
+                if b.get('pos'): sf['pos'] = b['pos']
                 order.append(sf)
                 continue
             m = next((x for x in pool if ok(x)), None) or next((x for x in pool if x['kind'] == b.get('kind') and x not in order), None)
             if m and m not in order:
+                if b.get('pos') or isinstance(b.get('sample'), dict):
+                    m = dict(m, **(b.get('sample') or {}))
+                    if b.get('pos'): m['pos'] = b['pos']
                 order.append(m)
         c = dict(SAMPLE, slides=order + [x for x in pool if x not in order and not x.get('numStyle') and not x.get('opt')])
     elif c is SAMPLE:
@@ -666,6 +677,11 @@ def preview(sid, slug=None, on=None, video=False):
     sh.save(cmp_, quality=88)
     log('🖼️ المقارنة: ' + cmp_)
     log('   شرائحنا: ' + out)
+    # مراقب الجودة: لا نص ولا لوح فوق الوجه (يعمل على ماك فقط، ويُتخطى بصمت في غيره)
+    if sys.platform == 'darwin' and shutil.which('swift'):
+        r = subprocess.run([sys.executable, os.path.join(STUDIO, 'tools', 'face_check.py'), out], capture_output=True, text=True)
+        bad = [l for l in r.stdout.splitlines() if l.startswith('BAD')]
+        log(('❌ الوجه مغطّى في %d شريحة:\n   ' % len(bad) + '\n   '.join(bad)) if bad else '✅ الوجوه: لا نص ولا لوح فوق أي وجه')
     if video:
         r = subprocess.run(['node', os.path.join(STUDIO, 'tools', 'motion_preview.js'), c['id'], os.path.join(out, 'motion'), dayjs], cwd=STUDIO, capture_output=True, text=True)
         log('🎬 الحركة: ' + os.path.join(out, 'motion') + ('' if r.returncode == 0 else '  (خطأ: ' + (r.stderr or r.stdout)[-300:] + ')'))
