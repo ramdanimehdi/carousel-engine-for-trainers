@@ -75,6 +75,17 @@
     mail: function (c, w, h) { return '<rect x="' + w * 0.15 + '" y="' + h * 0.27 + '" width="' + w * 0.7 + '" height="' + h * 0.46 + '" rx="' + w * 0.05 + '" stroke="' + c + '" stroke-width="' + w * 0.07 + '" fill="none"/><path d="M' + w * 0.17 + ',' + h * 0.3 + ' L' + w / 2 + ',' + h * 0.53 + ' L' + w * 0.83 + ',' + h * 0.3 + '" stroke="' + c + '" stroke-width="' + w * 0.07 + '" fill="none"/>'; },
     dotc: function (c, w, h) { return '<circle cx="' + w / 2 + '" cy="' + h / 2 + '" r="' + w * 0.3 + '" stroke="' + c + '" stroke-width="' + w * 0.07 + '" fill="none"/>'; },
     camera: function (c, w, h) { return '<rect x="' + w * 0.22 + '" y="' + h * 0.22 + '" width="' + w * 0.56 + '" height="' + h * 0.56 + '" rx="' + w * 0.16 + '" stroke="' + c + '" stroke-width="' + w * 0.06 + '" fill="none"/><circle cx="' + w / 2 + '" cy="' + h / 2 + '" r="' + w * 0.13 + '" stroke="' + c + '" stroke-width="' + w * 0.06 + '" fill="none"/><circle cx="' + w * 0.66 + '" cy="' + h * 0.34 + '" r="' + w * 0.03 + '" fill="' + c + '"/>'; },
+    /* أيقونات خطية (إطار فقط) للمقارنات: ريل، معرض صور، قلب، نمو، شبكة، تقويم، طبقات، نص، نصوص */
+    reel: function (c, w, h) { var s = 'stroke="' + c + '" stroke-width="' + w * 0.05 + '" fill="none" stroke-linejoin="round" stroke-linecap="round"'; return '<rect x="' + w * 0.15 + '" y="' + h * 0.18 + '" width="' + w * 0.7 + '" height="' + h * 0.64 + '" rx="' + w * 0.12 + '" ' + s + '/><path d="M' + w * 0.15 + ' ' + h * 0.36 + 'H' + w * 0.85 + 'M' + w * 0.36 + ' ' + h * 0.18 + 'L' + w * 0.44 + ' ' + h * 0.36 + 'M' + w * 0.56 + ' ' + h * 0.18 + 'L' + w * 0.64 + ' ' + h * 0.36 + '" ' + s + '/><path d="M' + w * 0.44 + ' ' + h * 0.47 + 'L' + w * 0.6 + ' ' + h * 0.58 + 'L' + w * 0.44 + ' ' + h * 0.69 + 'Z" ' + s + '/>'; },
+    gallery: function (c, w, h) { var s = 'stroke="' + c + '" stroke-width="' + w * 0.05 + '" fill="none" stroke-linejoin="round" stroke-linecap="round"'; return '<rect x="' + w * 0.12 + '" y="' + h * 0.2 + '" width="' + w * 0.52 + '" height="' + h * 0.6 + '" rx="' + w * 0.05 + '" ' + s + '/><path d="M' + w * 0.72 + ' ' + h * 0.26 + 'V' + h * 0.74 + 'M' + w * 0.82 + ' ' + h * 0.32 + 'V' + h * 0.68 + 'M' + w * 0.18 + ' ' + h * 0.7 + 'L' + w * 0.32 + ' ' + h * 0.5 + 'L' + w * 0.42 + ' ' + h * 0.62 + 'L' + w * 0.48 + ' ' + h * 0.55 + 'L' + w * 0.58 + ' ' + h * 0.7 + '" ' + s + '/><circle cx="' + w * 0.48 + '" cy="' + h * 0.36 + '" r="' + w * 0.05 + '" ' + s + '/>'; },
+    heart: function (c, w, h) { var s = 'stroke="' + c + '" stroke-width="' + w * 0.05 + '" fill="none" stroke-linejoin="round"'; return '<rect x="' + w * 0.15 + '" y="' + h * 0.15 + '" width="' + w * 0.7 + '" height="' + h * 0.7 + '" rx="' + w * 0.12 + '" ' + s + '/><path d="M' + w * 0.5 + ' ' + h * 0.68 + 'C' + w * 0.2 + ' ' + h * 0.5 + ' ' + w * 0.3 + ' ' + h * 0.28 + ' ' + w * 0.5 + ' ' + h * 0.4 + 'C' + w * 0.7 + ' ' + h * 0.28 + ' ' + w * 0.8 + ' ' + h * 0.5 + ' ' + w * 0.5 + ' ' + h * 0.68 + 'Z" ' + s + '/>'; },
+    growth: function (c, w, h) { var s = 'stroke="' + c + '" stroke-width="' + w * 0.05 + '" fill="none" stroke-linejoin="round" stroke-linecap="round"'; return '<rect x="' + w * 0.12 + '" y="' + h * 0.6 + '" width="' + w * 0.16 + '" height="' + h * 0.24 + '" rx="' + w * 0.03 + '" ' + s + '/><rect x="' + w * 0.4 + '" y="' + h * 0.48 + '" width="' + w * 0.16 + '" height="' + h * 0.36 + '" rx="' + w * 0.03 + '" ' + s + '/><rect x="' + w * 0.68 + '" y="' + h * 0.36 + '" width="' + w * 0.16 + '" height="' + h * 0.48 + '" rx="' + w * 0.03 + '" ' + s + '/><path d="M' + w * 0.12 + ' ' + h * 0.44 + 'L' + w * 0.4 + ' ' + h * 0.3 + 'L' + w * 0.84 + ' ' + h * 0.12 + 'M' + w * 0.7 + ' ' + h * 0.12 + 'H' + w * 0.84 + 'V' + h * 0.25 + '" ' + s + '/>'; },
+    grid: function (c, w, h) { var s = 'stroke="' + c + '" stroke-width="' + w * 0.045 + '" fill="none" stroke-linejoin="round"', q = '<rect x="' + w * 0.14 + '" y="' + h * 0.14 + '" width="' + w * 0.72 + '" height="' + h * 0.72 + '" rx="' + w * 0.12 + '" ' + s + '/>'; for (var i = 0; i < 9; i++) q += '<rect x="' + w * (0.25 + (i % 3) * 0.18) + '" y="' + h * (0.25 + Math.floor(i / 3) * 0.18) + '" width="' + w * 0.13 + '" height="' + h * 0.13 + '" rx="' + w * 0.03 + '" ' + s + '/>'; return q; },
+    cal: function (c, w, h) { var s = 'stroke="' + c + '" stroke-width="' + w * 0.05 + '" fill="none" stroke-linejoin="round" stroke-linecap="round"', q = '<rect x="' + w * 0.12 + '" y="' + h * 0.2 + '" width="' + w * 0.76 + '" height="' + h * 0.66 + '" rx="' + w * 0.08 + '" ' + s + '/><path d="M' + w * 0.12 + ' ' + h * 0.38 + 'H' + w * 0.88 + 'M' + w * 0.32 + ' ' + h * 0.12 + 'V' + h * 0.28 + 'M' + w * 0.68 + ' ' + h * 0.12 + 'V' + h * 0.28 + '" ' + s + '/>'; for (var i = 0; i < 6; i++) q += '<rect x="' + w * (0.24 + (i % 3) * 0.2) + '" y="' + h * (0.48 + Math.floor(i / 3) * 0.17) + '" width="' + w * 0.12 + '" height="' + h * 0.1 + '" rx="' + w * 0.02 + '" ' + s + '/>'; return q; },
+    layers: function (c, w, h) { var s = 'stroke="' + c + '" stroke-width="' + w * 0.05 + '" fill="none" stroke-linejoin="round" stroke-linecap="round"'; return '<path d="M' + w * 0.5 + ' ' + h * 0.14 + 'L' + w * 0.86 + ' ' + h * 0.32 + 'L' + w * 0.5 + ' ' + h * 0.5 + 'L' + w * 0.14 + ' ' + h * 0.32 + 'Z" ' + s + '/><path d="M' + w * 0.14 + ' ' + h * 0.5 + 'L' + w * 0.5 + ' ' + h * 0.68 + 'L' + w * 0.86 + ' ' + h * 0.5 + 'M' + w * 0.14 + ' ' + h * 0.68 + 'L' + w * 0.5 + ' ' + h * 0.86 + 'L' + w * 0.86 + ' ' + h * 0.68 + '" ' + s + '/>'; },
+    note: function (c, w, h) { var s = 'stroke="' + c + '" stroke-width="' + w * 0.05 + '" fill="none" stroke-linejoin="round" stroke-linecap="round"'; return '<rect x="' + w * 0.15 + '" y="' + h * 0.2 + '" width="' + w * 0.7 + '" height="' + h * 0.6 + '" rx="' + w * 0.08 + '" ' + s + '/><path d="M' + w * 0.3 + ' ' + h * 0.38 + 'H' + w * 0.7 + 'M' + w * 0.3 + ' ' + h * 0.5 + 'H' + w * 0.7 + 'M' + w * 0.3 + ' ' + h * 0.62 + 'H' + w * 0.52 + '" ' + s + '/>'; },
+    notes: function (c, w, h) { var s = 'stroke="' + c + '" stroke-width="' + w * 0.045 + '" fill="none" stroke-linejoin="round" stroke-linecap="round"'; return '<rect x="' + w * 0.1 + '" y="' + h * 0.14 + '" width="' + w * 0.58 + '" height="' + h * 0.46 + '" rx="' + w * 0.07 + '" ' + s + '/><rect x="' + w * 0.18 + '" y="' + h * 0.26 + '" width="' + w * 0.58 + '" height="' + h * 0.46 + '" rx="' + w * 0.07 + '" fill="#FFFFFF" fill-opacity="0" ' + s + '/><rect x="' + w * 0.26 + '" y="' + h * 0.38 + '" width="' + w * 0.6 + '" height="' + h * 0.46 + '" rx="' + w * 0.07 + '" ' + s + '/><path d="M' + w * 0.38 + ' ' + h * 0.53 + 'H' + w * 0.74 + 'M' + w * 0.38 + ' ' + h * 0.63 + 'H' + w * 0.74 + 'M' + w * 0.38 + ' ' + h * 0.73 + 'H' + w * 0.58 + '" ' + s + '/>'; },
+    arrowl: function (c, w, h) { return '<path d="M' + w * 0.8 + ' ' + h * 0.5 + 'H' + w * 0.2 + 'M' + w * 0.38 + ' ' + h * 0.32 + 'L' + w * 0.2 + ' ' + h * 0.5 + 'L' + w * 0.38 + ' ' + h * 0.68 + '" stroke="' + c + '" stroke-width="' + w * 0.06 + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'; },
     doc: function (c, w, h) { var s = ''; for (var i = 0; i < 6; i++) s += '<rect x="' + w * 0.18 + '" y="' + (h * 0.2 + i * h * 0.11) + '" width="' + (w * (i % 3 === 2 ? 0.5 : 0.64)) + '" height="' + h * 0.05 + '" fill="' + c + '"/>'; return s; },
     user: function (c, w, h) { return '<circle cx="' + w / 2 + '" cy="' + h * 0.36 + '" r="' + w * 0.13 + '" fill="' + c + '"/><path d="M' + w * 0.24 + ',' + h * 0.78 + ' Q' + w / 2 + ',' + h * 0.4 + ' ' + w * 0.76 + ',' + h * 0.78 + ' Z" fill="' + c + '"/>'; },
     post: function (c, w, h, m) { return '<circle cx="' + w / 2 + '" cy="' + h * 0.24 + '" r="' + w * 0.09 + '" fill="' + c + '"/><path d="M' + w * 0.33 + ',' + h * 0.46 + ' Q' + w / 2 + ',' + h * 0.2 + ' ' + w * 0.67 + ',' + h * 0.46 + ' Z" fill="' + c + '"/>' + [0, 1, 2].map(function (i) { return '<rect x="' + w * 0.15 + '" y="' + (h * 0.58 + i * h * 0.1) + '" width="' + w * (i === 2 ? 0.45 : 0.7) + '" height="' + h * 0.045 + '" fill="' + m + '"/>'; }).join(''); },
@@ -300,6 +311,47 @@
       var tf = figT(fl, y, 90, 900, 34, 700, '#FFFFFF'); tf._fc = 1; o.push(tf);
       return { items: o, h: 60 };
     }
+    /* مقارنة «القديم / الجديد»: حبّتان فوق عمودين، خط فاصل في المنتصف، أيقونة خطية لكل عمود ونص تحتها (القديم يمين) */
+    if (ty === 'oldnew') {
+      var cwn = 440, xr = 1010 - cwn, xl = 70, ph = 78, la = f.la || 'الطريقة القديمة', lb = f.lb || 'الطريقة الجديدة', isz = 170, tsz = f.size || 44;
+      var ta0 = String(f.a || lab(L[0]) || ''), tb0 = String(f.b || lab(L[1]) || '');
+      var hA = typeof th === 'function' ? th(ta0, tsz, cwn - 20) : 200, hB = typeof th === 'function' ? th(tb0, tsz, cwn - 20) : 200, hT = ph + 40 + isz + 40 + Math.max(hA, hB);
+      [xr, xl].forEach(function (x0, j) {
+        o.push(figV(y, x0 + 10, cwn - 20, ph, '<rect x="0" y="0" width="' + (cwn - 20) + '" height="' + ph + '" rx="' + ph / 2 + '" fill="' + A + '" fill-opacity=".28"/>'));
+        var tp = figT(j ? lb : la, y + 8, x0 + 20, cwn - 40, 42, 400, I); tp.font = ED.disp || tp.font; tp._fc = 1; o.push(tp);
+        var ic = FIG_ICON[(j ? f.ib : f.ia) || (j ? 'growth' : 'note')] || FIG_ICON.note;
+        o.push(figV(y + ph + 40, x0 + (cwn - isz) / 2, isz, isz, ic(A, isz, isz)));
+        var tt = figT(j ? tb0 : ta0, y + ph + 40 + isz + 40, x0 + 10, cwn - 20, tsz, 400, I); tt._fc = 1; o.push(tt);
+      });
+      o.push(figV(y - 10, 539, 2, hT + 20, '<rect width="2" height="' + (hT + 20) + '" fill="' + I + '" fill-opacity=".55"/>'));
+      return { items: o, h: hT };
+    }
+    /* شريط «مقابل»: خطان وحبّة في الوسط، ثم سطر العنوان الثاني كبيراً، ثم أيقونتان بينهما سهم (الغلاف) */
+    if (ty === 'vsbar') {
+      var vt = String(f.t || 'مقابل'), vw = Math.max(150, vt.length * 30 + 70), out = [];
+      o.push(figV(y + 30, 110, 860, 6, '<rect width="860" height="6" rx="3" fill="' + A + '"/>'));
+      o.push(figV(y, 540 - vw / 2 - 20, vw + 40, 66, '<rect x="0" y="0" width="' + (vw + 40) + '" height="66" fill="' + (P0 && P0.bg || '#F8F7F4') + '"/><rect x="20" y="0" width="' + vw + '" height="66" rx="33" fill="' + A + '"/>'));
+      var tv = figT(vt, y + 8, 540 - vw / 2, vw, 36, 800, '#FFFFFF'); tv._fc = 1; o.push(tv);
+      var yb = y + 100;
+      if (f.b) { var t2 = figT(f.b, yb, 40, 1000, f.size || 150, 400, I); t2.font = ED.disp || t2.font; t2._fc = 1; o.push(t2); yb += Math.round((f.size || 150) * 1.25) + 50; }
+      if (f.ia && f.ib) { var s9 = 170;
+        o.push(figV(yb, 990 - 250 - s9 / 2 - 60, s9, s9, (FIG_ICON[f.ia] || FIG_ICON.note)(A, s9, s9)));
+        o.push(figV(yb + s9 / 2 - 40, 500, 80, 80, FIG_ICON.arrowl(A, 80, 80)));
+        o.push(figV(yb, 250 + 60 - s9 / 2 + 30, s9, s9, (FIG_ICON[f.ib] || FIG_ICON.note)(A, s9, s9)));
+        yb += s9; }
+      return { items: o, h: yb - y };
+    }
+    /* كلمة التعليق داخل مستطيل مظلَّل بالأكسنت وسط سطر الدعوة */
+    if (ty === 'kwbox') {
+      var kw = String(f.kw || 'احفظه'), pre = String(f.pre || 'اكتب'), post = String(f.post || 'في التعليقات'), ks = f.size || 54;
+      var wk = typeof mw === 'function' ? mw(kw, ks) : kw.length * ks * 0.55, wp = typeof mw === 'function' ? mw(pre, ks) : pre.length * ks * 0.5, wq = typeof mw === 'function' ? mw(post, ks) : post.length * ks * 0.5, gap = 14, tot = wp + wk + 40 + wq + gap * 2, x1 = 540 + tot / 2;
+      var tP = figT(pre, y + 8, x1 - wp - 4, wp + 8, ks, 800, I, 'left'); tP.dir = 'ltr'; /* محاذاة يسار: تلاصق الكلمة المظلّلة مهما كان عرض الخط */ tP.font = ED.disp || tP.font; tP._fc = 1;
+      var bx = x1 - wp - gap - wk - 40; o.push(figV(y, bx, wk + 40, ks * 1.5, '<rect width="' + (wk + 40) + '" height="' + ks * 1.5 + '" rx="8" fill="' + A + '" fill-opacity=".3"/>'));
+      var tK = figT(kw, y + 8, bx, wk + 40, ks, 900, I); tK.font = ED.disp || tK.font; tK._fc = 1;
+      var tQ = figT(post, y + 8, bx - gap - wq - 4, wq + 8, ks, 800, I, 'right'); tQ.font = ED.disp || tQ.font; tQ._fc = 1;
+      o.push(tP, tK, tQ);
+      return { items: o, h: ks * 1.6 };
+    }
     if (ty === 'compass') return null;
     if (ty === 'sticker') {
       var G2 = BC.gold || '#E8C766', sv2 = '<ellipse cx="450" cy="200" rx="260" ry="190" fill="' + G2 + '" fill-opacity=".55"/><g transform="rotate(-6 450 190)"><rect x="330" y="70" width="240" height="240" rx="18" fill="#FFFFFF"/><rect x="348" y="88" width="204" height="204" rx="44" fill="' + A + '"/><g transform="translate(350,90)">' + FIG_ICON.camera('#FFFFFF', 200, 200) + '</g><rect x="390" y="50" width="120" height="40" fill="' + G2 + '" fill-opacity=".8"/></g>';
@@ -356,7 +408,7 @@
   if (typeof tplPost === 'function') {
     var _post = tplPost;
     tplPost = function (r, sp, toned) {
-      r = _post(r, sp, toned); var s = US[TPL.user]; figAdd(r, sp, s && s.palette); if (!s || !r) return r;
+      r = _post(r, sp, toned); var s = US[TPL.user]; ED.disp = (s && s.font && s.font.display) || null; figAdd(r, sp, s && s.palette); if (!s || !r) return r;
       var f = s.font || {}, it = r.items || [], hand = s.base === 'hand';
       it.forEach(function (o) {
         if (o.t === 't' && !hand) {
@@ -646,6 +698,28 @@
         if (pan && tx.length) { var bd5 = band(pos), ph = bd5[1] - bd5[0];
           bgs.push({ t: 'v', top: bd5[0], left: 60, width: 960, height: ph, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="' + ph + '"><rect width="960" height="' + ph + '" rx="28" fill="#0B0909" fill-opacity="' + (pan === 'solid' ? '.82' : '.58') + '"/><rect x="1" y="1" width="958" height="' + (ph - 2) + '" rx="27" fill="none" stroke="#FFFFFF" stroke-opacity=".14" stroke-width="2"/><rect x="946" y="40" width="6" height="' + Math.max(20, Math.min(120, ph - 80)) + '" rx="3" fill="' + ED.acc + '"/></svg>' }); }
         it = bgs.concat(it);
+      }
+      /* plain: صفحة نظيفة بلا رأس ولا ترقيم؛ العنوان أسود عريض في الوسط، والمحتوى كتلة واحدة متمركزة، والمعرّف وحده أسفل الوسط */
+      if (P.plain) {
+        var hgP = function (o) { return o._h1 ? Math.round(o.size * 1.25) : typeof th === 'function' ? th(o.text, o.size, o.width) : o.size * 1.4; };
+        var isFig = function (o) { return o._sub >= 20; };
+        var handle = it.filter(function (o) { return o.t === 't' && o.top >= 1215 && /@/.test(o.text || ''); })[0];
+        it = it.filter(function (o) { if (isFig(o)) return true; return o.t === 't' && o.top >= 100 && o.top < 1215 && String(o.text || '').trim(); });
+        var txP = it.filter(function (o) { return !isFig(o); }).sort(function (a, b) { return a.top - b.top; });
+        var fgP = it.filter(isFig);
+        txP.forEach(function (o) {
+          o.align = 'center'; o.left = 90; o.width = 900; o.pill = 0; delete o.pillc; o.color = ED.ink; o.hlc = ED.ink; o.lh = o.size >= 56 ? 1.15 : o.lh;
+          if (o.size >= 56) { o.size = k === 'ecover' ? 150 : Math.min(P.plainTitle || 132, Math.round(o.size * 1.5)); if (k === 'ecover') { o.left = 40; o.width = 1000; o._h1 = 1; } o.font = disp; o.weight = 400; o._ttl = 1; }
+          else { o.size = Math.max(o.size, 38); o.weight = 500; }
+        });
+        var yP = 0, top0 = 0;
+        txP.forEach(function (o, i) { o.top = yP; yP += hgP(o) + (o._ttl ? 34 : 18); });
+        if (fgP.length) { var f0 = Math.min.apply(null, fgP.map(function (o) { return o.top; })), dF = (yP + (k === 'ecover' ? 10 : 50)) - f0; fgP.forEach(function (o) { o.top += dF; });
+          yP = Math.max(yP, Math.max.apply(null, fgP.map(function (o) { return o.top + (o.t === 't' ? hgP(o) : (o.height || 0)); }))); }
+        var sh = Math.round(Math.max(110, (1190 - yP) / 2 + 20) - top0);
+        it.forEach(function (o) { o.top += sh; });
+        if (handle) { handle.top = 1236; handle.left = 90; handle.width = 900; handle.align = 'center'; handle.color = ED.ink; handle.size = 26; handle.weight = 700; handle.font = disp; it.push(handle); }
+        r.bg = (s.palette && s.palette.bg) || r.bg;
       }
       r.items = it; return r;
     };
