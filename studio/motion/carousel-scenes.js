@@ -8,6 +8,8 @@
      iso       سفينة أيزومترك: حاوية ترتفع وتنقلب، وحبّة حالة تتبدّل           (stepCards · الغلاف)
      conveyor  خط إنتاج: ثلاث أدوات تنزل على الورقة، وسير ينقلها              (stepCards · الوكلاء)
      sorter    ذراع تفرز الأوراق إلى صندوقين (الأداة / الإنسان)              (stepCards · تقسيم العمل)
+     stations   محطات مجسّمة على لوح عائم، يمشي الزوار بينها ويقلّون        (10 ديسمبر · من مونتاج الريلز، أسفل الملف)
+     peopleGrid 100 أيقونة، والملوّن منها هو الرقم                           (10 ديسمبر · بطاقة العدّ)
 
    القواعد (نفس قواعد carousel-motion.js):
    1) الإطار الأول = الإطار الأخير = الحالة النهائية المقروءة، فيعيد إنستغرام الفيديو بلا قفزة.
@@ -264,4 +266,140 @@
     return P; }; }
   if (typeof G.reelsDraw === 'function') { const _rd = G.reelsDraw; G.reelsDraw = function (X, P, t) {
     const r = _rd(X, P, t); if (P && P.scenes) P.scenes.forEach(S => { const [W, H] = SC.size(S.o.name, S.o); X.save(); X.translate(S.box.x, S.box.y); X.scale(S.box.w / W, S.box.h / H); SC.draw(S.o.name, X, t, S.o, S.o.c); X.restore(); }); return r; }; }
+})();
+
+/* ══════ 10 ديسمبر 2026: المحطات المجسّمة (من ستايل «المخطط المجسّم» في مونتاج الريلز 2.16.0) ══════
+     stations    نظامك محطات مجسّمة على لوح عائم تُقرأ من اليمين إلى اليسار: كل محطة تنبثق ويُرسم الطريق إليها،
+                 ثم يمشي الزوار ويقلّون من محطة إلى أخرى، وتنبض المحطة الأهم بلون الهوية.
+                 o: {stations:[{name:'الإعلان', kind:'phone'}, {name:'الصفحة', kind:'screen'}, {name:'الرسائل', kind:'building'},
+                     {name:'البيع', kind:'box', hero:true}], counts:[4,3,2,1], people:true, focus:null}
+                 kind: phone · screen · building · house · box   (2 إلى 6 محطات، كلمة لكل محطة)
+     peopleGrid  بطاقة العدّ: 100 أيقونة شخص، والملوّن منها هو الرقم، والرقم يُعدّ بجانبها.
+                 o: {n:3, of:100, label:'من كل 100 زائر', unit:'يشترون'}   (الأرقام من نص الشريحة فقط)
+   الضربات (stations): 0.2–0.5 يختفي المخطط · 0.55 ثم كل 0.35 ث تنبثق محطة ويمتد الطريق إليها · 1.5–3.0 الزوار يمشون ويتوزعون · 3.0–3.6 نبضة على المحطة الأهم.
+   الضربات (peopleGrid): 0.2–0.45 تختفي الأيقونات · 0.5–1.7 تظهر رمادية · 1.8–2.6 يتلوّن الرقم ويُعدّ.
+   الألوان من c فقط: المحطات بدرجات الحبر والورق، والمحطة الأهم والزوار الواصلون إليها بلون الهوية. */
+(function () {
+  const SC = window.SC; if (!SC || !SC.h) return;
+  const { TAU, cl, pr, lp, eo, eio, back, rr, txt, ring } = SC.h;
+  const hx = c => { c = String(c || '#000').replace('#', ''); if (c.length === 3) c = c.replace(/./g, '$&$&'); return [0, 2, 4].map(i => parseInt(c.substr(i, 2), 16) || 0); };
+  const mix = (a, b, k) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(cl(v + (y[i] - v) * k, 0, 255)).toString(16)).slice(-2)).join(''); };
+  const rgba = (c, a) => 'rgba(' + hx(c).join(',') + ',' + a + ')';
+  const fig = (X, x, y, s, col, dark) => { X.fillStyle = col; X.beginPath(); X.arc(x, y - s * 1.55, s * 0.42, 0, TAU); X.fill();
+    X.beginPath(); X.moveTo(x - s * 0.55, y); X.quadraticCurveTo(x - s * 0.62, y - s * 1.05, x, y - s * 1.12); X.quadraticCurveTo(x + s * 0.62, y - s * 1.05, x + s * 0.55, y); X.closePath(); X.fill();
+    X.fillStyle = dark; X.beginPath(); X.moveTo(x, y); X.lineTo(x + s * 0.55, y); X.quadraticCurveTo(x + s * 0.62, y - s * 1.05, x, y - s * 1.12); X.closePath(); X.fill(); };
+
+  /* ── stations ── */
+  const K = 46, OX = 450, OY = 40, B = 9;
+  const P = (x, y, z) => [OX + (x - y) * 0.866 * K, OY + ((x + y) * 0.5 - (z || 0)) * K];
+  const poly = (X, pts, fill, stroke, lw) => { X.beginPath(); pts.forEach((p, i) => { const q = P(p[0], p[1], p[2]); i ? X.lineTo(q[0], q[1]) : X.moveTo(q[0], q[1]); }); X.closePath();
+    if (fill) { X.fillStyle = fill; X.fill(); } if (stroke) { X.strokeStyle = stroke; X.lineWidth = lw || 2; X.lineJoin = 'round'; X.stroke(); } };
+  const box = (X, x, y, z, w, d, h, col, ink) => { if (h <= 0.001) return;
+    poly(X, [[x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h]], col, ink);
+    poly(X, [[x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h]], mix(col, ink, 0.22), ink);
+    poly(X, [[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]], mix(col, '#FFFFFF', 0.3), ink); };
+  /* وجه شاشة على الوجه الأمامي (+y) */
+  const face = (X, x0, x1, y, z0, z1, ink, glow) => { const a = 0.07;
+    poly(X, [[x0 + a, y + 0.002, z0 + a], [x1 - a, y + 0.002, z0 + a], [x1 - a, y + 0.002, z1 - a], [x0 + a, y + 0.002, z1 - a]], mix(ink, '#000000', 0.1));
+    [[0.68, 0.6], [0.46, 0.85], [0.26, 0.7]].forEach((r, i) => { const zz = z0 + (z1 - z0) * r[0], w = (x1 - x0) * 0.7 * r[1];
+      poly(X, [[x0 + (x1 - x0) * 0.15, y + 0.003, zz], [x0 + (x1 - x0) * 0.15 + w, y + 0.003, zz], [x0 + (x1 - x0) * 0.15 + w, y + 0.003, zz + (z1 - z0) * 0.08], [x0 + (x1 - x0) * 0.15, y + 0.003, zz + (z1 - z0) * 0.08]], i === 1 ? glow : mix(ink, '#FFFFFF', 0.45)); }); };
+  const H_OF = { building: 2.5, house: 1.9, screen: 1.9, phone: 1.6, box: 1.15 };
+  function layout(o) {
+    const S = (o.stations && o.stations.length ? o.stations : [{ name: 'الإعلان', kind: 'phone' }, { name: 'الصفحة', kind: 'screen' }, { name: 'الرسائل', kind: 'building' }, { name: 'البيع', kind: 'box', hero: true }]).slice(0, 6);
+    const n = S.length, st = S.map((s, i) => { const u = n > 1 ? i / (n - 1) : 0.5, off = (i % 2 ? 1 : -1) * 1.0;
+      return { s, i, x: lp(B - 1.6, 1.6, u) + off + 0.45, y: lp(1.6, B - 1.6, u) + off + 0.45, a: 0.55 + i * 0.35, kind: H_OF[s.kind] ? s.kind : 'box', hero: !!s.hero }; });
+    /* الطريق: يبدأ قبل المحطة الأولى، وبين كل محطتين ضلعان على محوري اللوح، والأطول منهما آخراً */
+    const pts = [[Math.min(B - 0.2, st[0].x + 2.4), st[0].y]], cut = [];
+    st.forEach((p, i) => { if (i) { const q = st[i - 1]; if (Math.abs(p.x - q.x) > Math.abs(p.y - q.y)) pts.push([q.x, p.y]); else pts.push([p.x, q.y]); } pts.push([p.x, p.y]); cut.push(pts.length - 1); });
+    const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    st.forEach((p, i) => { p.d = L[cut[i]]; });
+    const at = d => { d = cl(d, 0, L[L.length - 1]); for (let i = 1; i < pts.length; i++) if (d <= L[i] || i === pts.length - 1) { const k = (d - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]); return [lp(pts[i - 1][0], pts[i][0], k), lp(pts[i - 1][1], pts[i][1], k)]; } };
+    /* الزوار: كل زائر يمشي إلى محطة ويقف في صفها، والأبعد يخرج أولاً */
+    const cn = o.people === false ? [] : (o.counts || st.map((_, i) => Math.max(1, Math.round(4 - i * 3 / Math.max(1, n - 1))))).slice(0, n);
+    const W = []; cn.forEach((m, i) => { for (let k = 0; k < Math.min(5, m); k++) W.push({ i, k }); });
+    W.sort((a, b) => b.i - a.i || a.k - b.k).forEach((w, j) => { w.t0 = 1.5 + j * 0.07; w.d = st[w.i].d - 1.15 - w.k * 0.42; w.side = (w.k % 2 ? 1 : -1) * 0.14; });
+    return { st, pts, L, at, W };
+  }
+  function trees(X, c, st, pts, lowLabels) {
+    const spots = [[0.12, 0.14], [0.27, 0.09], [0.09, 0.3], [0.88, 0.9], [0.92, 0.74], [0.74, 0.92], [0.5, 0.08], [0.08, 0.52]].map(q => [q[0] * B, q[1] * B]);
+    const near = (x, y) => st.some(p => Math.abs(p.x - x) < 1.4 && Math.abs(p.y - y) < 1.4) || pts.some((p, i) => { if (!i) return false; const q = pts[i - 1];
+      return x >= Math.min(p[0], q[0]) - 0.6 && x <= Math.max(p[0], q[0]) + 0.6 && y >= Math.min(p[1], q[1]) - 0.6 && y <= Math.max(p[1], q[1]) + 0.6; });
+    const crown = mix(c.mut, '#FFFFFF', 0.3);
+    spots.filter(s => !near(s[0], s[1]) && !(lowLabels && s[0] + s[1] > B * 1.4)).sort((a, b) => a[0] + a[1] - b[0] - b[1]).forEach(([x, y]) => {
+      box(X, x - 0.07, y - 0.07, 0, 0.14, 0.14, 0.3, mix(c.ink, c.paper, 0.45), c.ink); const q = P(x, y, 0.62);
+      X.fillStyle = crown; X.beginPath(); X.arc(q[0], q[1], K * 0.27, 0, TAU); X.fill(); X.strokeStyle = c.ink; X.lineWidth = 1.6; X.stroke();
+      X.fillStyle = rgba('#FFFFFF', 0.3); X.beginPath(); X.arc(q[0] - K * 0.09, q[1] - K * 0.1, K * 0.1, 0, TAU); X.fill(); });
+  }
+  function station(X, p, k, col, c, glow) { if (k <= 0.001) return; const x = p.x, y = p.y, h = k, I = c.ink;
+    if (p.kind === 'building') { box(X, x - 0.7, y - 0.7, 0, 1.4, 1.4, 2.2 * h, col, I);
+      if (k > 0.9) for (let r = 0; r < 4; r++) for (let q = 0; q < 2; q++) { const z = 0.3 + r * 0.45, u = 0.2 + q * 0.6;
+        poly(X, [[x - 0.7 + u, y + 0.701, z], [x - 0.7 + u + 0.35, y + 0.701, z], [x - 0.7 + u + 0.35, y + 0.701, z + 0.25], [x - 0.7 + u, y + 0.701, z + 0.25]], (r + q) % 3 ? mix(col, '#FFFFFF', 0.6) : mix(col, c.acc, 0.35));
+        poly(X, [[x + 0.701, y - 0.7 + u, z], [x + 0.701, y - 0.7 + u + 0.35, z], [x + 0.701, y - 0.7 + u + 0.35, z + 0.25], [x + 0.701, y - 0.7 + u, z + 0.25]], mix(col, I, 0.4)); }
+      box(X, x - 0.3, y - 0.3, 2.2 * h, 0.6, 0.6, 0.22 * h, mix(col, I, 0.1), I); }
+    else if (p.kind === 'house') { box(X, x - 0.8, y - 0.65, 0, 1.6, 1.3, 1.0 * h, col, I); const zh = 1.0 * h, rh = 0.7 * h, rc = mix(col, I, 0.38);
+      poly(X, [[x - 0.85, y - 0.7, zh], [x + 0.85, y - 0.7, zh], [x + 0.85, y, zh + rh], [x - 0.85, y, zh + rh]], mix(rc, '#FFFFFF', 0.25), I);
+      poly(X, [[x - 0.85, y, zh + rh], [x + 0.85, y, zh + rh], [x + 0.85, y + 0.7, zh], [x - 0.85, y + 0.7, zh]], rc, I);
+      poly(X, [[x + 0.8, y - 0.65, zh], [x + 0.8, y + 0.65, zh], [x + 0.8, y, zh + rh]], mix(col, I, 0.22), I); }
+    else if (p.kind === 'screen') { box(X, x - 0.55, y - 0.4, 0, 1.1, 0.8, 0.07, mix(I, c.paper, 0.6), I); box(X, x - 0.14, y - 0.1, 0.07, 0.28, 0.2, 0.45 * h, mix(I, c.paper, 0.5), I);
+      box(X, x - 1.0, y - 0.12, 0.5 * h, 2.0, 0.24, 1.25 * h, col, I); if (k > 0.9) face(X, x - 1.0, x + 1.0, y + 0.12, 0.5, 1.75, I, glow); }
+    else if (p.kind === 'phone') { box(X, x - 0.42, y - 0.1, 0, 0.84, 0.2, 1.55 * h, col, I); if (k > 0.9) face(X, x - 0.42, x + 0.42, y + 0.1, 0.05, 1.5, I, glow); }
+    else { box(X, x - 0.62, y - 0.62, 0, 1.24, 1.24, 1.1 * h, col, I);
+      if (k > 0.9) { const tp = mix(col, '#FFFFFF', 0.55); poly(X, [[x - 0.11, y - 0.62, 1.1 + 0.003], [x + 0.11, y - 0.62, 1.1 + 0.003], [x + 0.11, y + 0.62, 1.1 + 0.003], [x - 0.11, y + 0.62, 1.1 + 0.003]], tp);
+        poly(X, [[x - 0.11, y + 0.623, 0], [x + 0.11, y + 0.623, 0], [x + 0.11, y + 0.623, 1.1], [x - 0.11, y + 0.623, 1.1]], mix(tp, col, 0.35)); } } }
+
+  SC.scenes.stations = { W: 900, H: 580, draw(X, t, o, c) {
+    const G = layout(o), n = G.st.length, out = t < 0.5 ? 1 - pr(t, 0.2, 0.45) : 0, live = t >= 0.5;
+    const tones = [mix(c.paper, '#FFFFFF', 0.25), mix(c.ink, c.paper, 0.62), mix(c.paper, c.ink, 0.12), mix(c.ink, c.paper, 0.45), mix(c.paper, '#FFFFFF', 0.55)];
+    const focus = (o.focus === 0 || o.focus) ? o.focus : null;
+    /* اللوح العائم: ظل، ثم طبقات الجانبين، ثم السطح بشبكته */
+    X.save(); X.globalAlpha = 0.13; X.fillStyle = c.ink; const sh = [[0.4, B + 0.9, -1.9], [B + 0.9, B + 0.9, -1.9], [B + 0.9, 0.4, -1.9], [0.4, 0.4, -1.9]]; poly(X, sh, c.ink); X.restore();
+    [[0, 0.14, mix(c.mut, c.paper, 0.35)], [0.14, 0.62, mix(c.ink, c.paper, 0.55)], [0.62, 1.1, mix(c.ink, c.paper, 0.42)]].forEach(b => {
+      poly(X, [[0, B, -b[0]], [B, B, -b[0]], [B, B, -b[1]], [0, B, -b[1]]], b[2], c.ink, 1.6); poly(X, [[B, 0, -b[0]], [B, B, -b[0]], [B, B, -b[1]], [B, 0, -b[1]]], mix(b[2], c.ink, 0.2), c.ink, 1.6); });
+    poly(X, [[0, 0, 0], [B, 0, 0], [B, B, 0], [0, B, 0]], mix(c.paper, '#FFFFFF', 0.5), c.ink, 2.4);
+    X.save(); X.strokeStyle = rgba(c.ink, 0.07); X.lineWidth = 1.2; for (let i = 1; i < B; i++) { let a = P(i, 0, 0), b = P(i, B, 0); X.beginPath(); X.moveTo(a[0], a[1]); X.lineTo(b[0], b[1]); a = P(0, i, 0); b = P(B, i, 0); X.moveTo(a[0], a[1]); X.lineTo(b[0], b[1]); X.stroke(); } X.restore();
+    /* أماكن المحطات القادمة: مربعات متقطعة */
+    if (live) G.st.forEach(p => { if (t >= p.a - 0.1) return; X.save(); X.setLineDash([6, 5]); poly(X, [[p.x - 0.8, p.y - 0.8, 0.01], [p.x + 0.8, p.y - 0.8, 0.01], [p.x + 0.8, p.y + 0.8, 0.01], [p.x - 0.8, p.y + 0.8, 0.01]], 'rgba(255,255,255,0.6)', rgba(c.ink, 0.45), 1.6); X.restore(); });
+    /* الطريق: يُرسم إلى كل محطة قبل ظهورها بقليل */
+    const dEnd = !live ? G.L[G.L.length - 1] : (() => { let d = G.st[0].d * eio(pr(t, 0.5, 0.62)); G.st.forEach((p, i) => { if (i && t >= p.a - 0.32) d = lp(G.st[i - 1].d, p.d, eio(pr(t, p.a - 0.32, p.a - 0.02))); }); return d; })();
+    if (dEnd > 0.01) { const road = []; for (let d = 0; d <= dEnd + 0.001; d += 0.1) road.push(P(...G.at(d), 0.01)); road.push(P(...G.at(dEnd), 0.01));
+      X.save(); X.globalAlpha = live ? 1 : out; X.lineCap = 'round'; X.lineJoin = 'round'; X.beginPath(); road.forEach((q, i) => i ? X.lineTo(q[0], q[1]) : X.moveTo(q[0], q[1])); X.strokeStyle = rgba(c.ink, 0.55); X.lineWidth = K * 0.42 + 4; X.stroke(); X.strokeStyle = '#FFFFFF'; X.lineWidth = K * 0.42; X.stroke();
+      X.strokeStyle = c.acc; X.lineWidth = 3; X.setLineDash([9, 7]); X.stroke(); X.restore(); }
+    trees(X, c, G.st, G.pts, n >= 5);
+    /* المحطات والزوار بترتيب العمق */
+    const D = [];
+    G.st.forEach((p, i) => { const k = live ? back(pr(t, p.a - 0.12, p.a + 0.3)) : out; let col = p.hero ? c.acc : tones[i % tones.length];
+      if (focus !== null && i !== focus) col = mix(col, c.paper, 0.6);
+      D.push({ z: p.x + p.y, f: () => station(X, p, k, col, c, p.hero ? c.acc : mix(c.acc, '#FFFFFF', 0.35)) }); });
+    G.W.forEach((w, j) => { let d, a = 1, mv = false; if (!live) { d = w.d; a = out; } else { if (t < w.t0) return; const dd = (t - w.t0) * 18; d = Math.min(dd, w.d); mv = dd < w.d; }
+      const q = G.at(d), x = q[0] + w.side, y = q[1] - w.side, hero = G.st[w.i].hero, bob = mv ? (Math.floor((t - w.t0) * 10) % 2) * 2 : 0;
+      D.push({ z: x + y + 0.05, f: () => { if (a <= 0) return; const s = P(x, y, 0); X.save(); X.globalAlpha = a; X.fillStyle = rgba(c.ink, 0.18); X.beginPath(); X.ellipse(s[0], s[1], 9, 4, 0, 0, TAU); X.fill();
+        const col = hero ? c.acc : [c.ink, mix(c.ink, c.paper, 0.4), mix(c.ink, c.paper, 0.2)][j % 3]; fig(X, s[0], s[1] - bob, 14, col, mix(col, '#000000', 0.25)); X.restore(); } }); });
+    D.sort((a, b) => a.z - b.z).forEach(d => d.f());
+    /* الأسماء: لافتة فوق كل محطة بدبوس، والأهم بلون الهوية */
+    G.st.forEach((p, i) => { const k = live ? eo(pr(t, p.a + 0.15, p.a + 0.45)) : out; if (k <= 0) return; /* الصف الخلفي: اللافتة فوق المحطة · الصف الأمامي (حين تكثر المحطات): تحتها، حتى لا تتزاحم اللافتات */
+      const below = n >= 5 && i % 2 === 1, fs = n >= 5 ? 26 : 30, name = String(p.s.name || ''), dim = focus !== null && i !== focus;
+      const top = below ? P(p.x + 0.75, p.y + 0.75, 0) : P(p.x, p.y, (H_OF[p.kind] || 1.2) + 0.1);
+      X.save(); X.globalAlpha = k * (dim ? 0.45 : 1); X.font = '800 ' + fs + 'px "Cairo", sans-serif'; const tw = Math.min(200, X.measureText(name).width), w = tw + 66, h = fs + 20, cx = top[0], cy = below ? top[1] + 42 + (1 - k) * 12 : top[1] - 44 - (1 - k) * 12;
+      X.strokeStyle = c.ink; X.lineWidth = 2; X.beginPath(); X.moveTo(top[0], top[1] + (below ? 4 : -4)); X.lineTo(cx, cy + (below ? -h / 2 : h / 2)); X.stroke(); X.fillStyle = '#FFFFFF'; X.beginPath(); X.arc(top[0], top[1] + (below ? 4 : -4), 5, 0, TAU); X.fill(); X.stroke();
+      rr(X, cx - w / 2, cy - h / 2, w, h, h / 2); X.fillStyle = p.hero ? c.acc : '#FFFFFF'; X.fill(); X.lineWidth = 2.4; X.stroke();
+      X.fillStyle = p.hero ? '#FFFFFF' : c.ink; X.beginPath(); X.arc(cx + w / 2 - 22, cy, fs / 2, 0, TAU); X.fill();
+      txt(X, String(i + 1), cx + w / 2 - 22, cy + 1, fs * 0.66, p.hero ? c.acc : '#FFFFFF'); txt(X, name, cx - 12, cy + 2, fs, p.hero ? '#FFFFFF' : c.ink, { max: 200 }); X.restore(); });
+    const hp = G.st.filter(p => p.hero)[0]; if (hp && live) { const q = P(hp.x, hp.y, 0.6); ring(X, q[0], q[1], pr(t, 3.0, 3.7), c.acc, 24, 120, 5); }
+  } };
+
+  /* ── peopleGrid: من كل 100، كم يصل؟ ── */
+  SC.scenes.peopleGrid = { W: 900, H: 600, draw(X, t, o, c) {
+    const of = Math.max(1, +o.of || 100), per = of > 100 ? Math.ceil(of / 100) : 1, tot = Math.min(100, Math.ceil(of / per)), n = Math.max(0, +o.n || 3), hit = Math.min(tot, Math.ceil(n / per));
+    const out = t < 0.5 ? 1 - pr(t, 0.2, 0.45) : 0, live = t >= 0.5, cols = 10, gx = 42, gy = 44, x0 = 860, y0 = 96;
+    if (o.label) txt(X, o.label, 450, 44, 38, c.ink, { max: 820 });
+    rr(X, 420, 84, 470, 490, 22); X.fillStyle = '#FFFFFF'; X.fill(); X.strokeStyle = c.ink; X.lineWidth = 2.4; X.stroke();
+    for (let i = 0; i < tot; i++) { const r = Math.floor(i / cols), q = i % cols, x = x0 - 20 - q * gx, y = y0 + 34 + r * gy;
+      const k = live ? back(pr(t, 0.5 + i * 0.011, 0.75 + i * 0.011)) : out; if (k <= 0) continue;
+      const on = i < hit && (!live || t >= 1.8 + i * 0.12), col = on ? c.acc : mix(c.mut, '#FFFFFF', 0.25);
+      X.save(); X.translate(x, y); X.scale(k, k); fig(X, 0, 12, 15, col, mix(col, '#000000', 0.2)); X.restore();
+      if (live && i < hit) ring(X, x, y, pr(t, 1.8 + i * 0.12, 2.5 + i * 0.12), c.acc, 8, 40, 3); }
+    const kn = live ? eo(pr(t, 1.8, 2.6)) : out, cnt = live ? Math.round(n * kn) : n;
+    if (kn > 0) { X.save(); X.globalAlpha = live ? Math.min(1, kn * 2) : out; txt(X, String(cnt), 215, 300, 190, c.acc, { w: 900, max: 360 });
+      if (o.unit) txt(X, o.unit, 215, 430, 50, c.ink, { max: 360 }); if (per > 1) txt(X, 'كل أيقونة = ' + per, 215, 500, 28, c.mut, { max: 360 }); X.restore(); }
+  } };
 })();
