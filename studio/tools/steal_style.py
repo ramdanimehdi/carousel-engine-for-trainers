@@ -86,6 +86,7 @@ SAMPLE_FIG = {
     'compass': {'title': 'معك [«بوصلة»] لا تتركك أمام صفحة فارغة', 'lines': ['تفهم خبرتك، وتقترح الفكرة المناسبة،', 'وتبني معك الخطوة التالية.'], 'fig': {'type': 'compass'}},
     'sticker': {'title': 'حسابات كثيرة [تُقيَّد مؤخراً].. لحماية حسابك اتبع هذه الخطوات:', 'fig': {'type': 'sticker', 'stamp': 'مهم'}},
     'collage': {'title': 'سأنشر قريباً [كيف تحمي] حسابك كاملاً', 'fig': {'type': 'collage', 'title': 'مركز الحسابات', 'rows': [{'t': 'الحساب', 'd': 'كلمة المرور والأمان', 'ic': 'dotc', 'end': 'chev'}, {'t': 'الدخول والأمان', 'd': 'التحقق والدخول المحفوظ', 'ic': 'lock', 'end': 'chev'}]}},
+    'branches': {'title': 'المنشور الذي [يصل بعيداً] فيه', 'fig': {'type': 'branches', 'items': ['مشكلة يعرفها القارئ', 'زاوية جديدة', 'هوك محدد', 'سبب ليكمل', 'خلاصة تستحق الحفظ', 'سبب ليرسله']}},
     'week': {'title': 'ابدأ [بالقصص]', 'lines': ['مرة في الأسبوع احكِ موقفاً واحداً.'], 'fig': {'type': 'week', 'on': 3, 'label': 'قصة', 'opts': ['خطأ وقعت فيه', 'درس فهمته متأخراً', 'رأي غيّرته']}},
 }
 
@@ -512,7 +513,7 @@ def save(path):
     if po.get('photoPanel'): s['post']['photoPanel'] = po['photoPanel']
     if po.get('photoDim') is not None: s['post']['photoDim'] = float(po['photoDim'])
     if po.get('photoAlign') not in (None, 'center', 'right'): err.append('post.photoAlign: center | right')
-    for kk in ('photoAlign', 'kickerDash', 'photoScale', 'lightBg', 'plain', 'plainWeight', 'plainTitle', 'markCol', 'plainFit'):
+    for kk in ('photoAlign', 'kickerDash', 'photoScale', 'lightBg', 'plain', 'plainWeight', 'plainTitle', 'markCol', 'plainFit', 'chapter', 'coverLine'):
         if po.get(kk) is not None: s['post'][kk] = po[kk]
     if po.get('cta') not in (None, 'side', 'taped'): err.append('post.cta: side | taped')
     if po.get('cta'): s['post']['cta'] = po['cta']
