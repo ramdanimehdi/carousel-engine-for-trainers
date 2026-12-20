@@ -5,9 +5,17 @@
    - kinds: أنواع الشرائح التي تناسبها.
    - demo: مثال جاهز بمدة dur (6 ث افتراضياً) أوله = آخره. الإحداثيات بلغة الريل (النافذة y من 285 إلى 1635).
    الاستعمال: CM.draw(X, fx, 'riseUp', t)  أو  CM.move('riseUp').demo(fx, t) بعد CM.begin(X).
-   ⚠ الأرقام والنصوص في الأمثلة للعرض فقط. في المنشور: أرقام مهدي الحقيقية وحدها. */
+   ⚠ الأرقام والنصوص في الأمثلة للعرض فقط. في المنشور: أرقامك الحقيقية وحدها.
+   الاسم والمعرّف والمجال والمنتج في الأمثلة من brand.js (BRAND) إن كان محمّلاً، وإلا قيم محايدة. */
 (function () {
   const G = window, CM = G.CM; if (!CM) throw new Error('carousel-moves: حمّل carousel-motion.js أولاً');
+  /* هوية المدرب للأمثلة: من brand.js إن وُجد، وإلا قيم محايدة. لا أسعار ولا أسماء حقيقية هنا */
+  const BRN = () => (typeof G.BRAND === 'object' && G.BRAND) || {};
+  const bName = () => BRN().name || 'اسمك هنا';
+  const bHandle = () => BRN().handle || '@yourhandle';
+  const bField = () => BRN().field || 'مجالك';
+  const bBrand = () => BRN().brandName || 'علامتك';
+  const bOffer = () => { const o = (BRN().offers || [])[0]; return (o && String(o.name || '').split(' — ')[0]) || 'برنامجك التدريبي'; };
   /* بيانات الكتالوج (كتالوج مونتاج الريلز): [رقم، المعرّف، الفئة، الاسم، العائلات، الطاقة، الوصف الأصلي] */
   const CAT = [
     [1, "caption", "text", "كلمة تولّع", [], 3, "الكلمة اللي تنقال الحين داخل كبسولة تنزلق من كلمة لكلمة. الكابشن ينقرا بلا صوت."],
@@ -119,13 +127,13 @@
     FXK.text(X, a, 540, 900, { family: 'display', size: 70, color: '#F8F7F4' }); FXK.text(X, b, 540, 1010, { family: 'body', weight: 700, size: 40, color: '#F2A65A', maxWidth: 760 }); X.restore(); };
   
   /* أنواع الشرائح: cover غلاف · text جملة/هوك · quote اقتباس · list قائمة · stat رقم · compare مقارنة · diagram مخطط · shot لقطة شاشة
-     · photo صورة مهدي · cta دعوة · code كود/أمر · signature الشريحة الثابتة
+     · photo صورة المدرب · cta دعوة · code كود/أمر · signature الشريحة الثابتة
      طرق التكييف (how):
      loop   = حركة دخول: الفيديو يبدأ والعنصر مكتمل، ثم يعيد دخوله قبل النهاية (CM.loop)
      native = تعمل كما هي، وأولها = آخرها
      wave   = حركة كاميرا مستمرة تذهب وتعود (CM.wave)، فلا قفزة عند التكرار
      swap   = انتقال داخل الشريحة بين حالتين (قبل ← بعد ← قبل)، لا بين شريحتين: السحب في إنستغرام هو الانتقال
-     person = تحتاج صورة مهدي مقصوصة (PNG بشفافية) — tools/cutout ينتجها من أي صورة
+     person = تحتاج صورة المدرب مقصوصة (PNG بشفافية) — tools/cutout ينتجها من أي صورة
      rule   = قاعدة تصميم بين الشرائح، لا حركة داخل الفيديو
      na     = لا معنى لها في الكاروسيل (صوت أو حركة جسم حقيقية) */
   /* بطاقة المنشور بلا أرقام إعجاب (الحركة الأصلية تضع أرقاماً افتراضية لا نملكها): نطلي شريط الأرقام بلون البطاقة */
@@ -153,7 +161,7 @@
     decrypt:     { how: 'loop', kinds: 'cover text', done: 3.6, note: 'حروف تتقلب وتستقر. لأخبار التقنية والذكاء الاصطناعي.',
                    f: (fx, t) => FX.decrypt(fx, t, { text: 'الذكاء الاصطناعي', s: 0.2, y: 960, size: 150 }) },
     counter:     { how: 'loop', kinds: 'stat', done: 3.2, note: 'كل خانة تلف وتقف بالتتابع. لشريحة الرقم الكبير (أرقام حقيقية فقط).',
-                   f: (fx, t) => FX.counter(fx, t, { value: '75', s: 0.2, y: 960, size: 300, plus: false, label: 'دولاراً ثمن الدورة' }) },
+                   f: (fx, t) => FX.counter(fx, t, { value: '99', s: 0.2, y: 960, size: 300, plus: false, label: 'دولاراً ثمن الدورة' }) },
     typewriter:  { how: 'loop', kinds: 'text code', done: 2.2, note: 'النص يُكتب بمؤشر. للأوامر والبرومبتات الجاهزة للنسخ.',
                    f: (fx, t) => FX.typewriter(fx, t, { text: 'اكتب لي صفحة هبوط لدورتي', s: 0.2, dur: 1.8, x: 980, y: 960, size: 74 }) },
     kashida:     { how: 'loop', kinds: 'text cover', done: 2.2, note: 'الكلمة تتمدد بالكشيدة ثم ترجع. حركة عربية خالصة لكلمة مفتاحية.',
@@ -170,7 +178,7 @@
                    f: (fx, t) => FX.versus(fx, t, { a: 'محتوى', b: 'نظام', s: 0.2, y: 960, size: 160, win: 1, winAt: 1.7 }) },
     wordPath:    { how: 'loop', kinds: 'diagram list', done: 3.5, note: 'الكلمات على مسار والكاميرا تمشي بينها. لتسلسل خطوات.',
                    f: (fx, t) => FX.wordPath(fx, t, { words: ['فكرة', 'عرض', 'صفحة', 'بيع'], s: 0.2, every: 0.8, size: 150 }) },
-    glassType:   { how: 'loop', kinds: 'cover photo', bg: 'slide', sample: 'portrait', done: 1.3, note: 'كلمة زجاجية كبيرة فوق الصورة. لغلاف بصورة مهدي.',
+    glassType:   { how: 'loop', kinds: 'cover photo', bg: 'slide', sample: 'portrait', done: 1.3, note: 'كلمة زجاجية كبيرة فوق الصورة. لغلاف بصورة المدرب.',
                    f: (fx, t) => FX.glassType(fx, t, { s: 0.2, draw: SL(fx), text: 'الفكرة', sub: 'تتحول إلى دخل', y: 760, size: 240 }) },
     ijamDrop:    { how: 'loop', kinds: 'text cover', done: 2.1, note: 'السطر بلا نقاط ثم تنزل النقاط. حركة عربية للعنوان.',
                    f: (fx, t) => FX.ijamDrop(fx, t, { text: 'خبرتك تستحق', s: 0.2, y: 1000, size: 190, accent: [1] }) },
@@ -195,17 +203,17 @@
   
     /* ── البطاقات والإنفوغرافيك ── */
     notifs:      { how: 'loop', kinds: 'list cover', theme: 'light', done: 3.0, note: 'كل نقطة تنزل كإشعار جوال. لقائمة نتائج أو رسائل.',
-                   f: (fx, t) => FX.notifs(fx, t, { items: [['رسالة جديدة', 'أريد التسجيل في الدورة'], ['تسجيل جديد', 'المعسكر المكثف'], ['دفعة مكتملة', 'عبر بوابة الدفع']], s: 0.2, every: 0.8, y: 440, tag: 'الآن' }) },
+                   f: (fx, t) => FX.notifs(fx, t, { items: [['رسالة جديدة', 'أريد التسجيل في الدورة'], ['تسجيل جديد', bOffer()], ['دفعة مكتملة', 'عبر بوابة الدفع']], s: 0.2, every: 0.8, y: 440, tag: 'الآن' }) },
     highlight:   { how: 'loop', kinds: 'text quote', done: 2.4, note: 'ماركر خلف كلمة وخط تحت أخرى. أهدأ حركة تركيز.',
                    f: (fx, t) => FX.highlight(fx, t, { text: 'العرض هو الذي يبيع', s: 0.2, mark: 1, under: 3, y: 920, size: 120 }) },
     shine:       { how: 'native', kinds: 'cta signature cover', bg: 'slide', note: 'لمعة مائلة تعبر الزر أو الحبة كل 1.5 ث (الدورة تقسم 6 ث فلا قفزة).',
                    f: (fx, t) => FX.shine(fx, t, { s: 0, period: 1.5, draw: pill(fx, 'سجّل الآن', 1380) }) },
     lowerThird:  { how: 'loop', kinds: 'photo signature', bg: 'slide', sample: 'portrait', done: 1.3, note: 'شريط يحمل الاسم والتعريف أسفل الصورة.',
-                   f: (fx, t) => FX.lowerThird(fx, t, { name: 'مهدي رمضاني', title: 'بناء أنظمة بيع الخبرات', s: 0.2, y: 1420 }) },
+                   f: (fx, t) => FX.lowerThird(fx, t, { name: bName(), title: bField(), s: 0.2, y: 1420 }) },
     checklist:   { how: 'loop', kinds: 'list', done: 3.1, note: 'دوائر تتعبأ وعلامات صح ترتسم. لشريحة القائمة.',
                    f: (fx, t) => FX.checklist(fx, t, { items: ['العرض', 'صفحة الهبوط', 'الإعلان', 'المتابعة'], s: 0.2, every: 0.6, y: 640 }) },
     priceTag:    { how: 'loop', kinds: 'cta stat', done: 2.6, note: 'بطاقة سعر تتأرجح. بالسعر الحقيقي فقط، والقديم يُشطب إن وُجد فعلاً.',
-                   f: (fx, t) => noStrike(fx, () => FX.priceTag(fx, t, { old: '', now: '75', s: 0.2, unit: '$', y: 960, label: 'بناء وبيع دورتك' })) },
+                   f: (fx, t) => noStrike(fx, () => FX.priceTag(fx, t, { old: '', now: '99', s: 0.2, unit: '$', y: 960, label: bOffer() })) },
     ctaPulse:    { how: 'loop', kinds: 'cta', bg: 'slide', done: 0.9, note: 'زر بحلقات نبض وإصبع ينقره. لشريحة الدعوة.',
                    f: (fx, t) => FX.ctaPulse(fx, t, { text: 'اكتب «نظام»', s: 0.2, y: 1400, tap: 1.6 }) },
     compare:     { how: 'loop', kinds: 'compare shot', done: 2.2, note: 'خط فاصل يكشف «بعد» فوق «قبل». يحتاج صورتين لنفس الشيء.',
@@ -217,13 +225,13 @@
     beamConnect: { how: 'loop', kinds: 'diagram', theme: 'light', done: 2.7, note: 'مركز وعقد وشعاع يمشي بينها. لقالب System Map.',
                    f: (fx, t) => FX.beamConnect(fx, t, { s: 0.2, hub: { label: 'نظامك', icon: 'spark' }, nodes: [{ label: 'إعلان', icon: 'chat' }, { label: 'صفحة', icon: 'doc' }, { label: 'ويبينار', icon: 'cal' }, { label: 'واتساب', icon: 'mail' }, { label: 'الدفع', icon: 'sheet' }], y: 960 }) },
     dynamicIsland:{how: 'loop', kinds: 'cta shot', bg: 'slide', done: 1.3, note: 'حبة سوداء أعلى الشريحة تتمدد لبطاقة إشعار.',
-                   f: (fx, t) => { const X = fx.X; fx.video(X); X.save(); X.translate(0, 300); FX.dynamicIsland(fx, t, { s: 0.2, video: Y => { Y.save(); Y.translate(0, -300); fx.video(Y); Y.restore(); }, title: 'تسجيل جديد', sub: 'المعسكر المكثف', value: null, icon: 'check' }); X.restore(); } },
+                   f: (fx, t) => { const X = fx.X; fx.video(X); X.save(); X.translate(0, 300); FX.dynamicIsland(fx, t, { s: 0.2, video: Y => { Y.save(); Y.translate(0, -300); fx.video(Y); Y.restore(); }, title: 'تسجيل جديد', sub: bOffer(), value: null, icon: 'check' }); X.restore(); } },
     terminalType:{ how: 'loop', kinds: 'code', done: 3.2, note: 'نافذة طرفية: الأمر يُكتب والناتج يتدفق. لقالب Clean Authority (Code Blocks).',
                    f: (fx, t) => FX.terminalType(fx, t, { s: 0.2, cmd: 'claude "build my funnel"', lines: ['+ landing page', '+ email sequence', '+ checkout'], done: 'Done', note: '# النظام جاهز', y: 940 }) },
     lineChartDraw:{how: 'loop', kinds: 'stat diagram', done: 3.0, note: 'المحاور تطلع والخط يرتسم والأرقام تعد. لنمو حقيقي بأرقامه.',
                    f: (fx, t) => FX.lineChartDraw(fx, t, { s: 0.2, data: [200, 600, 1500, 3200, 6000, 10000], title: 'النمو (مثال)', sub: 'بالأرقام الحقيقية فقط' }) },
     postCard:    { how: 'loop', kinds: 'quote cover', theme: 'light', done: 2.6, note: 'بطاقة منشور تظهر والكلام يُكتب. أسلوب «التغريدة» المدروس.',
-                   f: (fx, t) => postCardClean(fx, t, { s: 0.2, text: 'الخبرة وحدها لا تبيع، النظام هو الذي يبيع', name: 'مهدي رمضاني', handle: '@ramdanimehdi', verified: true, y: 940 }) },
+                   f: (fx, t) => postCardClean(fx, t, { s: 0.2, text: 'الخبرة وحدها لا تبيع، النظام هو الذي يبيع', name: bName(), handle: bHandle(), verified: true, y: 940 }) },
     receiptPrint:{ how: 'loop', kinds: 'list cta', done: 3.2, note: 'فاتورة تُطبع بنودها والمجموع يعد. لتكديس قيمة العرض بأرقام حقيقية.',
                    f: (fx, t) => { fx.X.save(); fx.X.translate(0, 260); FX.receiptPrint(fx, t, { s: 0.2, items: [{ name: 'البند الأول', price: 100 }, { name: 'البند الثاني', price: 50 }, { name: 'البند الثالث', price: 25 }], currency: '$', title: 'قيمة العرض (مثال)', totalLabel: 'المجموع' }); fx.X.restore(); } },
     searchBar:   { how: 'loop', kinds: 'cover text', theme: 'light', done: 4.4, note: 'السؤال يُكتب في شريط بحث وتظهر إجابة. لهوك على شكل سؤال.',
@@ -253,7 +261,7 @@
     dollyZoom:   { how: 'wave', span: 2.2, kinds: 'cover', note: 'العنصر ثابت والخلفية تنفتح وراءه. للحظة الإدراك.',
                    f: (fx, t) => FX.dollyZoom(fx, t, { s: 0, dur: 2.2, back: SL(fx), front: Y => { Y.fillStyle = fx.P.acc; Y.beginPath(); Y.arc(540, 960, 160, 0, 6.2832); Y.fill(); }, dir: 'in' }) },
     phoneMockup: { how: 'loop', kinds: 'shot', sample: 'shot', done: 1.4, note: 'الشريحة تصغر لتصير شاشة جوال تتمايل. للقطة تطبيق أو صفحة.',
-                   f: (fx, t) => FX.phoneMockup(fx, t, { s: 0.2, video: SL(fx), title: 'صفحة الهبوط', handle: '@ramdanimehdi' }) },
+                   f: (fx, t) => FX.phoneMockup(fx, t, { s: 0.2, video: SL(fx), title: 'صفحة الهبوط', handle: bHandle() }) },
     tilt3D:      { how: 'loop', kinds: 'cover diagram', done: 1.5, note: 'الشريحة لوح يميل ويطفو أمامه عنوان الفصل. لشريحة «المرحلة 2».',
                    f: (fx, t) => FX.tilt3D(fx, t, { s: 0.2, video: SL(fx), title: 'المرحلة الثانية', num: '2' }) },
     craneUp:     { how: 'wave', span: 2.0, kinds: 'diagram list', note: 'الكاميرا ترتفع من الشريحة فوق طاولة كروت حولها ثم تعود. لخريطة الأجزاء.',
@@ -264,7 +272,7 @@
                    f: (fx, t) => FX.bodyFollow(fx, t, { s: 0, draw: SL(fx), face: FA(fx) }) },
     swishSettle: { how: 'loop', kinds: 'cover photo', s: 0, done: 0.9, note: 'الشريحة تدخل مائلة بغباش وتستقر.',
                    f: (fx, t) => FX.swishSettle(fx, t, { s: 0, draw: SL(fx) }) },
-    orbit:       { how: 'person', kinds: 'photo cover', sample: 'portrait', done: 1.2, note: 'كلمات تدور حول مهدي: الخلفية خلفه والأمامية أمامه.',
+    orbit:       { how: 'person', kinds: 'photo cover', sample: 'portrait', done: 1.2, note: 'كلمات تدور حول المدرب: الخلفية خلفه والأمامية أمامه.',
                    f: (fx, t) => FX.orbit(fx, t, { s: 0.2, person: PR(fx), video: SL(fx), words: ['إعلان', 'صفحة', 'ويبينار', 'متابعة', 'بيع', 'نظام'], hi: 5 }) },
   
     /* ── الانتقالات: داخل الشريحة بين حالتين ── */
@@ -275,37 +283,37 @@
     pageTurnRTL: { how: 'swap', kinds: 'compare text' }, nuqtaCurtain: { how: 'swap', kinds: 'compare', o: { from: [540, 960] } }, glassLens: { how: 'swap', kinds: 'compare shot' },
     scanLine: { how: 'swap', kinds: 'compare shot' }, bentoCut: { how: 'swap', kinds: 'compare diagram' }, doorway: { how: 'swap', kinds: 'compare' }, lumaMelt: { how: 'swap', kinds: 'compare photo' },
   
-    /* ── صورة مهدي مقصوصة ── */
-    couchWall:   { how: 'person', kinds: 'cover photo', done: 1.8, note: 'مهدي أمام جدار منشوراته.',
-                   f: (fx, t) => FX.couchWall(fx, t, { s: 0.2, person: PR(fx), video: SL(fx), handle: '@ramdanimehdi', posts: [['الخبرة لا تبيع', ''], ['النظام', ''], ['العرض', ''], ['المتابعة', ''], ['الصفحة', ''], ['الإعلان', '']] }) },
-    uiWorld:     { how: 'person', kinds: 'cover photo', done: 1.6, note: 'بطاقات واجهات تطفو حول مهدي بأعماق مختلفة.',
+    /* ── صورة المدرب مقصوصة ── */
+    couchWall:   { how: 'person', kinds: 'cover photo', done: 1.8, note: 'المدرب أمام جدار منشوراته.',
+                   f: (fx, t) => FX.couchWall(fx, t, { s: 0.2, person: PR(fx), video: SL(fx), handle: bHandle(), posts: [['الخبرة لا تبيع', ''], ['النظام', ''], ['العرض', ''], ['المتابعة', ''], ['الصفحة', ''], ['الإعلان', '']] }) },
+    uiWorld:     { how: 'person', kinds: 'cover photo', done: 1.6, note: 'بطاقات واجهات تطفو حول المدرب بأعماق مختلفة.',
                    f: (fx, t) => FX.uiWorld(fx, t, { s: 0.2, person: PR(fx), video: SL(fx), panels: [{ type: 'search', text: 'كيف أبدأ؟', x: 540, y: 420, z: 0.55 }, { type: 'toggle', text: 'النشر التلقائي', x: 820, y: 760, z: 0.8 }, { type: 'chat', text: 'أريد التسجيل', x: 240, y: 1180, z: 0.9 }] }) },
-    frameBreak:  { how: 'person', kinds: 'cover', done: 1.8, note: 'مهدي داخل بطاقة ورأسه يخرج من إطارها، والكلمة خلفه.',
+    frameBreak:  { how: 'person', kinds: 'cover', done: 1.8, note: 'المدرب داخل بطاقة ورأسه يخرج من إطارها، والكلمة خلفه.',
                    f: (fx, t) => FX.frameBreak(fx, t, { s: 0.2, person: PR(fx), video: SL(fx), text: 'خارج الصندوق' }) },
     headlineWall:{ how: 'person', kinds: 'cover', done: 3.0, note: 'عناوين ورقية تُثبت على لوحة خلفه بدبابيس وخيط.',
                    f: (fx, t) => FX.headlineWall(fx, t, { s: 0.2, person: PR(fx), video: SL(fx), items: ['الذكاء الاصطناعي يغيّر التدريب', 'المدرب يحتاج نظاماً', 'المحتوى وحده لا يكفي'] }) },
     doodleBoil:  { how: 'person', kinds: 'photo cover', done: 1.4, note: 'دائرة وسهم ونجوم بخط اليد تغلي حوله. يناسب قالب الكتابة اليدوية.',
                    f: (fx, t) => FX.doodleBoil(fx, t, { s: 0.2, person: PR(fx), video: SL(fx), text: 'انتبه!' }) },
     coverStory:  { how: 'person', kinds: 'cover', done: 1.8, note: 'فلاش ثم غلاف مجلة: الاسم خلف الرأس وعناوين الغلاف. للقالب السينمائي.',
-                   f: (fx, t) => FX.coverStory(fx, t, { s: 0.2, person: PR(fx), video: SL(fx), title: 'رحلة الخبير', issue: 'العدد 1', lines: [['3', 'خدمات'], ['النظام', 'يبيع عنك']], big: 'خبرتك تستحق' }) },
-    greenScreen: { how: 'person', kinds: 'shot photo', done: 1.2, note: 'مهدي أمام صفحة أو مقال يتحرك ببطء خلفه.',
+                   f: (fx, t) => FX.coverStory(fx, t, { s: 0.2, person: PR(fx), video: SL(fx), title: bBrand(), issue: 'العدد 1', lines: [['3', 'خدمات'], ['النظام', 'يبيع عنك']], big: 'خبرتك تستحق' }) },
+    greenScreen: { how: 'person', kinds: 'shot photo', done: 1.2, note: 'المدرب أمام صفحة أو مقال يتحرك ببطء خلفه.',
                    f: (fx, t) => FX.greenScreen(fx, t, { s: 0.2, person: PR(fx), video: SL(fx), source: SB(fx), scroll: 120 }) },
-    paperCut:    { how: 'person', kinds: 'cover photo', done: 1.4, note: 'مهدي ملصق ورق بحافة بيضاء ممزقة.',
+    paperCut:    { how: 'person', kinds: 'cover photo', done: 1.4, note: 'المدرب ملصق ورق بحافة بيضاء ممزقة.',
                    f: (fx, t) => FX.paperCut(fx, t, { s: 0.2, person: PR(fx), video: SL(fx), text: 'خبرتك' }) },
-    stickerFreeze:{how: 'person', kinds: 'cover', s: 0.3, done: 1.2, note: 'خلفية بلون الهوية بنقاط، ومهدي ستيكر بحد أبيض. لقالب الكوميك.',
+    stickerFreeze:{how: 'person', kinds: 'cover', s: 0.3, done: 1.2, note: 'خلفية بلون الهوية بنقاط، والمدرب ستيكر بحد أبيض. لغلاف مرح.',
                    f: (fx, t) => FX.stickerFreeze(fx, t, { s: 0.3, person: PR(fx), personAt: (Y) => fx.person(Y), video: SL(fx), videoAt: (Y) => fx.video(Y), text: 'توقّف!' }) },
-    lightRays:   { how: 'person', kinds: 'photo signature', done: 1.0, note: 'أشعة تدور ببطء خلف رأس مهدي.',
+    lightRays:   { how: 'person', kinds: 'photo signature', done: 1.0, note: 'أشعة تدور ببطء خلف رأس المدرب.',
                    f: (fx, t) => FX.lightRays(fx, t, { s: 0.2, person: PR(fx), video: SL(fx), at: [540, 640] }) },
-    cloneTrio:   { how: 'person', kinds: 'compare', done: 1.4, note: 'نسختان من مهدي يمين ويسار بملصقات (ثلاثة أنواع من العملاء).',
+    cloneTrio:   { how: 'person', kinds: 'compare', done: 1.4, note: 'نسختان من المدرب يمين ويسار بملصقات (ثلاثة أنواع من العملاء).',
                    f: (fx, t) => FX.cloneTrio(fx, t, { s: 0.2, person: PR(fx), personAt: (Y) => fx.person(Y), video: SL(fx), videoAt: (Y) => fx.video(Y), labels: ['المتردد', 'المستهلك', 'المنفّذ'] }) },
-    rimOutline:  { how: 'person', kinds: 'photo signature', done: 1.6, note: 'خط بلون الهوية يرتسم حول حدود مهدي.',
+    rimOutline:  { how: 'person', kinds: 'photo signature', done: 1.6, note: 'خط بلون الهوية يرتسم حول حدود المدرب.',
                    f: (fx, t) => FX.rimOutline(fx, t, { s: 0.2, person: PR(fx), video: SL(fx) }) },
     girihBloom:  { how: 'person', kinds: 'photo signature', done: 1.8, note: 'زخرفة هندسية تتفتح خلفه وتدور ببطء.',
                    f: (fx, t) => FX.girihBloom(fx, t, { s: 0.2, person: PR(fx), video: SL(fx), at: [540, 640] }) },
-    speechBubble:{ how: 'person', kinds: 'photo quote', bg: 'slide', done: 1.8, note: 'فقاعة كوميك فوق الوجه والكلام يُكتب داخلها. لقالب الكوميك.',
+    speechBubble:{ how: 'person', kinds: 'photo quote', bg: 'slide', done: 1.8, note: 'فقاعة كوميك فوق الوجه والكلام يُكتب داخلها. لغلاف مرح.',
                    f: (fx, t) => FX.speechBubble(fx, t, { s: 0.2, text: 'قلتُ لنفسي: يكفي تأجيلاً', face: () => { const f = fx.faceAt(); return f && Object.assign({}, f, { y: f.y + 240, my: f.my + 240 }); }, accent: [3] }) },
-    palmHold:    { how: 'person', kinds: 'cta stat', bg: 'slide', done: 0.8, note: 'رقم أو سعر يطفو فوق يد مهدي ويتمايل.',
-                   f: (fx, t) => FX.palmHold(fx, t, { s: 0.2, video: SL(fx), value: '75', label: '$', at: [560, 1330] }) },
+    palmHold:    { how: 'person', kinds: 'cta stat', bg: 'slide', done: 0.8, note: 'رقم أو سعر يطفو فوق يد المدرب ويتمايل.',
+                   f: (fx, t) => FX.palmHold(fx, t, { s: 0.2, video: SL(fx), value: '99', label: '$', at: [560, 1330] }) },
     motionEcho:  { how: 'na', kinds: '', note: 'يحتاج حركة جسم حقيقية بين الإطارات؛ على صورة ثابتة لا يظهر شيء. للريلز فقط.' },
   
     /* ── القواعد ── */
@@ -343,7 +351,7 @@
   });
   const miss = Object.keys(DEF).filter(k => !CAT.some(c => c[1] === k)); if (miss.length) console.warn('carousel-moves: تعريفات بلا حركة في الكتالوج', miss);
   /* فهارس */
-  CM.HOW = { loop: 'دخول بحلقة تبدأ مكتملة', native: 'تعمل كما هي', wave: 'كاميرا تذهب وتعود', swap: 'انتقال داخل الشريحة بين حالتين', person: 'تحتاج صورة مهدي مقصوصة', rule: 'قاعدة تصميم بين الشرائح', na: 'لا تنطبق على الكاروسيل' };
+  CM.HOW = { loop: 'دخول بحلقة تبدأ مكتملة', native: 'تعمل كما هي', wave: 'كاميرا تذهب وتعود', swap: 'انتقال داخل الشريحة بين حالتين', person: 'تحتاج صورة المدرب مقصوصة', rule: 'قاعدة تصميم بين الشرائح', na: 'لا تنطبق على الكاروسيل' };
   CM.byKind = k => CM.MOVES.filter(m => m.kinds.includes(k));
   CM.byFamily = f => CM.MOVES.filter(m => m.fam.includes(f));
 })();

@@ -5,24 +5,50 @@
    - أنواعاً جديدة في ED_KINDS: ehero (غلاف)، ecode (Code Block)، ebridge (صورة 40% ونص 60%)، eflow (شارات مرقمة وأسهم ذهبية)، evs (✖ يساراً و✔ يميناً).
    - تخطيطين لخط اليد note: compare بعمودين (left/right)، وsketch (مربعات مرسومة باليد وأسهم يدوية)، ودعوة cta بخط اليد.
    - شريحة Signature الثابتة حسب المواصفات في كل القوالب.
-   القديم (cream/sage/sand/news) لم يُحذف من الكود حتى تُعرض الأيام المؤرشفة كما هي، لكنه متقاعد. Comic لم يُبنَ بعد. */
-var TPL={skin:'',gold:'#D4A574',goldT:'#94672A',teal:'#1B5E5C',tealL:'#2E8C86',red:'#A63333',navy:'#0D1B2A',cream:'#F4EFE0',off:'#F8F7F4',
+   القديم (cream/sage/sand/news) لم يُحذف من الكود حتى تُعرض الأيام المؤرشفة كما هي، لكنه متقاعد. */
+/* ===== ألوان القوالب من هوية المدرب: BRAND.colors في brand.js =====
+   كل لون هنا يأتي من مفتاح في brand.js (navy وteal وgold وorange وbgLight وbgDark). القيمة الثابتة احتياط فقط:
+   إن غاب المفتاح أو ساوى اللون الأصلي تُستعمل الدرجة الأصلية كما هي، وإلا تُشتق الدرجة (أفتح أو أغمق) من لون الهوية.
+   الألوان الوظيفية ثابتة: صندوق الكود، والأحمر للسلبي، والرماديات، وحبر القلم في خط اليد. */
+var _tplBC=(typeof BR!=='undefined'&&BR&&BR.colors)||{};
+function tplHex6(c){var m=String(c||'').trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(!m)return '';var h=m[1];if(h.length===3)h=h.replace(/./g,'$&$&');return '#'+h.toUpperCase();}
+function tplMix(a,b,t){a=tplHex6(a);b=tplHex6(b);if(!a||!b)return a||b;var o='#';
+  for(var i=1;i<7;i+=2){var x=parseInt(a.substr(i,2),16),y=parseInt(b.substr(i,2),16);o+=('0'+Math.round(x+(y-x)*t).toString(16)).slice(-2);}return o.toUpperCase();}
+function tplRGB(c){c=tplHex6(c)||'#000000';return [1,3,5].map(function(i){return parseInt(c.substr(i,2),16);}).join(',');}
+/* tplBC(مفتاح، اللون الأصلي، الدرجة الأصلية، نحو، نسبة): لون الهوية ممزوجاً نحو الأبيض أو الأسود، أو الدرجة الأصلية إن لم يتغير اللون */
+function tplBC(key,base,exact,to,t){var c=tplHex6(_tplBC[key]);if(!c||c===tplHex6(base))return exact;return to?tplMix(c,to,t):c;}
+var TPC={
+  gold:tplBC('gold','#D4A574','#D4A574'),goldM:tplBC('gold','#D4A574','#C9965A','#000000',0.09),
+  goldA:tplBC('gold','#D4A574','#B8843F','#000000',0.2),goldW:tplBC('gold','#D4A574','#A8742F','#000000',0.29),
+  goldT:tplBC('gold','#D4A574','#94672A','#000000',0.37),goldTw:tplBC('gold','#D4A574','#8A5F24','#000000',0.42),
+  cream:tplBC('gold','#D4A574','#F4EFE0','#FFFFFF',0.78),cream2:tplBC('gold','#D4A574','#ECE4CF','#FFFFFF',0.66),
+  creamP:tplBC('gold','#D4A574','#FBF8EF','#FFFFFF',0.89),creamH:tplBC('gold','#D4A574','#DCD1B8','#FFFFFF',0.49),
+  teal:tplBC('teal','#1B5E5C','#1B5E5C'),tealL:tplBC('teal','#1B5E5C','#2E8C86','#FFFFFF',0.26),tealP:tplBC('teal','#1B5E5C','#6CC3B8','#FFFFFF',0.56),
+  orange:tplBC('orange','#E07A2E','#E07A2E'),orangeT:tplBC('orange','#E07A2E','#C2611C','#000000',0.14),
+  dark:tplBC('bgDark','#0D1B2A','#0D1B2A'),dark2:tplBC('bgDark','#0D1B2A','#0A1622','#000000',0.19),
+  darkP:tplBC('bgDark','#0D1B2A','#13253A','#FFFFFF',0.05),darkP2:tplBC('bgDark','#0D1B2A','#14263B','#FFFFFF',0.05),
+  darkH:tplBC('bgDark','#0D1B2A','#2A3B52','#FFFFFF',0.14),darkH2:tplBC('bgDark','#0D1B2A','#2B3B52','#FFFFFF',0.14),
+  darkM:tplBC('bgDark','#0D1B2A','#B9C2CE','#FFFFFF',0.73),darkM2:tplBC('bgDark','#0D1B2A','#AEB8C6','#FFFFFF',0.69),
+  light:tplBC('bgLight','#F8F7F4','#F8F7F4'),light2:tplBC('bgLight','#F8F7F4','#EFECE5','#000000',0.04),lightH:tplBC('bgLight','#F8F7F4','#DCD8CF','#000000',0.13),
+  navy:tplBC('navy','#14213D','#14213D'),navyLift:tplBC('navy','#14213D','#2A4A70','#FFFFFF',0.18)
+};
+var TPL={skin:'',gold:TPC.gold,goldT:TPC.goldT,teal:TPC.teal,tealL:TPC.tealL,red:'#A63333',navy:TPC.dark,cream:TPC.cream,off:TPC.light,
   codeBg:'#1E1E2E',codeFg:'#4EC9B0',codeBd:'#34374F',font:'Tajawal'};
 var TPL_SKINS=['authority','cinematic','diagram','hand'];
-ED_SKINS.authority={bg:'#F8F7F4',bg2:'#EFECE5',ink:'#22252A',mut:'#5A5F67',hair:'#DCD8CF',paper:'#FFFFFF',acc:'#1B5E5C',acc2:'#D4A574',head:'auth',mono:'Tajawal',font:'Tajawal',
-  pos:'#1B5E5C',neg:'#A63333',goldT:'#94672A',badge:'#1B5E5C',arrow:'#B8843F',pillInk:'#FFFFFF',dark:0};
-ED_SKINS.cinematic={bg:'#0D1B2A',bg2:'#0A1622',ink:'#FFFFFF',mut:'#B9C2CE',hair:'#2A3B52',paper:'#13253A',acc:'#D4A574',acc2:'#D4A574',head:'cine',mono:'Tajawal',font:'Tajawal',
-  pos:'#6CC3B8',neg:'#E39191',goldT:'#D4A574',badge:'#D4A574',badgeInk:'#0D1B2A',arrow:'#D4A574',pillInk:'#0D1B2A',dark:1,glow:1};
-ED_SKINS.diagram={bg:'#F8F7F4',bg2:'#EFECE5',ink:'#1F2A37',mut:'#56606C',hair:'#D9DDE1',paper:'#FFFFFF',acc:'#1B5E5C',acc2:'#B8843F',head:'map',mono:'Tajawal',font:'Tajawal',
-  pos:'#1B5E5C',neg:'#A63333',goldT:'#94672A',badge:'#1B5E5C',arrow:'#B8843F',pillInk:'#FFFFFF',dark:0};
+ED_SKINS.authority={bg:TPC.light,bg2:TPC.light2,ink:'#22252A',mut:'#5A5F67',hair:TPC.lightH,paper:'#FFFFFF',acc:TPC.teal,acc2:TPC.gold,head:'auth',mono:'Tajawal',font:'Tajawal',
+  pos:TPC.teal,neg:'#A63333',goldT:TPC.goldT,badge:TPC.teal,arrow:TPC.goldA,pillInk:'#FFFFFF',dark:0};
+ED_SKINS.cinematic={bg:TPC.dark,bg2:TPC.dark2,ink:'#FFFFFF',mut:TPC.darkM,hair:TPC.darkH,paper:TPC.darkP,acc:TPC.gold,acc2:TPC.gold,head:'cine',mono:'Tajawal',font:'Tajawal',
+  pos:TPC.tealP,neg:'#E39191',goldT:TPC.gold,badge:TPC.gold,badgeInk:TPC.dark,arrow:TPC.gold,pillInk:TPC.dark,dark:1,glow:1};
+ED_SKINS.diagram={bg:TPC.light,bg2:TPC.light2,ink:'#1F2A37',mut:'#56606C',hair:'#D9DDE1',paper:'#FFFFFF',acc:TPC.teal,acc2:TPC.goldA,head:'map',mono:'Tajawal',font:'Tajawal',
+  pos:TPC.teal,neg:'#A63333',goldT:TPC.goldT,badge:TPC.teal,arrow:TPC.goldA,pillInk:'#FFFFFF',dark:0};
 ED_SKINS.hand={bg:PAPER,bg2:PAPER,ink:PEN,mut:PEN,hair:PEN_F,paper:PAPER,acc:PEN,acc2:PEN,head:'hand',mono:HAND,font:HAND,
   pos:PEN,neg:PEN,goldT:PEN,badge:PEN,arrow:PEN,pillInk:'#FFFFFF',dark:0};
-/* tone: تبديل شريحة واحدة. dark = Hook وتشخيص (navy)، cream = شريحة الحل الدافئة في cinematic */
+/* tone: تبديل شريحة واحدة. dark = Hook وتشخيص (bgDark)، cream = شريحة الحل الدافئة في cinematic */
 var TPL_TONES={
-  dark:{bg:'#0D1B2A',bg2:'#0A1622',ink:'#F5F3EE',mut:'#AEB8C6',hair:'#2B3B52',paper:'#14263B',acc:'#D4A574',pillInk:'#0D1B2A',
-    pos:'#6CC3B8',neg:'#E39191',goldT:'#D4A574',badge:'#2E8C86',badgeInk:'#FFFFFF',arrow:'#D4A574',dark:1},
-  cream:{bg:'#F4EFE0',bg2:'#ECE4CF',ink:'#0D1B2A',mut:'#5C5647',hair:'#DCD1B8',paper:'#FBF8EF',acc:'#A8742F',pillInk:'#FFFFFF',
-    pos:'#1B5E5C',neg:'#A63333',goldT:'#8A5F24',badge:'#A8742F',badgeInk:'#FFFFFF',arrow:'#A8742F',dark:0}
+  dark:{bg:TPC.dark,bg2:TPC.dark2,ink:'#F5F3EE',mut:TPC.darkM2,hair:TPC.darkH2,paper:TPC.darkP2,acc:TPC.gold,pillInk:TPC.dark,
+    pos:TPC.tealP,neg:'#E39191',goldT:TPC.gold,badge:TPC.tealL,badgeInk:'#FFFFFF',arrow:TPC.gold,dark:1},
+  cream:{bg:TPC.cream,bg2:TPC.cream2,ink:TPC.dark,mut:'#5C5647',hair:TPC.creamH,paper:TPC.creamP,acc:TPC.goldW,pillInk:'#FFFFFF',
+    pos:TPC.teal,neg:'#A63333',goldT:TPC.goldTw,badge:TPC.goldW,badgeInk:'#FFFFFF',arrow:TPC.goldW,dark:0}
 };
 /* الغلاف ehero في authority وdiagram داكن افتراضياً (Hook)، و"tone":"light" يلغيه */
 var TPL_DEF_TONE={authority:{ehero:'dark'},diagram:{ehero:'dark'}};
@@ -87,9 +113,9 @@ function tplTone(sp){
 function tplAccent(sp){
   if(!tplMine()||TPL.skin==='hand')return null;
   var g=sp.accent==='gold'||(sp.kind==='equote'&&TPL.skin!=='cinematic'&&!sp.accent);
-  if(g)return {acc:ED.dark?'#D4A574':'#C9965A',pillInk:'#0D1B2A'};
+  if(g)return {acc:ED.dark?TPC.gold:TPC.goldM,pillInk:TPC.dark};
   if(sp.accent==='red')return {acc:ED.dark?'#C25454':'#A63333',pillInk:'#FFFFFF'};
-  if(sp.accent==='teal')return {acc:ED.dark?'#2E8C86':'#1B5E5C',pillInk:'#FFFFFF'};
+  if(sp.accent==='teal')return {acc:ED.dark?TPC.tealL:TPC.teal,pillInk:'#FFFFFF'};
   return null;
 }
 function tplHex(c){return String(c||'').toLowerCase();}
@@ -99,19 +125,20 @@ function tplLum(c){var m=String(c||'').trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})
 function tplInside(o,b){return o.top>=b.top-6&&o.top<b.top+b.height&&o.left>=b.left-6&&o.left<b.left+b.width;}
 function tplPost(r,sp,toned){
   if(!r||(!tplMine()&&!toned))return r;
-  var it=r.items||[],GOLD=['#d4a574','#c9965a'];
+  var it=r.items||[],GOLD=[tplHex(TPC.gold),tplHex(TPC.goldM)],NV=tplHex(NAVY);
   if(ED.pillInk&&tplLum(ED.pillInk)<0.2&&GOLD.indexOf(tplHex(ED.acc))<0)GOLD.push(tplHex(ED.acc));
   /* نص أبيض فوق مساحة ذهبية (حبة، شريحة فانل، ختم سعر): يصير داكناً */
   var golds=it.filter(function(o){return (o.t==='b'&&GOLD.indexOf(tplHex(o.bg))>=0)||(o.t==='v'&&GOLD.some(function(g){return o.svg&&o.svg.toLowerCase().indexOf('fill="'+g+'"')>=0;}));});
-  it.forEach(function(o){if(o.t==='t'&&tplLum(o.color)>0.6&&golds.some(function(b){return tplInside(o,b);}))o.color='#0D1B2A';});
+  it.forEach(function(o){if(o.t==='t'&&tplLum(o.color)>0.6&&golds.some(function(b){return tplInside(o,b);}))o.color=TPC.dark;});
   if(ED.dark){
     /* في الشريحة الداكنة: نص فاتح داخل صندوق فاتح يصير داكناً */
     var lightBoxes=it.filter(function(o){return o.t==='b'&&tplLum(o.bg)>0.6;});
     it.forEach(function(o){
       if(o.t==='t'&&tplLum(o.color)>0.45&&lightBoxes.some(function(b){return tplInside(o,b);}))o.color=ED.bg;
-      if((o.t==='b'||o.t==='r'||o.t==='c')&&/^#14213d$/i.test(o.bg)){o.bg='#2A4A70';if(o.bd&&/^#14213d$/i.test(o.bd))o.bd='#2A4A70';}
-      if(o.t==='v'&&o.svg)o.svg=o.svg.replace(/#14213D/gi,'#2A4A70');
-      if(o.t==='t'&&/^#14213d$/i.test(o.color))o.color=ED.ink;
+      /* لون navy من الهوية لا يُرى على الخلفية الداكنة: يصير درجة أفتح منه */
+      if((o.t==='b'||o.t==='r'||o.t==='c')&&tplHex(o.bg)===NV){o.bg=TPC.navyLift;if(o.bd&&tplHex(o.bd)===NV)o.bd=TPC.navyLift;}
+      if(o.t==='v'&&o.svg)o.svg=o.svg.replace(new RegExp(NV,'gi'),TPC.navyLift);
+      if(o.t==='t'&&tplHex(o.color)===NV)o.color=ED.ink;
       if(o.t==='t'&&tplHex(o.color)===tplHex(PEN))o.color='#B9C6FF';/* حبر القلم الأزرق لا يُقرأ على navy */
     });
   }
@@ -122,8 +149,9 @@ function tplPost(r,sp,toned){
     });
   }
   if(ED.glow){
-    var gl=ED.dark?'radial-gradient(ellipse 70% 45% at 88% 0%,rgba(212,165,116,.16),rgba(212,165,116,0) 70%),radial-gradient(ellipse 80% 50% at 0% 100%,rgba(0,0,0,.32),rgba(0,0,0,0) 70%)'
-      :'radial-gradient(ellipse 70% 45% at 88% 0%,rgba(212,165,116,.22),rgba(212,165,116,0) 70%)';
+    var GR=tplRGB(TPC.gold);
+    var gl=ED.dark?'radial-gradient(ellipse 70% 45% at 88% 0%,rgba('+GR+',.16),rgba('+GR+',0) 70%),radial-gradient(ellipse 80% 50% at 0% 100%,rgba(0,0,0,.32),rgba(0,0,0,0) 70%)'
+      :'radial-gradient(ellipse 70% 45% at 88% 0%,rgba('+GR+',.22),rgba('+GR+',0) 70%)';
     it.unshift({t:'g',top:0,left:0,width:1080,height:1350,bg:gl});
   }
   r.items=it;return r;
@@ -152,7 +180,7 @@ function tplHero(sp,idx,total,page){
   var a=edA(sp),items=[],pk=sp.photo&&PHOTOS[sp.photo]?sp.photo:'';
   if(pk&&ED.dark&&TPL.skin==='cinematic'){
     items.push({t:'m',top:0,left:0,width:1080,height:1350,src:PHOTOS[pk],rad:0,pos:sp.pos||'center 18%'});
-    items.push({t:'g',top:0,left:0,width:1080,height:1350,bg:'linear-gradient(to bottom,rgba(13,27,42,.25) 0%,rgba(13,27,42,.10) 30%,rgba(13,27,42,.78) 56%,rgba(13,27,42,.97) 72%,#0D1B2A 100%)'});
+    items.push({t:'g',top:0,left:0,width:1080,height:1350,bg:(function(D){return 'linear-gradient(to bottom,rgba('+D+',.25) 0%,rgba('+D+',.10) 30%,rgba('+D+',.78) 56%,rgba('+D+',.97) 72%,'+TPC.dark+' 100%)';})(tplRGB(TPC.dark))});
     var HS=pfit(sp.hero,Math.min(heroSize(sp.hero),112)),S=40,K=30;
     var kh=sp.kicker?K*1.32+26:0,hh=th(sp.hero,HS,900)+16,sh=sp.sub?th(sp.sub,S,900):0,y=1180-(kh+hh+(sh?22+sh:0));
     if(sp.kicker){var kw=Math.min(800,tplW(sp.kicker,K));items.push(edT(sp.kicker,y,K,800,ED.acc,990-kw,kw),{t:'r',top:y+20,left:990-kw-24-90,width:90,height:2,bg:ED.acc});y+=kh;}
@@ -216,7 +244,7 @@ function tplCode(sp,idx,total,page){
   return {bg:ED.bg,items:items.concat(edHead(sp.label),edFoot(page))};
 }
 
-/* ebridge — شريحة الجسر في cinematic: صورة مهدي يساراً 40%، والنص يميناً 60%.
+/* ebridge — شريحة الجسر في cinematic: صورة المدرب يساراً 40%، والنص يميناً 60%.
    الحقول: photo، pos، kicker، title بـ [ ]، lines[]، quote (جملة بارزة بخط ذهبي جانبي) */
 function tplBridge(sp,idx,total,page){
   var a=edA(sp),pk=sp.photo&&PHOTOS[sp.photo]?sp.photo:photoKey(_bid,sp,idx),PW=432,X=PW+58,W=990-X;
@@ -452,19 +480,25 @@ edCta=function(sp,idx,total,page){
 };
 
 /* ===================== Signature: الشريحة الثابتة الإلزامية =====================
-   off-white، صورة مهدي في دائرة أعلى اليمين (180px بإطار navy رفيع)، العنوان، الاسم والمعرّف، ثم الخدمات الثلاث بألوانها.
-   الروابط يساراً (LTR). تُرسم هكذا في كل القوالب (حتى خط اليد). */
+   خلفية bgLight، وصورة المدرب (BRAND_AVATAR) في دائرة أعلى اليمين (180px بإطار navy رفيع)، والعنوان، والاسم والمعرّف، ثم المنتجات (offers) بألوانها.
+   كل ذلك من brand.js. الروابط يساراً (LTR). تُرسم هكذا في كل القوالب (حتى خط اليد). */
+/* عنوان الشريحة: signatureTitle من brand.js، وإن كان فارغاً (أو نص المثال القديم) فمجال المدرب، ثم اسم علامته، ثم اسمه */
+var TPL_SIG_PLACEHOLDERS=['عنوان شريحة التعريف الختامية','مجالك','اسم علامتك'];
+function tplSigClean(t){t=String(t==null?'':t).trim();if(!t)return '';
+  for(var i=0;i<TPL_SIG_PLACEHOLDERS.length;i++)if(t===TPL_SIG_PLACEHOLDERS[i]||t.indexOf(TPL_SIG_PLACEHOLDERS[i]+' (')===0)return '';
+  return t;}
+function tplSigTitle(){return tplSigClean(BR.signatureTitle)||tplSigClean(BR.field)||tplSigClean(BR.brandName)||String(BR.name||'').trim()||'اسمك هنا';}
 var _tplSig0=sig;
 sig=function(){
-  var BGs='#F8F7F4',INKs='#1F2328',MUTs='#5A5F67',HAIRs='#DCD8CF',NV='#14213D';
-  var nm=BR.name||'اسمك هنا',ttl=BR.signatureTitle||'حوّل خبرتك إلى نظام يبيع',items=[];
+  var BGs=TPC.light,INKs='#1F2328',MUTs='#5A5F67',HAIRs=TPC.lightH,NV=TPC.navy;
+  var nm=BR.name||'اسمك هنا',ttl=tplSigTitle(),items=[];
   var P=180,PT=90,PL=990-P;
   items.push(pho(PT,PL,P),svgc(PT,PL,P,P,'<circle cx="'+P/2+'" cy="'+P/2+'" r="'+(P/2-1.5)+'"/>',NV,3));
   var TW=PL-40-90,TS=58;while(TS>44&&est(ttl,TS,TW)>2)TS-=2;
   var t1=th(ttl,TS,TW),NS=30,blk=t1+14+NS*1.32,ty=PT+Math.max(0,(P-blk)/2);
   var o1=tx(ttl,ty,TS,900,NV);o1.left=90;o1.width=TW;o1.font='Tajawal';items.push(o1);
   var o2=tx(nm+' — ⁦'+HANDLE+'⁩',ty+t1+14,NS,700,MUTs);o2.left=90;o2.width=TW;o2.font='Tajawal';items.push(o2);
-  var offs=(BR.offers||[]).slice(0,3),cols=[{c:'#E07A2E',t:'#C2611C'},{c:'#1B5E5C',t:'#1B5E5C'},{c:'#D4A574',t:'#94672A'}],AC={orange:0,teal:1,gold:2};
+  var offs=(BR.offers||[]).slice(0,3),cols=[{c:TPC.orange,t:TPC.orangeT},{c:TPC.teal,t:TPC.teal},{c:TPC.gold,t:TPC.goldT}],AC={orange:0,teal:1,gold:2};
   var y=PT+P+50,GAPc=24,CH=Math.floor((1230-y-GAPc*(offs.length-1))/Math.max(1,offs.length));
   offs.forEach(function(o,k){
     var C=cols[AC[o.accent]!=null?AC[o.accent]:k],nmF=String(o.name||'').replace(/"([^"]+)"/g,'«$1»'),parts=nmF.split(/\s+[—–-]\s+/),main=parts[0],meta=parts.slice(1).join(' — ');

@@ -1,12 +1,8 @@
 /* معاينة الحركة خارج المتصفح: يصدّر فيديو كل شريحة متحركة في كاروسيل كما سيصدّرها الاستوديو عند النشر.
    الاستعمال من مجلد studio:  node tools/motion_preview.js <معرّف الكاروسيل> <مجلد الخرج> [day.js]
-   يحتاج Google Chrome وpuppeteer-core (من سكيل المونتاج إن لم يكن مثبتاً هنا). */
+   يحتاج Google Chrome أو Chromium (أو مساره في المتغير CHROME) وpuppeteer-core (npm install في مجلد studio). */
 const fs = require('fs'), path = require('path'), http = require('http');
-let puppeteer;
-try { puppeteer = require('puppeteer-core'); } catch (e) {
-  const g = require('child_process').execSync('ls -d ' + process.env.HOME + '/.claude/plugins/cache/*/trainers-reels-montage/*/skills/trainers-reels-montage/scripts/node_modules/puppeteer-core | tail -1').toString().trim();
-  puppeteer = require(g);
-}
+const findChrome = require('./find_chrome'), puppeteer = findChrome.puppeteer(), CHROME = findChrome();
 const STUDIO = path.dirname(__dirname), [id, outDir, dayArg] = process.argv.slice(2);
 if (!id || !outDir) { console.error('node tools/motion_preview.js <id> <out> [day.js]'); process.exit(1); }
 fs.mkdirSync(outDir, { recursive: true });
@@ -17,7 +13,7 @@ const srv = http.createServer((q, r) => {
   fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(b); });
 }).listen(0, '127.0.0.1', async () => {
   const port = srv.address().port;
-  const br = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new', args: ['--window-size=1500,1500'] });
+  const br = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--window-size=1500,1500'] });
   try {
     const pg = await br.newPage(); await pg.setViewport({ width: 1500, height: 1500 });
     pg.on('console', m => { if (m.type() === 'error') console.log('console:', m.text()); });

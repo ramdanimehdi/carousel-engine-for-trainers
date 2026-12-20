@@ -18,7 +18,7 @@ let LIST=CM.MOVES.slice();
 if(Q.get('ids'))LIST=Q.get('ids').split(',').map(s=>CM.move(isNaN(+s)?s:+s)).filter(Boolean);
 else if(Q.get('from'))LIST=LIST.filter(m=>m.n>=+Q.get('from')&&m.n<=+(Q.get('to')||999));
 const STYLE=Q.get('style')?CM.STYLES[Q.get('style')]:null;
-/* سياق الحركة: الشريحة = عينة الحركة، والحالة الثانية = الغلاف، والمتحدث = صورة مهدي مقصوصة، ووجهه من Vision */
+/* سياق الحركة: الشريحة = عينة الحركة، والحالة الثانية = الغلاف، والمتحدث = صورة المدرب مقصوصة، ووجهه من Vision */
 const FACE={x:365,y:216,w:349,h:349};
 const CTX={}; const mk=(theme,P)=>CM.ctx({theme,P,slide:()=>IMG[window.CUR&&window.CUR.sample||'slide'],
   slideB:()=>IMG[(window.CUR&&window.CUR.sample)==='cover'?'slide':'cover'],person:()=>IMG.person,face:()=>((window.CUR&&window.CUR.sample)==='portrait'?FACE:null)});

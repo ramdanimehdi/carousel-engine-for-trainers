@@ -15,6 +15,14 @@
 ## الاستعمال في الاستوديو
 في `day.js` أضف لكل كاروسيل `"mstyle": "<مفتاح الستايل>"`. إن غاب يُشتق من القالب (`skin`) وترتيب الكاروسيل في اليوم، فلا يتكرر ستايل في اليوم نفسه.
 
+**الحركة من الفكرة (`idea-first.md`):**
+- اختر `mstyle` لإحساس الفكرة، لا للجلد. بلا `mstyle` يتحرك كل كاروسيل بالجلد نفسه بالطريقة نفسها، و`check.js` ينبّه لذلك.
+- **`mstyle` في الشريحة نفسها** يتقدّم على ستايل الكاروسيل: `{"kind": "ecover", "anim": true, "mstyle": "story", …}`.
+- `"fig": {"type": "scene", "name": "…", "place": "top", "w": 1000}`: المشهد في أعلى الشريحة بعرض أكبر، والعنوان تحته. يصلح لأي `fig`.
+- شريحتان متحركتان (`anim`) على الأكثر. المشهد بلا `anim` يُنشر صورة ثابتة.
+- `feel` و`motion` في الشريحة لا أثر لهما في محرك التصدير الحالي. القيم المعروفة لـ`feel`: `calm`، `premium`، `corporate`، `playful`، `energetic`.
+- جدول «القالب ← الستايلات» اقتراح للبداية، لا ربط إلزامي.
+
 ## الستايلات السبعة عشر
 | المفتاح | الاسم | الإحساس | الكاميرا | علامة العنوان | الصفوف | ضربة الرقم/الدعوة | الغلاف |
 |---|---|---|---|---|---|---|---|
@@ -37,13 +45,13 @@
 | `ad2` | وجه وشاشات موشن | punch | ken | shine | check | snap | swish |
 
 ## القالب ← الستايلات والحركات المناسبة
+القوالب أربعة: `authority` و`cinematic` و`diagram` و`hand`. الحركات المقترحة لمختبر الحركة وللمعاينة، والمحرر يختار حركة كل شريحة من ستايل الحركة (`mstyle`).
 | القالب | الستايلات | حركات مقترحة |
 |---|---|---|
-| comic | split، beat، board، podcast | speechBubble، stickerFreeze، rubberPop، doodleBoil، wordDrop، shake |
 | cinematic | story، founder، ad2 | kenBurns، blurIn، coverStory، lightRays، scrollReveal، ayahCalm، lightLeak |
 | authority | studio، plug، tour، compare، motionFilm | terminalType، typewriter، counter، ringStat، barChart، highlight، checklist، postCard |
 | diagram | machine، wheel، cutaway، oneTake، map | beamConnect، wordPath، craneUp، tilt3D، lineChartDraw، dotMap |
-| handwriting | map، compare، board | qalamWrite، highlight، doodleBoil، redact، morphWord |
+| hand | map، compare، board | qalamWrite، highlight، doodleBoil، redact، morphWord |
 
 ## أنواع التكييف
 | النوع | المعنى | عدد الحركات |

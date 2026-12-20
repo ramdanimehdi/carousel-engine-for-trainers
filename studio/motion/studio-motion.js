@@ -1,5 +1,5 @@
 /* ══════ studio-motion.js — ستايل حركة لكل كاروسيل داخل الاستوديو (8 ديسمبر 2026) ══════
-   مهدي: «حركات الكاروسيل لم تعجبني، ونفسها مع البارحة متكررة».
+   الحركة تُختار لإحساس الفكرة، فلا تتكرر حركة الكاروسيلات يوماً بعد يوم.
    الحل: كل كاروسيل يأخذ ستايلاً من الستايلات السبعة عشر (carousel-styles.js) بمفرداته الخاصة:
    كاميرا الشريحة، وعلامة العنوان، وحركة الصفوف، وضربة الرقم/الدعوة، وطبقة جو، وحركة الغلاف.
    day.js ← الكاروسيل ← "mstyle": "<مفتاح>"؛ وإن غاب يُشتق من القالب (skin)، ولا يتكرر ستايل في اليوم نفسه.
@@ -32,7 +32,7 @@
   };
   /* القالب ← الستايلات التي تناسبه (أولها الافتراضي) — من CM.TEMPLATES */
   const BY_SKIN = { authority: ['studio', 'plug', 'tour', 'compare', 'motionFilm'], cinematic: ['story', 'founder', 'ad2'],
-    diagram: ['machine', 'wheel', 'cutaway', 'oneTake'], hand: ['map', 'compare', 'board'], comic: ['split', 'beat', 'board', 'podcast'] };
+    diagram: ['machine', 'wheel', 'cutaway', 'oneTake'], hand: ['map', 'compare', 'board'] };
 
   /* اختيار الستايل لكاروسيل d: mstyle صريح، وإلا حسب القالب وترتيب الكاروسيل في اليوم (فلا يتكرر في اليوم) */
   function styleFor(d) {
@@ -91,7 +91,8 @@
 
   /* يحوّل ضربات reelsPlan إلى مفردات الستايل */
   function apply(P, node, d) {
-    const key = styleFor(d), rc = R[key]; if (!rc) return P;
+    /* 20 ديسمبر 2026: mstyle في الشريحة يتقدّم على ستايل الكاروسيل، فتأخذ كل شريحة الحركة التي تشرح فكرتها */
+    const ms = node && node.dataset && node.dataset.ms, key = R[ms] ? ms : styleFor(d), rc = R[key]; if (!rc) return P;
     const col = rc.col || P.acc, cover = P.mode === 'float';
     const sm = P.sm = { key, rc, col, camNow: cover ? rc.cover : rc.cam, hits: [] };
     let hero = null;

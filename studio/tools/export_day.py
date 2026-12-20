@@ -2,7 +2,8 @@
 """يصدّر يوماً كاملاً إلى مجلد «المحتوى» في جذر المشروع، مرتباً للمراجعة.
 
 الاستعمال من مجلد studio:
-    python3 tools/export_day.py                 # يصدّر day.js الحالي (التاريخ من label)
+    python3 tools/export_day.py                 # يصدّر day.js الحالي (التاريخ من label، وإلا تاريخ اليوم)
+    python3 tools/export_day.py --date 2026-12-04   # يحدد تاريخ المجلد بنفسك
     python3 tools/export_day.py archive/day-2026-12-03.js --texts-only
     python3 tools/export_day.py --only d1204-b  # يعيد تصدير عنصر واحد
 
@@ -14,7 +15,7 @@
         04 منشور - <العنوان> (d1204-p)/01.png
         النصوص.md   (الكابشن، الرسالة الخاصة، الرد العلني، الكلمة وبدائلها، المنصات، المصدر)
 
-يحتاج Google Chrome وPillow. الصور ثابتة (الإطار الأخير)، والفيديو يصدّره الاستوديو عند النشر.
+يحتاج Google Chrome أو Chromium (أو مساره في المتغير CHROME) وPillow. الصور ثابتة (الإطار الأخير)، والفيديو يصدّره الاستوديو عند النشر.
 """
 import sys, os, re, json, shutil, socket, subprocess, tempfile, time, datetime
 from PIL import Image
@@ -22,7 +23,45 @@ from PIL import Image
 STUDIO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(STUDIO)
 OUTROOT = os.path.join(ROOT, 'المحتوى')
-CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+
+
+def find_chrome(required=True):
+    """مسار كروم: المتغير CHROME أولاً، ثم الأماكن المعتادة على ماك ولينكس وويندوز، ثم PATH."""
+    env = os.environ.get('CHROME')
+    if env:
+        if os.path.isfile(env):
+            return env
+        if required:
+            raise SystemExit('❌ المتغير CHROME يشير إلى مسار غير موجود: ' + env)
+        return None
+    home = os.path.expanduser('~')
+    cands = []
+    if sys.platform == 'darwin':
+        for a in ('Google Chrome.app/Contents/MacOS/Google Chrome', 'Chromium.app/Contents/MacOS/Chromium',
+                  'Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary', 'Microsoft Edge.app/Contents/MacOS/Microsoft Edge'):
+            cands += [os.path.join('/Applications', a), os.path.join(home, 'Applications', a)]
+    elif sys.platform.startswith('win'):
+        for b in filter(None, (os.environ.get('PROGRAMFILES'), os.environ.get('PROGRAMFILES(X86)'), os.environ.get('LOCALAPPDATA'))):
+            cands += [os.path.join(b, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+                      os.path.join(b, 'Chromium', 'Application', 'chrome.exe'),
+                      os.path.join(b, 'Microsoft', 'Edge', 'Application', 'msedge.exe')]
+    else:
+        cands += ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+                  '/snap/bin/chromium', '/usr/local/bin/chromium', '/opt/google/chrome/chrome', '/usr/bin/microsoft-edge']
+    for p in cands:
+        if os.path.isfile(p):
+            return p
+    for n in ('google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome', 'msedge'):
+        w = shutil.which(n)
+        if w:
+            return w
+    if required:
+        raise SystemExit('❌ لم أجد Google Chrome أو Chromium على هذا الجهاز.\n'
+                         '   ثبّت Google Chrome، أو ضع مساره في المتغير CHROME، مثال:\n'
+                         '   CHROME="/path/to/chrome" python3 tools/export_day.py')
+    return None
+
+
 MONTHS = {'يناير': 1, 'فبراير': 2, 'مارس': 3, 'أبريل': 4, 'ابريل': 4, 'مايو': 5, 'يونيو': 6, 'يوليو': 7,
           'أغسطس': 8, 'سبتمبر': 9, 'أكتوبر': 10, 'نوفمبر': 11, 'ديسمبر': 12}
 DAYS = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد']
@@ -49,14 +88,26 @@ def load_day(path):
     return json.loads(s.rstrip(';').strip())
 
 
-def day_date(D, path):
+def day_date(D, path, forced=None, today=None):
+    """تاريخ مجلد التصدير: --date، ثم اسم الملف، ثم label، وإلا تاريخ اليوم (مثل اليوم التجريبي بلا تاريخ)."""
+    if forced:
+        try:
+            return datetime.date.fromisoformat(forced)
+        except ValueError:
+            raise SystemExit('❌ --date بصيغة YYYY-MM-DD، مثال: --date 2026-12-04')
     m = re.search(r'(\d{4})-(\d{2})-(\d{2})', os.path.basename(path))
     if m:
         return datetime.date(int(m[1]), int(m[2]), int(m[3]))
-    m = re.search(r'(\d{1,2})\s+(\S+)\s+(\d{4})', D.get('label', ''))
+    label = str(D.get('label', ''))
+    m = re.search(r'(\d{1,2})\s+(\S+)\s+(\d{4})', label)
     if m and m[2] in MONTHS:
         return datetime.date(int(m[3]), MONTHS[m[2]], int(m[1]))
-    raise SystemExit('لم أجد التاريخ في label ولا في اسم الملف')
+    m = re.search(r'(\d{4})-(\d{2})-(\d{2})', label)
+    if m:
+        return datetime.date(int(m[1]), int(m[2]), int(m[3]))
+    d = today or datetime.date.today()
+    print('ℹ️ لا تاريخ في label ولا في اسم الملف: أستعمل تاريخ اليوم %s (أو حدّده بـ --date)' % d.isoformat())
+    return d
 
 
 def clean(t):
@@ -126,6 +177,7 @@ def free_port():
 
 
 def render(items, dayjs, dest_dirs):
+    chrome = find_chrome()
     tmp = tempfile.mkdtemp(prefix='cfs-export-')
     for f in ('brand.js', 'brand-photos.js', 'day-images.js', 'templates.js', 'user-styles.js', 'style-copy.js'):
         if os.path.exists(os.path.join(STUDIO, f)):
@@ -146,7 +198,7 @@ def render(items, dayjs, dest_dirs):
         for it, d in zip(items, dest_dirs):
             for k in range(it['_n']):
                 out = os.path.join(d, '%02d.png' % (k + 1))
-                subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--window-size=1080,1350',
+                subprocess.run([chrome, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--window-size=1080,1350',
                                 '--virtual-time-budget=8000', '--screenshot=' + out,
                                 'http://127.0.0.1:%d/render.html#%s,%d' % (port, it['id'], k)],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
@@ -170,10 +222,11 @@ def main():
     args = sys.argv[1:]
     texts_only = '--texts-only' in args
     only = args[args.index('--only') + 1] if '--only' in args else None
-    pos = [a for a in args if not a.startswith('--') and a != only]
+    forced = args[args.index('--date') + 1] if '--date' in args and args.index('--date') + 1 < len(args) else None
+    pos = [a for a in args if not a.startswith('--') and a not in (only, forced)]
     dayjs = os.path.abspath(pos[0]) if pos else os.path.join(STUDIO, 'day.js')
     D = load_day(dayjs)
-    date = day_date(D, dayjs)
+    date = day_date(D, dayjs, forced)
     day_dir = os.path.join(OUTROOT, '%s %s' % (date.isoformat(), DAYS[date.weekday()]))
     os.makedirs(day_dir, exist_ok=True)
     items = items_of(D)
