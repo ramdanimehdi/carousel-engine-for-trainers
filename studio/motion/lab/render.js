@@ -2,15 +2,14 @@
    node render.js sheet <out> [ids|from-to]     ← لكل حركة صورة بثلاث لقطات (البداية، المنتصف، 85%) + ERR
    node render.js mp4 <out> <id>                ← فيديو الحركة 1080×1350 (يحتاج ffmpeg)
    node render.js style <out> <styleKey>         ← لقطات ستايل على كل أنواع الشرائح
-   يحتاج Google Chrome وpuppeteer-core (من سكيل المونتاج إن لم يكن مثبتاً). */
+   يحتاج Google Chrome أو Chromium (أو مساره في المتغير CHROME) وpuppeteer-core (npm install في مجلد studio). */
 const fs = require('fs'), path = require('path'), http = require('http'), cp = require('child_process');
-let puppeteer; try { puppeteer = require('puppeteer-core'); } catch (e) {
-  const g = cp.execSync('ls -d ' + process.env.HOME + '/.claude/plugins/cache/*/trainers-reels-montage/*/skills/trainers-reels-montage/scripts/node_modules/puppeteer-core | tail -1').toString().trim(); puppeteer = require(g); }
+const findChrome = require('../../tools/find_chrome'), puppeteer = findChrome.puppeteer();
 const ROOT = path.dirname(__dirname), [mode, out, arg] = process.argv.slice(2);
 if (!mode || !out) { console.error('node render.js sheet|mp4|style <out> [arg]'); process.exit(1); }
 fs.mkdirSync(out, { recursive: true });
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.png': 'image/png', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.mjs': 'text/javascript' };
-const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME = findChrome();
 const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
   fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); })
 .listen(0, '127.0.0.1', async () => {

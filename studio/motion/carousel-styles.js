@@ -4,7 +4,7 @@
    - P: ألوان الستايل (تُمرَّر إلى CM.ctx({P})).
    - feel: عائلة الإيقاع من الكتالوج (calm هادئ · punch طاقة · onetake لقطة واحدة · editorial تحريري).
    - kinds: لكل نوع شريحة قائمة حركات، الأولى هي الافتراضية والباقي بدائل.
-   - templates: القوالب الخمسة المعتمدة التي يناسبها (comic · cinematic · authority · diagram · handwriting).
+   - templates: القوالب الأربعة المعتمدة التي يناسبها (cinematic · authority · diagram · hand).
    القاعدة: الستايل نفسه على كل شرائح الكاروسيل، وحركة واحدة بطلة في كل شريحة، ولا يتكرر ستايل الأمس.
    الاختيار في الاستوديو: day.js ← الكاروسيل ← "mstyle": "<المفتاح>". */
 (function () {
@@ -47,14 +47,14 @@
     surface: (X, t, fx) => { fill(X, '#0A0A0A'); const r = 170, cx = W / 2, cy = H - 230; X.save(); X.beginPath(); X.arc(cx, cy, r, 0, TAU); X.clip();
       if (fx && fx.person && fx.person.ok()) { X.fillStyle = '#1B5E5C'; X.fillRect(cx - r, cy - r, 2 * r, 2 * r); fx.person(X, { x: cx - r * 1.25, y: cy - r * 1.05, w: r * 2.5, h: r * 3.1 }); } X.restore();
       X.strokeStyle = '#fff'; X.lineWidth = 6; X.beginPath(); X.arc(cx, cy, r, 0, TAU); X.stroke(); },
-    say: 'الشرح في الثلثين العلويين على أسود، ومهدي في نافذة مستديرة أسفل الشريحة.',
+    say: 'الشرح في الثلثين العلويين على أسود، وصورتك في نافذة مستديرة أسفل الشريحة.',
     kinds: { cover: ['rubberPop', 'wordDrop'], text: ['caption'], diagram: ['wordPath'], list: ['checklist'], stat: ['counter'], cta: ['ctaPulse'] },
-    templates: ['comic', 'authority'] });
+    templates: ['authority'] });
 
   def('founder', { name: 'المؤسس يحكي', from: 'founder-style.md', feel: 'calm', theme: 'light',
     P: { bg: '#FFFFFF', ink: '#14213D', acc: '#E07A2E', hi: '#F2A65A', mut: '#6B7690' },
     surface: (X) => fill(X, '#F8F7F4'),
-    say: 'صورة مهدي ملء الشريحة وهوك في صناديق فاتحة بخط كحلي، بلا شاشات موشن تقريباً.',
+    say: 'صورتك ملء الشريحة وهوك في صناديق فاتحة بخط كحلي، بلا شاشات موشن تقريباً.',
     kinds: { cover: ['kenBurns', 'handheld'], photo: ['kenBurns', 'lowerThird'], quote: ['postCard'], text: ['highlight'], cta: ['palmHold', 'shine'] },
     templates: ['cinematic'] });
 
@@ -93,28 +93,28 @@
     surface: (X) => fill(X, '#111111'),
     say: 'صور وضربات: زوم الضربة والرجة على لحظة واحدة في الشريحة، وكلمات قصيرة تسقط.',
     kinds: { cover: ['wordDrop', 'snapZoom'], photo: ['snapZoom', 'shake'], stat: ['ramp', 'snapZoom'], text: ['wordDrop', 'rubberPop'], compare: ['glitch', 'whip'], cta: ['ctaPulse'] },
-    templates: ['comic', 'cinematic'] });
+    templates: ['cinematic'] });
 
   def('podcast', { name: 'البودكاست', from: 'podcast-wide.md', feel: 'calm', theme: 'dark',
     P: { bg: '#121417', ink: '#F5F5F5', acc: '#E07A2E', hi: '#F2A65A', mut: '#8C9097' },
     surface: (X) => { fill(X, '#121417'); X.fillStyle = 'rgba(255,255,255,.04)'; X.fillRect(60, 60, W - 120, H - 120); },
     say: 'جلسة حوار: اقتباسات المتحدث في بطاقات، وكروب أقرب على الوجه للضربة.',
     kinds: { quote: ['postCard', 'caption'], photo: ['punchCut', 'bodyFollow'], text: ['caption'], cover: ['speechBubble'] },
-    templates: ['cinematic', 'comic'] });
+    templates: ['cinematic'] });
 
   def('board', { name: 'لوحة التحقيق', from: 'board-style.md', feel: 'editorial', theme: 'light',
     P: { bg: '#B88A5A', ink: '#1A1A1A', acc: '#C62828', hi: '#F2A65A', mut: '#5B4632' },
     surface: (X, t) => cork(X, t),
     say: 'لوحة فلين وبولارويد ودبابيس حمراء وخيط أحمر وختم. لـ«من هو؟» و«ماذا وجدت؟».',
     kinds: { cover: ['headlineWall', 'paperCut'], photo: ['paperCut', 'stickerFreeze'], text: ['redact'], diagram: ['beamConnect'], quote: ['postCard'] },
-    templates: ['comic', 'handwriting'] });
+    templates: ['hand'] });
 
   def('compare', { name: 'القائمتان المتقابلتان', from: 'compare-style.md', feel: 'editorial', theme: 'light',
     P: { bg: '#F8F7F4', ink: '#1A1F2B', acc: '#1B5E5C', clay: '#A63333', hi: '#D4A574', mut: '#8A8F99' },
     surface: (X) => { fill(X, '#F8F7F4'); X.fillStyle = 'rgba(166,51,51,.06)'; X.fillRect(W / 2, 0, W / 2, H); X.fillStyle = 'rgba(27,94,92,.06)'; X.fillRect(0, 0, W / 2, H); X.fillStyle = 'rgba(26,31,43,.15)'; X.fillRect(W / 2 - 1, 80, 2, H - 160); },
     say: 'عمودان: يمين أحمر هادئ لما يفعله بيده، ويسار تركوازي لما يفعله النظام.',
     kinds: { compare: ['versus', 'compare'], list: ['checklist'], text: ['morphWord'], cta: ['ctaPulse'], stat: ['barChart'] },
-    templates: ['authority', 'handwriting'] });
+    templates: ['authority', 'hand'] });
 
   def('wheel', { name: 'العجلة', from: 'wheel-style.md', feel: 'editorial', theme: 'light',
     P: { bg: '#F5F4EF', ink: '#14213D', acc: '#E07A2E', hi: '#F2A65A', mut: '#9AA0AA' },
@@ -135,7 +135,7 @@
     surface: (X) => { fill(X, '#14213D'); X.save(); X.translate(W / 2, H / 2); X.rotate(-0.02); X.fillStyle = '#F7F5EE'; X.fillRect(-470, -600, 940, 1200); X.restore(); grid(X, 'rgba(31,79,168,.08)', 50); },
     say: 'ورقة مشبّكة على مكتب كحلي، وقلم أزرق يرسم الفكرة ويكتب بخط اليد.',
     kinds: { diagram: ['wordPath', 'dotMap'], text: ['qalamWrite', 'highlight'], photo: ['doodleBoil'], list: ['checklist'], cover: ['qalamWrite'] },
-    templates: ['handwriting', 'diagram'] });
+    templates: ['hand', 'diagram'] });
 
   def('tour', { name: 'جولة المنصة', from: 'tour-style.md', feel: 'editorial', theme: 'light',
     P: { bg: '#F8F7F4', ink: '#0D162A', acc: '#E07A2E', hi: '#F2A65A', mut: '#6B7690' },
@@ -151,13 +151,12 @@
     kinds: { cover: ['glassType', 'coverStory'], stat: ['counter', 'ringStat'], list: ['notifs', 'checklist'], shot: ['pointerCursor'], compare: ['versus'], quote: ['postCard'], cta: ['ctaPulse', 'priceTag'], photo: ['orbit', 'rimOutline'] },
     templates: ['cinematic', 'authority'] });
 
-  /* القوالب الخمسة المعتمدة (reference/carousel-templates.md) ← ستايلات الحركة التي تناسبها، والحركات الخاصة بكل قالب */
+  /* القوالب الأربعة المعتمدة (reference/carousel-templates.md) ← ستايلات الحركة التي تناسبها، والحركات الخاصة بكل قالب */
   CM.TEMPLATES = {
-    comic:       { name: 'Comic / Meme', styles: ['split', 'beat', 'board', 'podcast'], moves: ['speechBubble', 'stickerFreeze', 'rubberPop', 'doodleBoil', 'wordDrop', 'shake'] },
     cinematic:   { name: 'Cinematic Poster', styles: ['story', 'founder', 'ad2'], moves: ['kenBurns', 'blurIn', 'coverStory', 'lightRays', 'scrollReveal', 'ayahCalm', 'lightLeak'] },
     authority:   { name: 'Clean Authority', styles: ['studio', 'plug', 'tour', 'compare', 'motionFilm'], moves: ['terminalType', 'typewriter', 'counter', 'ringStat', 'barChart', 'highlight', 'checklist', 'postCard'] },
     diagram:     { name: 'Diagram / System Map', styles: ['machine', 'wheel', 'cutaway', 'oneTake', 'map'], moves: ['beamConnect', 'wordPath', 'craneUp', 'tilt3D', 'lineChartDraw', 'dotMap'] },
-    handwriting: { name: 'Handwriting Casual Notes', styles: ['map', 'compare', 'board'], moves: ['qalamWrite', 'highlight', 'doodleBoil', 'redact', 'morphWord'] },
+    hand:        { name: 'Handwriting Casual Notes', styles: ['map', 'compare', 'board'], moves: ['qalamWrite', 'highlight', 'doodleBoil', 'redact', 'morphWord'] },
   };
 
   /* ستايل لكاروسيل: يختار حركة الشريحة من نوعها (i = ترتيب الشريحة، لتنويع البدائل) */

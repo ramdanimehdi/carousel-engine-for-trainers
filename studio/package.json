@@ -1,0 +1,14 @@
+{
+  "name": "carousel-engine-studio",
+  "private": true,
+  "description": "أدوات فحص ومعاينة محرر كاروسيل إنجن (check.js وstyle_check.js والمعاينات)",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "jsdom": "^31.0.1"
+  },
+  "optionalDependencies": {
+    "puppeteer-core": "^24.43.1"
+  }
+}

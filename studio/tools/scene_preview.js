@@ -3,15 +3,9 @@
      node tools/scene_preview.js <اسم المشهد> ['{"خيار":"قيمة"}'] [ملف.jpg]
      node tools/scene_preview.js --list
    يرسم المشهد في 8 لحظات بألوان brand.js، ويفحص الحلقة: الإطار الأول يجب أن يساوي الأخير (الصورة الثابتة).
-   يحتاج Google Chrome وpuppeteer-core (npm i puppeteer-core، أو من سكيل المونتاج إن كان مثبتاً). */
+   يحتاج Google Chrome أو Chromium (أو مساره في المتغير CHROME) وpuppeteer-core (npm install في مجلد studio). */
 const fs = require('fs'), path = require('path'), http = require('http');
-let puppeteer;
-try { puppeteer = require('puppeteer-core'); } catch (e) {
-  try {
-    const g = require('child_process').execSync('ls -d ' + process.env.HOME + '/.claude/plugins/cache/*/trainers-reels-montage/*/skills/trainers-reels-montage/scripts/node_modules/puppeteer-core 2>/dev/null | tail -1').toString().trim();
-    puppeteer = require(g);
-  } catch (e2) { console.error('❌ يحتاج puppeteer-core: npm i puppeteer-core'); process.exit(1); }
-}
+const findChrome = require('./find_chrome'), puppeteer = findChrome.puppeteer(), CHROME = findChrome();
 const STUDIO = path.dirname(__dirname), [name, optArg, outArg] = process.argv.slice(2);
 if (!name) { console.error('node tools/scene_preview.js <اسم> [خيارات JSON] [ملف.jpg]   ·   --list'); process.exit(1); }
 let opts = {}; try { opts = optArg ? JSON.parse(optArg) : {}; } catch (e) { console.error('❌ الخيارات ليست JSON صالحاً'); process.exit(1); }
@@ -21,7 +15,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet"></head><body>
 <script>${rd('brand.js')}</script><script>${rd('motion/carousel-scenes.js')}</script><script>${rd('motion/my-scenes.js')}</script></body></html>`;
 const srv = http.createServer((q, r) => { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); r.end(html); }).listen(0, '127.0.0.1', async () => {
-  const br = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' });
+  const br = await puppeteer.launch({ executablePath: CHROME, headless: 'new' });
   try {
     const pg = await br.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.goto('http://127.0.0.1:' + srv.address().port + '/', { waitUntil: 'networkidle0', timeout: 60000 });

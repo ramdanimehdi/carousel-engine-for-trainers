@@ -1,5 +1,5 @@
 /* ===== style-copy.js — «انسخ هذا الستايل» للكاروسيل (9 ديسمبر 2026) =====
-   الطريقة مأخوذة من «انسخ هالستايل» في بلقن الفيديو عند ماجد الزعابي (35_moves.py steal)، ومكيّفة للكاروسيل:
+   الطريقة:
    مرجع (رابط أو صور شرائح) ← قياس الألوان والإيقاع والهوامش ← عين Claude ← ستايل محفوظ بمفردات الاستوديو.
    الستايل المحفوظ مفردات + أرقام، لا نسخة: لا صور المرجع ولا كلامه ولا شعاره ولا اسمه.
 
@@ -74,6 +74,8 @@
     laptop: function (c, w, h) { return '<rect x="' + w * 0.2 + '" y="' + h * 0.25 + '" width="' + w * 0.6 + '" height="' + h * 0.4 + '" rx="' + w * 0.04 + '" stroke="' + c + '" stroke-width="' + w * 0.07 + '" fill="none"/><path d="M' + w * 0.1 + ',' + h * 0.75 + ' H' + w * 0.9 + '" stroke="' + c + '" stroke-width="' + w * 0.07 + '"/>'; },
     mail: function (c, w, h) { return '<rect x="' + w * 0.15 + '" y="' + h * 0.27 + '" width="' + w * 0.7 + '" height="' + h * 0.46 + '" rx="' + w * 0.05 + '" stroke="' + c + '" stroke-width="' + w * 0.07 + '" fill="none"/><path d="M' + w * 0.17 + ',' + h * 0.3 + ' L' + w / 2 + ',' + h * 0.53 + ' L' + w * 0.83 + ',' + h * 0.3 + '" stroke="' + c + '" stroke-width="' + w * 0.07 + '" fill="none"/>'; },
     dotc: function (c, w, h) { return '<circle cx="' + w / 2 + '" cy="' + h / 2 + '" r="' + w * 0.3 + '" stroke="' + c + '" stroke-width="' + w * 0.07 + '" fill="none"/>'; },
+    /* فقاعة محادثة (واتساب ورسائل) لملصق الغلاف: "sticker": "chat" */
+    chat: function (c, w, h) { return '<path d="M' + w * 0.5 + ',' + h * 0.2 + ' a' + w * 0.3 + ',' + h * 0.28 + ' 0 1 1 -' + w * 0.17 + ',' + h * 0.53 + ' L' + w * 0.2 + ',' + h * 0.8 + ' L' + w * 0.25 + ',' + h * 0.63 + ' A' + w * 0.3 + ',' + h * 0.28 + ' 0 0 1 ' + w * 0.5 + ',' + h * 0.2 + ' Z" stroke="' + c + '" stroke-width="' + w * 0.06 + '" fill="none" stroke-linejoin="round"/>'; },
     camera: function (c, w, h) { return '<rect x="' + w * 0.22 + '" y="' + h * 0.22 + '" width="' + w * 0.56 + '" height="' + h * 0.56 + '" rx="' + w * 0.16 + '" stroke="' + c + '" stroke-width="' + w * 0.06 + '" fill="none"/><circle cx="' + w / 2 + '" cy="' + h / 2 + '" r="' + w * 0.13 + '" stroke="' + c + '" stroke-width="' + w * 0.06 + '" fill="none"/><circle cx="' + w * 0.66 + '" cy="' + h * 0.34 + '" r="' + w * 0.03 + '" fill="' + c + '"/>'; },
     /* أيقونات خطية (إطار فقط) للمقارنات: ريل، معرض صور، قلب، نمو، شبكة، تقويم، طبقات، نص، نصوص */
     reel: function (c, w, h) { var s = 'stroke="' + c + '" stroke-width="' + w * 0.05 + '" fill="none" stroke-linejoin="round" stroke-linecap="round"'; return '<rect x="' + w * 0.15 + '" y="' + h * 0.18 + '" width="' + w * 0.7 + '" height="' + h * 0.64 + '" rx="' + w * 0.12 + '" ' + s + '/><path d="M' + w * 0.15 + ' ' + h * 0.36 + 'H' + w * 0.85 + 'M' + w * 0.36 + ' ' + h * 0.18 + 'L' + w * 0.44 + ' ' + h * 0.36 + 'M' + w * 0.56 + ' ' + h * 0.18 + 'L' + w * 0.64 + ' ' + h * 0.36 + '" ' + s + '/><path d="M' + w * 0.44 + ' ' + h * 0.47 + 'L' + w * 0.6 + ' ' + h * 0.58 + 'L' + w * 0.44 + ' ' + h * 0.69 + 'Z" ' + s + '/>'; },
@@ -132,7 +134,9 @@
     if (ty === 'fromto') {
       var s2 = 130, mid = 990 - s2 - 60;
       o.push(figV(y, 990 - s2, s2, s2, '<rect x="3" y="3" width="' + (s2 - 6) + '" height="' + (s2 - 6) + '" stroke="' + I + '" stroke-width="4"/>' + FIG_ICON.x(I, s2, s2)));
-      o.push(figV(y, 90, s2, s2, '<rect width="' + s2 + '" height="' + s2 + '" fill="' + A + '"/>' + FIG_ICON.check(W, s2, s2)));
+      /* 14 ديسمبر 2026: على النبرة البرتقالية يصير الأكسنت أبيض، فعلامة ✓ البيضاء تختفي: نلوّنها بالبرتقالي */
+      var ckc = String(A).toUpperCase() === String(W).toUpperCase() ? ((typeof BC !== 'undefined' && BC.orange) || '#E07A2E') : W;
+      o.push(figV(y, 90, s2, s2, '<rect width="' + s2 + '" height="' + s2 + '" fill="' + A + '"/>' + FIG_ICON.check(ckc, s2, s2)));
       var ww = mid - (90 + s2 + 60), wv = ''; for (var q = 0; q <= 8; q++) wv += (q ? ' Q' : 'M') + (q ? ((q - 0.5) * ww / 8) + ',' + (q % 2 ? 10 : 50) + ' ' : '') + (q * ww / 8) + ',30';
       o.push(figV(y + s2 / 2 - 30, 90 + s2 + 60, ww, 60, '<path d="' + wv + '" stroke="' + A + '" stroke-width="5"/>'));
       if (f.mid) o.push(figT(f.mid, y + s2 / 2 + 36, 90 + s2 + 60, ww, 32, 800, A));
@@ -375,7 +379,7 @@
       if (!window.SC || !SC.scenes[f.name]) return null;
       var so = {}; Object.keys(f).forEach(function (k) { if (k !== 'type') so[k] = f[k]; });
       so.c = { ink: I, acc: A, bg: (P0 && P0.bg) || '#F8F7F4', mut: M, paper: B2 };
-      var sz = SC.size(f.name, so), sw = Math.min(900, f.w || 900), sh = Math.round(sw * sz[1] / sz[0]);
+      var sz = SC.size(f.name, so), sw = Math.min(1080, f.w || (f.place === 'top' ? 1000 : 900)), sh = Math.round(sw * sz[1] / sz[0]);
       var img = SC.still(f.name, so, so.c); if (!img) return null;
       var sv = figV(y, 540 - sw / 2, sw, sh, '<image href="' + img + '" width="' + sw + '" height="' + sh + '"/>'); sv.scene = so; o.push(sv);
       return { items: o, h: sh, anim: 1 };
@@ -422,6 +426,32 @@
     var f = sp && sp.fig; if (!f || !f.type || !r || !r.items) return;
     var it = r.items, bot = 0;
     it.forEach(function (o) { if (o.top >= 1200 || o.top < 180) return; var b = o.t === 't' ? o.top + (typeof th === 'function' ? th(o.text, o.size, o.width) : o.size * 1.4) : o.top + (o.height || 0); if (b > bot) bot = b; });
+    /* 20 ديسمبر 2026: "place": "top" — الرسم أو المشهد أولاً في أعلى الشريحة والنص تحته، فتتغير هيئة الشريحة حسب الفكرة لا حسب الستايل */
+    if (f.place === 'top') {
+      var tT = 1e9, tB = 0;
+      it.forEach(function (o) { if (o.top >= 1200 || o.top < 180) return; var b = o.t === 't' ? o.top + (typeof th === 'function' ? th(o.text, o.size, o.width) : o.size * 1.4) : o.top + (o.height || 0); if (o.top < tT) tT = o.top; if (b > tB) tB = b; });
+      if (tT === 1e9) { tT = 200; tB = 200; }
+      var fy = Math.max(170, tT - 10), rt = figBuild(f, fy, P0); if (!rt) return;
+      var fbot = function () { var m = fy + rt.h; rt.items.forEach(function (o) { var e = o.t === 't' ? o.top + (typeof th === 'function' ? th(o.text, o.size, o.width) : o.size * 1.4) : o.top + (o.height || 0); if (e > m) m = e; }); return m; };
+      rt.h = Math.round(fbot() - fy); /* التسميات تحت الرسم تُحسب في ارتفاعه */
+      if (rt.anim && !r.anim) r.anim = 'build';
+      var tb = tB - tT, gap = 44, avail = 1190 - fy;
+      if (rt.h + gap + tb > avail) { /* الرسم يُصغَّر أولاً حتى 60%، ثم النص حتى 75% */
+        var kf = Math.max(0.6, (avail - gap - tb * 0.75) / rt.h);
+        if (kf < 1) rt.items.forEach(function (o) {
+          o.top = Math.round(fy + (o.top - fy) * kf); o.left = Math.round(540 + (o.left - 540) * kf); o.width = Math.round(o.width * kf);
+          if (o.t === 't') o.size = Math.round(o.size * kf);
+          else if (o.height) { o.height = Math.round(o.height * kf); if (o.svg) o.svg = o.svg.replace(/^<svg([^>]*?) width="[\d.]+" height="[\d.]+"/, '<svg$1 width="' + o.width + '" height="' + o.height + '"'); }
+        });
+        rt.h = Math.round(fbot() - fy);
+      }
+      var ty0 = fy + rt.h + gap, kt = tb > 0 ? Math.max(0.75, Math.min(1, (1190 - ty0) / tb)) : 1;
+      it.forEach(function (o) { if (o.top >= 1200 || o.top < 180) return; o.top = Math.round(ty0 + (o.top - tT) * kt);
+        if (kt < 1) { if (o.t === 't') o.size = Math.round(o.size * kt); else if (o.height && o.t !== 'r') o.height = Math.round(o.height * kt); } });
+      rt.items.forEach(function (o, i) { o._sub = 20 + i; o._fx = o._fx || 'pop'; });
+      r.items = rt.items.concat(it);
+      return;
+    }
     var y = Math.round(Math.max(bot + 56, 420)), res = figBuild(f, y, P0); if (!res) return;
     if (res.anim && !r.anim) r.anim = 'build'; /* المشهد المتحرك يُصدَّر فيديو */
     var SPl = (typeof US === 'object' && typeof TPL === 'object' && US[TPL.user]) || {};
@@ -601,11 +631,12 @@
         it = it.filter(function (o) { return !((o.t === 'b' && (o.left === 480 || (o.top === 680 && o.left === 90))) || (o.t === 'm' && o.top === 680) || (o.t === 't' && o.left === 500 && o.width === 470)); });
         var tb = 0; it.forEach(function (o) { if (o.t === 't' && o.top < 680 && o.top > 150 && o.width === 900) { var b = o.top + (typeof th === 'function' ? th(o.text, o.size, o.width) : o.size * 1.4); if (b > tb) tb = b; } });
         var yy = Math.round(tb + 20);
-        if (kwt) { it.push({ t: 't', text: 'اكتب ' + kwt.text + ' في التعليقات', top: yy, left: 90, width: 900, size: 44, weight: 800, color: ED.acc, dir: 'rtl', align: 'right', _sub: 1, _fx: 'pop' }); yy += 80; }
+        /* 9 ديسمبر 2026 مساءً: بلا كلمة تعليق لا يُكتب «اكتب … في التعليقات» (العنوان يحمل الدعوة) */
+        if (kwt && sp && sp.keyword) { it.push({ t: 't', text: 'اكتب ' + kwt.text + ' في التعليقات', top: yy, left: 90, width: 900, size: 44, weight: 800, color: ED.acc, dir: 'rtl', align: 'right', _sub: 1, _fx: 'pop' }); yy += 80; }
         it.forEach(function (o) { if ((o.t === 'b' || o.t === 't') && Math.abs(o.top - 1100) < 60 && o.left > 400 && o.left + o.width === 990) o.top += (yy + 40) - 1100; });
-        var cy0 = yy + 140, cH = 1200 - cy0, src1 = (typeof PHOTOS === 'object' && (PHOTOS['point-you'] || PHOTOS[Object.keys(PHOTOS)[0]])) || (typeof COVER_IMG !== 'undefined' ? COVER_IMG : '');
+        var cy0 = yy + 140, cH = 1200 - cy0, src1 = (typeof PHOTOS === 'object' && ((sp && sp.photo && PHOTOS[sp.photo]) || PHOTOS['point-you'] || PHOTOS[Object.keys(PHOTOS)[0]])) || (typeof COVER_IMG !== 'undefined' ? COVER_IMG : '');
         if (cH > 260) it.push({ t: 'v', top: cy0, left: 150, width: 780, height: cH, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="780" height="' + cH + '"><rect x="10" y="20" width="760" height="' + (cH - 20) + '" rx="10" fill="' + ED.acc + '" transform="rotate(-1.2 390 ' + cH / 2 + ')"/></svg>' },
-          { t: 'm', top: cy0 + 40, left: 230, width: 620, height: cH - 40, src: src1, rad: 0, pos: 'center 15%' },
+          { t: 'm', top: cy0 + 40, left: 230, width: 620, height: cH - 40, src: src1, rad: 0, pos: (sp && sp.pos) || 'center 15%' },
           { t: 'v', top: cy0, left: 450, width: 180, height: 44, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="44"><rect x="10" y="6" width="160" height="34" fill="' + (BC.gold || '#F2C14E') + '" fill-opacity=".9" transform="rotate(-3 90 22)"/></svg>' });
       }
       /* رأس بلا خطوط: رقم الخطوة صغير بخط أحادي في الزاوية («no» في الشريحة) */
@@ -683,7 +714,7 @@
             var a5 = Math.min.apply(null, t5.map(function (o) { return o.top; })), b5 = Math.max.apply(null, t5.map(function (o) { return o.top + (typeof th === 'function' ? th(o.text, o.size, o.width) : o.size * 1.4); })), d5 = 1180 - b5;
             t5.forEach(function (o) { o.top += d5; o.color = '#FFFFFF'; o.pill = 0; o.hlc = BC.gold || ED.acc; });
             it.splice(it.indexOf(ph5) + 1, 0, { t: 'v', top: 560, left: 0, width: 1080, height: 790, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="790"><defs><linearGradient id="ovg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".78"/></linearGradient></defs><rect width="1080" height="790" fill="url(#ovg)"/></svg>' });
-            it.push({ t: 'v', top: 70, left: 790, width: 220, height: 220, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><g transform="rotate(8 110 110)"><rect x="20" y="20" width="180" height="180" rx="44" fill="' + ED.acc + '"/><g transform="translate(20,20)">' + FIG_ICON.camera('#FFFFFF', 180, 180) + '</g></g></svg>' });
+            it.push({ t: 'v', top: 70, left: 790, width: 220, height: 220, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><g transform="rotate(8 110 110)"><rect x="20" y="20" width="180" height="180" rx="44" fill="' + ED.acc + '"/><g transform="translate(20,20)">' + ((sp && sp.sticker && FIG_ICON[sp.sticker]) || FIG_ICON.camera)('#FFFFFF', 180, 180) + '</g></g></svg>' });
             it.forEach(function (o) { if (o.t === 't' && o.top >= 1220) o.color = '#FFFFFF'; });
           }
         }
@@ -727,10 +758,11 @@
          قاعدة (9 ديسمبر 2026): النص واللوح لا يغطيان الوجه أبداً. الترتيب: الصورة المقترحة ثم غيرها في الجهة المطلوبة، ثم الجهة الأخرى، ثم تُحصر الصورة في المساحة الفارغة فوق النص أو تحته وتُوسَّط على الوجه.
          أماكن الوجوه من BRAND_FACES (python3 tools/build_faces.py)، والتحقق النهائي من الصور المصدَّرة: python3 tools/face_check.py */
       if (P.photoAll) {
-        var fg = sp && sp.fig, isC = fg && (fg === 'compass' || fg.type === 'compass'), FW = P.photoWeight || 400;
+        var fg = sp && sp.fig, isS = !!(fg && fg.type === 'scene'), isC = fg && (fg === 'compass' || fg.type === 'compass' || isS), FW = P.photoWeight || 400;
         /* عنوان القسم الصغير في الرأس يصير سطراً صغيراً فوق العنوان (kicker) بدل أن يُحذف */
         var kh = it.filter(function (o) { return o.t === 't' && o.top <= 80 && o.size <= 32 && o.dir !== 'ltr' && !(o._sub > 0) && String(o.text || '').trim(); })[0];
-        it = it.filter(function (o) { return !(o.t === 'r' || o.t === 'm' || o.t === 'c' || o.t === 'b' || (o.t === 't' && o.top <= 80 && o.size <= 32 && !(o._sub > 0)) || (o.t === 'v' && o.top < 1215 && !(o._sub >= 20) && !/<text/.test(o.svg || ''))); });
+        var scV = isS ? it.filter(function (o) { return o.scene; })[0] : null;
+        it = it.filter(function (o) { return o === scV || !(o.t === 'r' || o.t === 'm' || o.t === 'c' || o.t === 'b' || (o.t === 't' && o.top <= 80 && o.size <= 32 && !(o._sub > 0)) || (o.t === 'v' && o.top < 1215 && !(o._sub >= 20) && !/<text/.test(o.svg || ''))); });
         var tx = it.filter(function (o) { return o.t === 't' && o.top > 90 && o.top < 1215; });
         if (kh && !isC && tx.length && !tx.some(function (o) { return o.size < 40 && o.top <= Math.min.apply(null, tx.map(function (q) { return q.top; })); })) {
           var k0 = { t: 't', text: kh.text, top: Math.min.apply(null, tx.map(function (q) { return q.top; })) - 62, left: 90, width: 900, size: 34, weight: 700, color: ED.acc, dir: 'rtl', align: 'right' };
@@ -767,7 +799,9 @@
           var cv = '<circle cx="300" cy="300" r="290" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="2" fill="none"/><circle cx="300" cy="300" r="230" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="2" fill="' + acc + '" fill-opacity=".12"/>';
           for (var q = 0; q < 72; q++) { var an = q * 5 * Math.PI / 180, r1 = q % 6 ? 272 : 258; cv += '<path d="M' + (300 + Math.cos(an) * r1).toFixed(1) + ',' + (300 + Math.sin(an) * r1).toFixed(1) + ' L' + (300 + Math.cos(an) * 288).toFixed(1) + ',' + (300 + Math.sin(an) * 288).toFixed(1) + '" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="2"/>'; }
           cv += '<g transform="rotate(35 300 300)"><path d="M300,90 L326,300 L274,300 Z" fill="' + acc + '"/><path d="M300,510 L326,300 L274,300 Z" fill="#F3E6E8"/></g><circle cx="300" cy="300" r="20" fill="#FFFFFF"/><circle cx="300" cy="300" r="8" fill="' + acc + '"/>';
-          bgs.push({ t: 'v', top: 90, left: 300, width: 480, height: 480, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 600 600">' + cv + '</svg>', _sub: 20, _fx: 'pop' });
+          /* 9 ديسمبر 2026 مساءً: مشهد متحرك بدل البوصلة على الخلفية الداكنة نفسها (fig: {type:'scene'}) */
+          if (scV) { var scH = Math.min(scV.height, 620), scW = Math.round(scV.width * scH / scV.height); scV.top = 130; scV.left = Math.round(540 - scW / 2); scV.width = scW; scV.height = scH; scV._sub = 20; }
+          else bgs.push({ t: 'v', top: 90, left: 300, width: 480, height: 480, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 600 600">' + cv + '</svg>', _sub: 20, _fx: 'pop' });
         } else {
           var keys = typeof PHOTOS === 'object' ? Object.keys(PHOTOS) : [], hs = 0, FACES = (typeof BRAND_FACES === 'object' && BRAND_FACES) || {};
           var seed = String((tx[0] && tx[0].text) || k) + it.filter(function (o) { return o.t === 't' && o.top >= 1215; }).map(function (o) { return o.text; }).join('|') + pos;

@@ -11,7 +11,7 @@ var BRAND = {
   "seoKeywords": ["عبارة بحث 1", "عبارة بحث 2", "عبارة بحث 3"],
   "voice": "فصحى مبسطة، مباشرة، تخاطب شخصاً واحداً",
   "studioTitle": "استوديو اسمك",
-  "signatureTitle": "عنوان شريحة التعريف الختامية",
+  "signatureTitle": "",
   "offers": [
     { "label": "مستوى العرض الأول", "name": "اسم منتجك", "url": "yoursite.com", "accent": "orange" }
   ],

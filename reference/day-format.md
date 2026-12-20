@@ -10,7 +10,7 @@ var DAY = {
   "youtube": { type, title, titles[], why, hook, outline[], elements[], thumb, cta, prompt },
   "ideas":   [ { badge, color, title, why, script, topic } ],   // أفكار ريلز وقصص وأسئلة
   "news":    [ { id, cat, color, icon, label, date, title, desc, source, topic } ],
-  "carousels": [ { id, goal, news, action, title, kw, angle, source, alt, caption, dm, slides[] } ],
+  "carousels": [ { id, goal, news, action, title, kw, kwAlt[], angle, source, alt, caption, dm, reply, slides[] } ],
   "posts":   [ { id, goal, action, photo, trigger, hook, sub, alt, caption } ],
   "links":   []
 };
@@ -22,9 +22,11 @@ var DAY = {
 - `action`: جملة تصف ما يفعله القارئ بعد آخر شريحة. إلزامي.
 - `news`: معرّف خبر من `news` إن كان الكاروسيل مبنياً على خبر، وإلا فارغ.
 - `kw`: كلمة التعليق في الـ cta، فارغة إن لم توجد. يجب أن تطابق `keyword` في شريحة cta.
+- `kwAlt`: بدائل كلمة التعليق التي قد يكتبها المعلّق: المقابل الإنجليزي والفرنسي، والإملاءات الأخرى، وكل كلمة لاتينية بثلاث صيغ (صغيرة، وأولها كبير، وكلها كبيرة). مثال لكلمة «خطة»: `["plan","Plan","PLAN","خطه"]`. تُضاف كلها إلى مشغّل الأتمتة مع الكلمة. مطلوبة إن وُجدت `kw`، و`check.js` ينبّه إن غابت.
 - `alt`: نص بديل للصور، وفيه عبارة بحث من `seoKeywords` في brand.js.
 - `caption`: الكابشن. أول سطر فيه عبارة بحث. المحرر والأداة `inject.py` يضيفان توقيع اسمك.
 - `dm`: نص الرسالة التي تصل لمن علّق بالكلمة. فارغ إن لم توجد كلمة.
+- `reply`: رد علني قصير تحت تعليق من كتب الكلمة. يخبره أن الرسالة وصلته في الخاص، ويطلب منه متابعة الحساب حتى تصله الرسائل. بلا روابط، و160 حرفاً على الأكثر. إلزامي إن وُجدت `kw`، و`check.js` يرفض الكاروسيل بدونه. مثال: «أرسلنا لك الخطوات في الخاص، تابع الحساب حتى تصلك الرسالة».
 - `source`: المصدر الحقيقي للفكرة أو الخبر (كتاب، رابط، تجربتك). لا تكتب مصدراً لم ترجع إليه.
 
 ## المنشور المفرد `posts`
