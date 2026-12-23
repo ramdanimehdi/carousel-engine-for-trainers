@@ -69,15 +69,17 @@ PLAT = {'carousel': 'إنستغرام وفيسبوك', 'single': 'إنستغرا
 
 HARNESS = r'''<script>
 window.addEventListener('load',function(){setTimeout(function(){
- var h=(location.hash||'#x,0').slice(1).split(','),want=decodeURIComponent(h[0]),si=+h[1];
+ var h=(location.hash||'#x,0').slice(1).split(','),want=decodeURIComponent(h[0]),si=+h[1],done=0;
  try{localStorage.clear();}catch(e){}
  document.body.classList.remove('edit');
- tabFilter='all';buildLib();
- var k=LIB.findIndex(function(c){return c.id===want;});
- select(k);go(si);
- var st=document.createElement('style');st.textContent='body{padding:0!important;margin:0!important;overflow:hidden}body>*:not(#__r){display:none!important}#__r{position:fixed;left:0;top:0;width:1080px;height:1350px;overflow:hidden;z-index:99999}#__r .stage-inner{transform:none!important;position:absolute}.hnd,.rsz{display:none!important}.tbox{border:0!important;background:none!important}';
- document.head.appendChild(st);
- var r=document.createElement('div');r.id='__r';var inner=document.getElementById('stageInner');r.appendChild(inner);document.body.appendChild(r);
+ var draw=function(){tabFilter='all';buildLib();var k=LIB.findIndex(function(c){return c.id===want;});select(k);go(si);};
+ draw();
+ /* الرسم الأول يطلب خطوط الستايل، ثم يُعاد الترتيب بعد وصولها: قياس العنوان بخط بديل يدفع ما تحته ويترك فراغاً */
+ var finish=function(){if(done)return;done=1;draw();
+  var st=document.createElement('style');st.textContent='body{padding:0!important;margin:0!important;overflow:hidden}body>*:not(#__r){display:none!important}#__r{position:fixed;left:0;top:0;width:1080px;height:1350px;overflow:hidden;z-index:99999}#__r .stage-inner{transform:none!important;position:absolute}.hnd,.rsz{display:none!important}.tbox{border:0!important;background:none!important}';
+  document.head.appendChild(st);
+  var r=document.createElement('div');r.id='__r';var inner=document.getElementById('stageInner');r.appendChild(inner);document.body.appendChild(r);};
+ setTimeout(function(){document.fonts.ready.then(finish);},300);setTimeout(finish,4000);
 },1500);});
 </script></body>'''
 
@@ -182,10 +184,10 @@ def render(items, dayjs, dest_dirs):
     for f in ('brand.js', 'brand-photos.js', 'day-images.js', 'templates.js', 'user-styles.js', 'style-copy.js'):
         if os.path.exists(os.path.join(STUDIO, f)):
             shutil.copy(os.path.join(STUDIO, f), tmp)
-    os.makedirs(os.path.join(tmp, 'motion'), exist_ok=True)
-    for f in ('studio-motion.js', 'carousel-scenes.js', 'my-scenes.js'):  # المشاهد المتحركة: صورتها الثابتة = آخر إطار
+    os.makedirs(os.path.join(tmp, 'motion', 'vendor'), exist_ok=True)
+    for f in ('studio-motion.js', 'carousel-scenes.js', 'carousel-3d.js', 'my-scenes.js', 'vendor/three.bundle.js'):  # المشاهد المتحركة: صورتها الثابتة = آخر إطار
         if os.path.exists(os.path.join(STUDIO, 'motion', f)):
-            shutil.copy(os.path.join(STUDIO, 'motion', f), os.path.join(tmp, 'motion'))
+            shutil.copy(os.path.join(STUDIO, 'motion', f), os.path.join(tmp, 'motion', f))
     shutil.copy(dayjs, os.path.join(tmp, 'day.js'))
     html = open(os.path.join(STUDIO, 'cfs-studio.html'), encoding='utf-8').read()
     i = html.rindex('</body>')
@@ -198,7 +200,7 @@ def render(items, dayjs, dest_dirs):
         for it, d in zip(items, dest_dirs):
             for k in range(it['_n']):
                 out = os.path.join(d, '%02d.png' % (k + 1))
-                subprocess.run([chrome, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--window-size=1080,1350',
+                subprocess.run([chrome, '--headless=new', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--hide-scrollbars', '--window-size=1080,1350',
                                 '--virtual-time-budget=8000', '--screenshot=' + out,
                                 'http://127.0.0.1:%d/render.html#%s,%d' % (port, it['id'], k)],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)

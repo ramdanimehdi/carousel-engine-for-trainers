@@ -13,9 +13,9 @@ const out = path.resolve(outArg || path.join(require('os').tmpdir(), 'scene-' + 
 const rd = f => { try { return fs.readFileSync(path.join(STUDIO, f), 'utf8'); } catch (e) { return ''; } };
 const html = `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet"></head><body>
-<script>${rd('brand.js')}</script><script>${rd('motion/carousel-scenes.js')}</script><script>${rd('motion/my-scenes.js')}</script></body></html>`;
+<script>${rd('brand.js')}</script><script>${rd('motion/carousel-scenes.js')}</script><script>${rd('motion/vendor/three.bundle.js')}</script><script>${rd('motion/carousel-3d.js')}</script><script>${rd('motion/my-scenes.js')}</script></body></html>`;
 const srv = http.createServer((q, r) => { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); r.end(html); }).listen(0, '127.0.0.1', async () => {
-  const br = await puppeteer.launch({ executablePath: CHROME, headless: 'new' });
+  const br = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   try {
     const pg = await br.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.goto('http://127.0.0.1:' + srv.address().port + '/', { waitUntil: 'networkidle0', timeout: 60000 });

@@ -13,7 +13,7 @@ const srv = http.createServer((q, r) => {
   fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(b); });
 }).listen(0, '127.0.0.1', async () => {
   const port = srv.address().port;
-  const br = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--window-size=1500,1500'] });
+  const br = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--window-size=1500,1500', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   try {
     const pg = await br.newPage(); await pg.setViewport({ width: 1500, height: 1500 });
     pg.on('console', m => { if (m.type() === 'error') console.log('console:', m.text()); });
@@ -21,6 +21,7 @@ const srv = http.createServer((q, r) => {
     await new Promise(r => setTimeout(r, 1500));
     const n = await pg.evaluate((id) => { try { localStorage.clear(); } catch (e) { } document.body.classList.remove('edit'); tabFilter = 'all'; buildLib(); const k = LIB.findIndex(c => c.id === id); if (k < 0) return -1; select(k); return slides().length; }, id);
     if (n < 0) throw new Error('لم أجد ' + id);
+    await pg.evaluate(async () => { await document.fonts.ready; renderSlides(); }); /* إعادة الترتيب بعد وصول خط الستايل */
     for (let i = 0; i < n; i++) {
       const res = await pg.evaluate(async (i) => {
         go(i); await new Promise(r => setTimeout(r, 300)); const node = slides()[i]; if (!node.dataset.anim) return null;
