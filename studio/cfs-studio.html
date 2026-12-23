@@ -913,8 +913,9 @@ function edCta(sp,idx,total,page){
     return bl;
   },196,640,0.2);
   var pk=sp.photo&&PHOTOS[sp.photo]?sp.photo:(PHOTOS['point-you']?'point-you':photoKey(_bid,sp,idx));
-  var pnl=box(680,90,360,500,ED.bg2,ED.bg2);pnl.rad=26;items.push(pnl);
-  items.push({t:'m',top:680,left:90,width:360,height:500,src:PHOTOS[pk]||COVER_IMG,rad:26,pos:sp.pos||'center 18%'});
+  /* cta برسم (sp.fig) بلا صورة ولا مربع «احفظه»: السؤال نفسه هو الرسم */
+  if(!sp.fig){var pnl=box(680,90,360,500,ED.bg2,ED.bg2);pnl.rad=26;items.push(pnl);
+  items.push({t:'m',top:680,left:90,width:360,height:500,src:PHOTOS[pk]||COVER_IMG,rad:26,pos:sp.pos||'center 18%'});}
   if(sp.keyword){
     var kb=box(680,480,510,330,'transparent',ED.ink);kb.bw=3;kb.rad=24;items.push(kb);
     items.push(edT('اكتب في التعليقات',712,34,700,ED.mut,500,470,'center'));
@@ -923,9 +924,9 @@ function edCta(sp,idx,total,page){
     items.push(edT(sp.after||'وتصلك رسالة خاصة مكتوبة',770+KS*1.32+6,30,600,ED.mut,500,470,'center'));
   }
   var fl='تابع \u2066'+HANDLE+'\u2069 +',fs=32,fw=Math.round(mw(fl,fs)+fs*1.8),fh=Math.round(fs*2);
-  var fb=box(1100-fh/2,990-fw,fw,fh,ED.ink,ED.ink);fb.rad=fh/2;items.push(fb);
-  items.push({t:'t',text:fl,top:1100-fh/2+(fh-fs*1.32)/2,left:990-fw,width:fw,size:fs,weight:800,color:'#ffffff',dir:'rtl',align:'center'});
-  if(!sp.keyword){var kb2=box(680,480,510,330,'transparent',ED.ink);kb2.bw=3;kb2.rad=24;items.push(kb2);
+  if(!sp.fig){var fb=box(1100-fh/2,990-fw,fw,fh,ED.ink,ED.ink);fb.rad=fh/2;items.push(fb);
+  items.push({t:'t',text:fl,top:1100-fh/2+(fh-fs*1.32)/2,left:990-fw,width:fw,size:fs,weight:800,color:'#ffffff',dir:'rtl',align:'center'});}
+  if(!sp.keyword&&!sp.fig){var kb2=box(680,480,510,330,'transparent',ED.ink);kb2.bw=3;kb2.rad=24;items.push(kb2);
     items.push(edT(sp.top||'الخطوة الآن',712,34,700,ED.mut,500,470,'center'));
     var BS=96;while(BS>56&&mw(sp.big||'احفظه',BS)>460)BS-=6;
     var bt=edT(sp.big||'احفظه',770,BS,900,a,500,470,'center');bt._fx='pop';bt._sub=1;items.push(bt);
@@ -3075,6 +3076,7 @@ function autoPlan(hours,firstMin,startMs){
 async function _waitStage(){
   await new Promise(function(r){setTimeout(r,900);});
   try{await document.fonts.ready;}catch(e){}
+  try{renderSlides();}catch(e){} /* إعادة الترتيب بعد وصول خط الستايل، فحارس التداخل يقيس بالخط الصحيح */
   var imgs=[].slice.call(document.querySelectorAll('#stageInner img'));
   await Promise.all(imgs.map(function(im){return im.complete?0:new Promise(function(r){im.onload=im.onerror=r;setTimeout(r,8000);});}));
   await new Promise(function(r){setTimeout(r,400);});
@@ -3371,7 +3373,7 @@ if(document.readyState!=='loading')boot();
 try{window.addEventListener("load",autoFromHash);window.addEventListener("hashchange",autoFromHash);}catch(e){}
 </script>
 <script src="templates.js" onerror="void 0"></script><!-- القوالب المعتمدة 8 ديسمبر 2026: authority / cinematic / diagram / hand -->
-<script src="motion/studio-motion.js" onerror="void 0"></script><script src="motion/carousel-scenes.js" onerror="void 0"></script><script src="motion/my-scenes.js" onerror="void 0"></script><!-- 9 ديسمبر 2026: المشاهد الشارحة المتحركة (fig.type = "scene") -->
+<script src="motion/studio-motion.js" onerror="void 0"></script><script src="motion/carousel-scenes.js" onerror="void 0"></script><script src="motion/vendor/three.bundle.js" onerror="void 0"></script><script src="motion/carousel-3d.js" onerror="void 0"></script><script src="motion/my-scenes.js" onerror="void 0"></script><!-- 9 ديسمبر 2026: المشاهد الشارحة المتحركة (fig.type = "scene") -->
 <script src="user-styles.js" onerror="void 0"></script><script src="style-copy.js" onerror="void 0"></script><!-- 9 ديسمبر 2026: الستايلات المنسوخة (tools/steal_style.py) -->
 </body>
 </html>

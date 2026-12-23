@@ -47,7 +47,8 @@ def rd(rel):
 
 
 FIGS = sorted(set(re.findall(r"ty === '([a-z0-9]+)'", rd('style-copy.js'))) - {'compass', 'scene'})
-SCENES = sorted(set(re.findall(r'scenes\.([A-Za-z0-9_]+)\s*=', rd('motion/carousel-scenes.js') + rd('motion/my-scenes.js'))) - {'example'})
+SCENES = sorted((set(re.findall(r'scenes\.([A-Za-z0-9_]+)\s*=', rd('motion/carousel-scenes.js') + rd('motion/my-scenes.js')))
+                 | set(re.findall(r"SC3\.def\('([A-Za-z0-9_]+)'", rd('motion/carousel-3d.js') + rd('motion/my-scenes.js')))) - {'example', 'example3d'})
 
 
 def load(path):

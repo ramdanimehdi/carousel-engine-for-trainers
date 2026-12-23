@@ -70,11 +70,21 @@ setTimeout(()=>{
    S.forEach((s,k)=>{if(s.fig&&s.fig.type==='scene'&&!s.anim)warn.push('الشريحة '+(k+1)+': مشهد «'+s.fig.name+'» بلا anim فيُنشر صورة ثابتة');});
    // ب) الرسوم والمشاهد موجودة فعلاً (الاسم الخاطئ يختفي بصمت)
    const FIGS=(rd('style-copy.js').match(/ty === '([a-z0-9]+)'/g)||[]).map(x=>x.slice(8,-1)).filter(x=>x!=='compass');
-   const SCN=((rd('motion/carousel-scenes.js')+rd('motion/my-scenes.js')).match(/scenes\.([A-Za-z0-9_]+)\s*=/g)||[]).map(x=>x.replace(/^scenes\.|\s*=$/g,'')).filter(x=>x!=='example');
+   const SRC3=rd('motion/carousel-3d.js')+rd('motion/my-scenes.js'),SC3N=(SRC3.match(/SC3\.def\('([A-Za-z0-9_]+)'/g)||[]).map(x=>x.slice(9,-1)).filter(x=>x!=='example3d'&&x!=='اسم');
+   const SCN=((rd('motion/carousel-scenes.js')+rd('motion/my-scenes.js')).match(/scenes\.([A-Za-z0-9_]+)\s*=/g)||[]).map(x=>x.replace(/^scenes\.|\s*=$/g,'')).filter(x=>x!=='example').concat(SC3N);
+   // 23 ديسمبر 2026: المشهد المجسّم بطل الشريحة. أكثر من اثنين في الكاروسيل يصير زينة، والمشهد نفسه مرتين تكرار
+   const N3=S.filter(s=>s.fig&&s.fig.type==='scene'&&SC3N.includes(s.fig.name)).map(s=>s.fig.name);
+   if(N3.length>2)warn.push(N3.length+' مشاهد مجسّمة في كاروسيل واحد: اثنان يكفيان، والباقي رسم أبسط أو صورة حقيقية');
+   if(new Set(N3).size<N3.length)warn.push('المشهد المجسّم نفسه مكرر في الكاروسيل');
+   if(N3.length&&!rd('motion/vendor/three.bundle.js'))why.push('مشهد مجسّم بلا motion/vendor/three.bundle.js: حدّث المحرر (sh tools/update_engine.sh)');
    S.forEach((s,k)=>{const f=s.fig;if(!f)return;
     if(!FIGS.includes(f.type))why.push('الشريحة '+(k+1)+': fig «'+f.type+'» غير موجود أو لا يُرسم ('+FIGS.join('، ')+')');
     else if(f.type==='scene'&&!SCN.includes(f.name))why.push('الشريحة '+(k+1)+': مشهد «'+f.name+'» غير مسجّل (node tools/scene_preview.js --list)');
-    if(f.place&&f.place!=='top')warn.push('الشريحة '+(k+1)+': place «'+f.place+'» غير معروف (القيمة الوحيدة: top)');});
+    if(f.place&&!['top','hero'].includes(f.place))warn.push('الشريحة '+(k+1)+': place «'+f.place+'» غير معروف (top أو hero)');
+    if(f.place==='hero'){if(f.type!=='scene')why.push('الشريحة '+(k+1)+': place hero للمشاهد فقط (type: scene)');
+     else if(s.kind==='cta')warn.push('الشريحة '+(k+1)+': place hero لا يعمل في الدعوة، يُعامل كـ top');
+     else if(s.items||s.steps||s.cards||s.photo)why.push('الشريحة '+(k+1)+': place hero يُظهر العنوان والسطر والمشهد فقط، والبنود أو الصورة تختفي. انقلها إلى شريحة أخرى');}
+    if(SC3N.includes(f.name)&&f.type==='scene'&&f.place!=='hero')warn.push('الشريحة '+(k+1)+': المشهد المجسّم «'+f.name+'» بلا place: hero يُصغَّر كثيراً');});
    // ج) ستايل الحركة: من الفكرة لا من الجلد. القيم: مفاتيح motion/studio-motion.js أو معرّف ستايل
    const RC=(rd('motion/studio-motion.js').match(/^\s{4}([A-Za-z0-9]+):\s*\{\s*name:/gm)||[]).map(x=>x.trim().split(':')[0]);
    const USK=w.eval('Object.keys(window.USER_STYLES||{})'),okM=m=>RC.includes(m)||USK.includes(m);

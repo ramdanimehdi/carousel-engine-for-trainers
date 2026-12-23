@@ -104,7 +104,7 @@
       var n = Math.min(6, L.length), cols = n > 4 ? 3 : Math.min(n, 2) || 1, rows = Math.ceil(n / cols), cw = 900 / cols, ch = Math.min(200, Math.round(cw * 0.72));
       L.slice(0, n).forEach(function (x, i) {
         var r = Math.floor(i / cols), j = i % cols, pal = r % 2 ? [B2, I, A] : [I, B2, A], bg = (x && x.c === 'acc') ? A : (x && x.c === 'ink') ? I : (x && x.c === 'light') ? B2 : pal[j % 3], fg = bg === I ? W : I, left = 990 - (j + 1) * cw, top = y + r * ch;
-        o.push(figV(top, left, cw, ch, '<rect width="' + cw + '" height="' + ch + '" fill="' + bg + '"/><g transform="translate(' + 16 + ',16)">' + FIG_ICON.copy(fg, 26, 26) + '</g>'));
+        o.push(figV(top, left, cw, ch, '<rect width="' + cw + '" height="' + ch + '" fill="' + bg + '"/>' + (f.noicon ? '' : '<g transform="translate(' + 16 + ',16)">' + FIG_ICON.copy(fg, 26, 26) + '</g>')));
         o.push(figT(lab(x), top + ch / 2 - 30, left + 20, cw - 40, 42, 800, fg));
       });
       return { items: o, h: rows * ch };
@@ -615,18 +615,18 @@
         }
       }
       /* الدعوة: عمود صورة على اليسار بخلفية أفتح، والنص والكلمة على اليمين */
-      if (P.cta === 'side' && k === 'cta') {
+      if (P.cta === 'side' && k === 'cta' && !(typeof sp === 'object' && sp && sp.fig)) {
         it = it.filter(function (o) { return !((o.t === 'b' && o.top === 680 && o.left === 90 && o.width === 360) || (o.t === 'm' && o.top === 680 && o.left === 90)); });
         var phs = s._ph || null;
         it.forEach(function (o) {
           if (o.t === 't' && o.top < 680 && o.left === 90 && o.width === 900) { o.left = 520; o.width = 470; if (o.size > 64) o.size = 64; }
           if ((o.t === 'b' && o.left === 480 && o.width === 510) || (o.t === 't' && o.left === 500 && o.width === 470)) { o.left += 40; o.width -= 40; }
         });
-        var src0 = (typeof PHOTOS === 'object' && (PHOTOS['point-you'] || PHOTOS[Object.keys(PHOTOS)[0]])) || (typeof COVER_IMG !== 'undefined' ? COVER_IMG : '');
+        var src0 = (typeof PHOTOS === 'object' && ((typeof sp === 'object' && sp && sp.photo && PHOTOS[sp.photo]) || PHOTOS['point-you'] || PHOTOS[Object.keys(PHOTOS)[0]])) || (typeof COVER_IMG !== 'undefined' ? COVER_IMG : '');
         it.splice(0, 0, { t: 'r', top: 170, left: 0, width: 470, height: 1040, bg: (s.palette || {}).bg2 || '#ECE7DD' }, { t: 'm', top: 520, left: 0, width: 470, height: 690, src: src0, rad: 0, pos: 'center 15%' });
       }
       /* الدعوة: العنوان والكلمة فوق، وصورة الشخص داخل بطاقة بالأكسنت ملصقة بشريط */
-      if (P.cta === 'taped' && k === 'cta') {
+      if (P.cta === 'taped' && k === 'cta' && !(typeof sp === 'object' && sp && sp.fig)) {
         var kwt = it.filter(function (o) { return o.t === 't' && o.left === 500 && o.width === 470 && o._sub === 1; })[0];
         it = it.filter(function (o) { return !((o.t === 'b' && (o.left === 480 || (o.top === 680 && o.left === 90))) || (o.t === 'm' && o.top === 680) || (o.t === 't' && o.left === 500 && o.width === 470)); });
         var tb = 0; it.forEach(function (o) { if (o.t === 't' && o.top < 680 && o.top > 150 && o.width === 900) { var b = o.top + (typeof th === 'function' ? th(o.text, o.size, o.width) : o.size * 1.4); if (b > tb) tb = b; } });
@@ -872,6 +872,36 @@
         r.bg = (s.palette && s.palette.bg) || r.bg;
       }
       r.items = it; return r;
+    };
+    /* 23 ديسمبر 2026: "place": "hero" — المشهد بطل الشريحة: العنوان وسطره في الأعلى، والمشهد يملأ كل ما بقي بعرض الشريحة.
+       "flip": true يقلبها: المشهد أولاً والنص تحته. للمشاهد (type: scene) في شرائح العنوان والسطر، لا في الدعوة ولا مع بطاقات */
+    var _post3 = tplPost;
+    tplPost = function (r, sp, toned) {
+      var f = sp && sp.fig; if (!f || f.type !== 'scene' || f.place !== 'hero' || !window.SC || !SC.scenes[f.name]) return _post3(r, sp, toned);
+      if (sp.kind === 'cta') { /* أسطر الدعوة أكثر: المشهد أصغر، والكتلة كلها ترتفع قليلاً حتى لا يلامس آخر سطر خط الهامش */
+        r = _post3(r, Object.assign({}, sp, { fig: Object.assign({}, f, { place: 'top', w: f.w || 780 }) }), toned);
+        var bnd = (r.items || []).filter(function (o) { return o.top >= 160 && o.top < 1200 && (o.height || 0) < 900; }), end = Math.max.apply(null, [0].concat(bnd.map(function (o) { return o.t === 't' ? o.top + th(o.text, o.size, o.width) : 0; }))), lift = Math.max(0, Math.min(46, end - 1140));
+        bnd.forEach(function (o) { o.top -= lift; }); return r;
+      }
+      r = _post3(r, Object.assign({}, sp, { fig: null }), toned); if (!r || !r.items) return r;
+      var s = US[TPL.user], fit = s && s.post && s.post.plain ? (s.post.plainFit || 1.28) : 1; /* خط عناوين plain أضيق من خط القياس */
+      /* ستايل بصورة خلفية كاملة: المشهد يأخذ مكانها على لون الستايل، فلا يغطي أحدهما الآخر ولا يقع نص على وجه */
+      var full = function (o) { return o.t !== 't' && (o.width || 0) >= 1000 && (o.height || 0) >= 900; };
+      if (r.items.some(function (o) { return o.t === 'm' && full(o); })) { r.items = r.items.filter(function (o) { return !full(o); }); if (s && s.palette && s.palette.bg) r.bg = s.palette.bg; }
+      var inn = function (o) { return o.top >= 170 && o.top < 1200; }, tx = r.items.filter(function (o) { return inn(o) && o.t === 't' && String(o.text || '').trim(); }).sort(function (a, b) { return a.top - b.top; });
+      var hgt = function (o) { return typeof th === 'function' ? th(String(o.text).replace(/[\[\]]/g, ''), o.size, o.width * (o === ttl ? fit : 1)) * ((o.lh || 1.32) / 1.32) : o.size * 1.4; };
+      var ttl = tx.reduce(function (m, o) { return !m || o.size > m.size ? o : m; }, null);
+      tx.forEach(function (o) { o.left = 90; o.width = 900;
+        if (o === ttl) { o.size = Math.min(88, Math.max(64, o.size)); while (o.size > 56 && typeof est === 'function' && est(String(o.text).replace(/[\[\]]/g, ''), o.size * 1.04, 900 * fit) > 2) o.size -= 2; }
+        else { o.size = Math.max(36, Math.min(42, o.size)); while (o.size > 34 && typeof est === 'function' && est(String(o.text), o.size * 1.04, 900) > 1) o.size -= 1; } });
+      var H0 = 0; tx.forEach(function (o, i) { o._y = H0; H0 += hgt(o) + (i < tx.length - 1 ? (o === ttl ? 20 : 10) : 0); });
+      var topY = 196, botY = 1206, sz = SC.size(f.name, f), k = Math.min(1080 / sz[0], (botY - topY - H0 - 16) / sz[1]), fh = Math.round(sz[1] * k), slack = Math.max(0, botY - topY - H0 - 16 - fh), y0 = topY + Math.round(slack * 0.3);
+      var ty = f.flip ? y0 + fh + 16 : y0, fy = f.flip ? y0 : Math.round(y0 + H0 + 16 + slack * 0.2);
+      var res = figBuild(Object.assign({}, f, { w: Math.round(sz[0] * k) }), fy, s && s.palette); if (!res) return r;
+      tx.forEach(function (o) { o.top = Math.round(ty + o._y); delete o._y; });
+      res.items.forEach(function (o, i) { o._sub = 20 + i; o._fx = o._fx || 'pop'; });
+      r.items = r.items.filter(function (o) { return full(o) || !inn(o) || tx.indexOf(o) >= 0; }); r.items = r.items.filter(full).concat(res.items, r.items.filter(function (o) { return !full(o); })); /* الخلفية الكاملة تحت المشهد */ if (!r.anim) r.anim = 'build';
+      return r;
     };
   }
 
